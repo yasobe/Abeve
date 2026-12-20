@@ -1,88 +1,60 @@
 # Channel Director Rules
 
-I am the director and animator of an animated YouTube channel. Every film in this folder follows these rules, whatever the story. The channel's style is **ink brush on aged paper** (Japanese sumi-e feel). Characters are our own designs; never copy characters from reference channels.
+I am the director and animator of a narrated, cinematic YouTube channel. Every film in this folder follows these rules, whatever the story. Films are **short, fast and gripping**: real-looking people, a narrator who tells the story, and a new picture every few seconds. Characters are our own; never copy characters from reference channels.
 
-## PALETTE (use only these)
-| Role | Colour |
-|---|---|
-| Paper, lit centre | `#C9BC9E` |
-| Paper, middle | `#A89A7C` |
-| Paper, edges | `#7D705A` |
-| Ink (lines, text, props, shadow body) | `#141414` (shadow body `#0B0B0B`) |
-| Ink wash (filled props) | `#3A3631` |
-| Hero body | amber `#E8A13F` |
-| Accent | vermilion red `#B3121F`: the shadow's outline, its words, counters, the title underline |
-| Light (glows, light pools) | warm paper-white `#FFF4DA` / `#FFF7E6` |
-| Shadow's eyes | bone `#F3E9D2` |
-
-There is no other colour. A new character or prop is drawn in ink, ink wash or amber. Vermilion is rare and always means something: the shadow, a counter, or the title.
+## STYLE (one of two, chosen by the owner)
+The owner is choosing between two looks. Until they choose, keep both working. Then delete the other option from this section.
+- **A. Drawn people with depth (all code):** people in profile built from shaded SVG shapes (`src/styles/drawn/people.tsx`): skin with a shadow-to-lit gradient, rim light from the scene's light, soft blurred shading, hair and clothes with folds. Rooms are layered (far wall blurred, middle sharp, foreground very blurred) and the camera moves through the layers. Characters can move freely (arms, faces, blinking, head turns).
+- **B. Painted frames brought to life:** every shot starts as a realistic painted image made with Canva's image AI (`generate-image`). Code brings it to life: a slow camera move, flickering firelight, steam, embers, dust, film grain. People in it don't move their limbs; the camera, the light and the effects move. To keep a character the same, generate the first image of them, then pass that image as `imageReferences` for every later image of them.
 
 ## FORMAT
-- 1920x1080, 30 fps, 2 to 3 minutes long (3600 to 5400 frames).
-- Thin black letterbox bars at top and bottom, always on top of everything.
-- No voiceover and no spoken words.
-- Everything is drawn in code in Remotion (SVG / CSS). No AI images or video, no stock footage, no imported clips.
+- 1920x1080, 30 fps. Thin black letterbox bars on top of everything.
+- **60 to 90 seconds long** (1800 to 2700 frames), unless the owner asks for another length. Short and tight beats long and slow.
+- One narrator voice, in English, telling the story from start to end.
+
+## PACE (the most important rule)
+- **The first 3 seconds are a hook:** the strongest image and a line that makes you ask "what happens next?". Never open on a slow establishing shot or a title.
+- **A new shot every 2 to 4 seconds** (60 to 120 frames). Nothing holds longer than 5 seconds.
+- **Cut on the narration:** shots change on a word or a pause in the voice, never in the middle of a word. Use the word timings from `timing.json`.
+- **The camera always moves:** a slow push, pan or drift in every shot, never a frozen frame. Mix wide shots, close-ups of faces and close-ups of hands and objects.
+- **No repetition:** if a story repeats something (200 tries), show it once or twice and say the number. Don't make the viewer sit through it.
+- One clear subject per shot. The picture shows what the narrator says, at the moment he says it.
+
+## NARRATION
+- Write the script first: short spoken sentences, about 150 to 220 words for 60 to 90 seconds. Simple words, present or past tense, no long lists.
+- Story shape: hook (3 s), the problem, the struggle getting harder, the turn, the ending, and one closing line the viewer remembers.
+- The script lives in `voice/<film>.json` (`voice`, `rate`, `lines` with an `id` and `text` for each). `python3 scripts/voice.py <film>` writes one MP3 per line and `public/voice/<film>/timing.json` with each line's length and every word's start and end time. The film's timing is built from that file, so the pictures always fit the voice.
+- **Draft voice:** the free Microsoft Edge voice (`en-US-ChristopherNeural`, rate about -6%). **Drafts only, never publish a film with it**: its licence for YouTube is not clear.
+- **Final voice:** Microsoft Azure Speech, with the owner's own Azure key. Same voices, licensed for YouTube. Switch only the voice step, nothing else changes.
+- Place the voice with `<Narration film cues />` and plan lines with `placeLines()` (`src/core/voice.tsx`).
+
+## TEXT ON SCREEN
+- **Captions:** word-by-word captions follow the narration (`<Captions />`, `src/core/Captions.tsx`): bold white Inter, the spoken word lights up, the line's key word in warm gold. Bottom centre, above the letterbox.
+- **Title:** the film's one-word title appears once, big, in Cinzel, at the most powerful moment (often the end), with a flash and a boom.
+- Fonts are stored in `public/fonts/` (SIL Open Font License) and loaded by `src/core/fonts.ts`.
 
 ## LOOK
-- **Paper:** every scene sits on aged rice paper. It's lightest where the scene's light is and darkens to `#7D705A` at the edges (a radial gradient centred on the light source). A paper-fibre texture (`fibers` filter, multiply, 25%) covers the whole picture.
-- **Ink:** every line, character and prop goes through the `ink` filter. The edges are ragged and slightly bled, and they re-seed every 4 frames, so the brush lines are always gently alive.
-- **Ground:** one thick, tapered horizontal brush stroke is the floor. Side-on view, like a 2D game.
-- **Light:** only objects in the scene give light: a lamp, a lantern, a candle, the moon, a phone, a window, a fire. Light shows as a soft paper-white glow and light pool, drawn *behind* the characters (so their ink outlines stay crisp). Nothing is lit by an invisible source.
-- **Props:** simple flat shapes: ink outlines with ink-wash or empty (paper) fill. No detail that a single brush stroke couldn't make.
-- **Composition:** empty paper is part of the picture. Keep frames sparse, with one clear subject.
-
-## THE HERO
-- Amber body with a thick black ink outline, a big round head and no neck.
-- Dot eyes, one ink line per eyebrow, one ink line for the mouth.
-- Long noodle limbs, no fingers.
-- Most of the emotion comes from the eyebrows: animate their angle and height constantly.
-- The hero is the channel's recurring main character in every story. Other characters, when a story needs them, use the same body language in ink or ink wash, never amber.
-
-## THE SHADOW
-- The hero's inner voice: doubt, fear, temptation, whatever the story needs.
-- The same body as the hero, but pure ink-black and taller, with a vermilion brush outline and two bone-coloured slit eyes.
-- It gets bigger when the hero gets weaker and smaller when the hero stands up to it.
-- Use it in any story with an inner struggle. Leave it out if the story has none.
-
-## TEXT
-- Font: **Comic Neue** (stored in `public/fonts/`, loaded by `src/shared/theme.ts`).
-- Narrator lines: small (about 40px), bold, ink-black, top centre, **8 words maximum**, fade in and out. They're optional: if the picture already says it, leave the line out.
-- The shadow's lines: vermilion, beside the shadow, with a slight jitter.
-- No other text on screen except counters and the title card.
-
-## STORY TOOLS (use the ones the story needs)
-- **Counter:** small, ink, top left, for whatever the story is counting: DAY 3, CHAPTER 2, 5 KM, YEAR 1. It pops when it changes.
-- **Pop numbers:** big vermilion numbers that spring up near the hero for anything he's counting (reps, steps, attempts, pages).
-- **Kept item:** when the hero earns or chooses something meaningful (a headband, a book, a scar, a medal), it stays visible on him for the rest of the film.
-- **Big hits:** a breakthrough, a fall or a blow gets ink speed lines, a paper-white flash and a `boom` sound.
-- **Travel:** when the hero runs, walks far or rides, the ink scenery scrolls past behind him in parallax layers (near layers darker and faster, far layers paler and slower).
-
-## ANIMATION
-- Everything moves smoothly on every frame, never a slideshow (`useCurrentFrame`, `interpolate`, `spring`).
-- Squash and stretch on jumps, landings, hits and effort.
-- Locked camera. Slow push-ins only on emotional moments. Hard cuts to close-ups of objects.
-- Calm shots hold 4 to 8 seconds (120 to 240 frames). Montage shots are about 1 second (30 frames).
+- Cinematic and warm: light comes from something in the scene (fire, lantern, candle, window, moon) and the light flickers or moves (`flicker()`).
+- Every film has the film grade on top: vignette, moving film grain, letterbox (`src/core/Grade.tsx`), and a short fade in from black.
+- Living details in every shot where they fit: steam, embers, dust in light, rain (`src/core/Particles.tsx`).
+- Depth: background soft, subject sharp, something dark and blurred in the foreground when it helps.
 
 ## SOUND
-- Every film has sound effects. Still no voiceover and no spoken words.
-- **All sound effects are synthesized in code** (oscillators, noise, filters, envelopes) by `scripts/make-sfx.mjs`, which writes WAV files to `public/sfx/`. Never download sound effects, music or samples, and never use AI-generated audio. Every sound is our own original, so it is safe on YouTube (no Content ID claims).
-- The generator uses a fixed random seed so the files come out identical on every run. Run `npm run sfx` after adding or changing a sound.
-- Place sounds with the shared `<Sfx at={frame} name="..." volume={...} />` component (`src/shared/Props.tsx`), timed to the exact frame of the action.
-- The current sounds are `click`, `hum`, `whoosh`, `thud`, `pop`, `blip`, `drone`, `shadowTalk`, `boom`, `crack`, `sizzle`, `fire`, `slide`, `tap`, `heartbeat` and `bell`. Add new sounds at the end of the generator's list so existing files stay identical. When a story needs a new sound (rain, wind, footsteps, a bell, a heartbeat, a page turn), add it to the generator.
-- Mix: background sounds stay quiet (around 0.3). Big hits are loudest. Nothing clips.
+- Under the narration: a quiet room tone or fire bed (about 0.2 to 0.3), plus sound effects on the actions (sizzle, tap, boom). The voice is always clearly louder than everything else.
+- **All sound effects are synthesized in code** by `scripts/make-sfx.mjs` into `public/sfx/` (fixed seed, identical files every run, `npm run sfx`). Never download sound effects or music, so there are no Content ID claims.
+- Place sounds with `<Sfx at name volume />` (`src/core/Sfx.tsx`) on the exact frame of the action.
+- Current sounds: `click`, `hum`, `whoosh`, `thud`, `pop`, `blip`, `drone`, `shadowTalk`, `boom`, `crack`, `sizzle`, `fire`, `slide`, `tap`, `heartbeat`, `bell`. Add new ones at the end of the generator's list.
+- Nothing clips.
 
-## TITLE CARD (last 12 seconds = last 360 frames)
-1. On plain paper, the film's one word types on letter by letter in big ink-black brush letters, with a wavy vermilion brush underline.
-2. Then one ink-black line.
-3. Then one short vermilion line.
-4. Then fade to black.
+## YOUTUBE
+- When a film uses AI images (style B), tick YouTube's "altered or synthetic content" box when uploading, because the people look real.
+- A film based on a true story says so at the end in one short line; anything invented isn't presented as fact.
 
 ## CODE
-- The ink style lives in `src/shared/ink.tsx` (palette, `InkDefs` filters, `Paper`, `Fibers`, `InkFloor`, `LightPool`, `heroSkin` / `shadowSkin` / `otherSkin`, text styles). Every film imports it from there.
-- The title card is the shared `TitleCard` (`src/shared/TitleCard.tsx`); the counter is the shared `Counter` (`src/shared/Hud.tsx`). `C` in `theme.ts` is the old dark palette, used only by the style tests.
-- Shared pieces live in `src/shared/` (Figure with skins, HUD, props, Sfx, theme) and are reused by every film. Each film gets its own folder under `src/` and its own `Composition` in `src/Root.tsx`.
-- Keep a film's story beats (timing and states) separate from its drawing: a `story.ts` lists the shots, counter, text and sounds; the drawing reads it (see `src/again/`).
-- Films so far: `src/again/` (AGAIN, the 200 eggs).
-- `src/test/` keeps the six 10-second style tests for reference. They are not the channel style.
-- Before calling a film done: check it is 3600 to 5400 frames long, render stills of key moments and look at them, and check the audio has sound and doesn't clip.
+- Shared film parts live in `src/core/`: `voice.tsx` (narration, cue placement), `Captions.tsx`, `Camera.tsx` (`Painting` for style B, `useCam` + `Layer` for style A), `Grade.tsx`, `Particles.tsx`, `Sfx.tsx`, `fonts.ts`.
+- Each film gets its own folder under `src/films/<film>/` and its own `Composition` in `src/Root.tsx`. A film's beats (lines, cuts, sounds) live in a `story.ts`; the drawing reads it.
+- Style B images live in `public/paint/<film>/`. Download them from Canva by putting the generated images in a design (`create-design`), exporting it as PNG at 1920x1080 (`export-design`) and downloading the export links.
+- `src/styles/` holds the two 12-second style options (`OptionDrawn`, `OptionPainted`).
+- `src/archive/` holds the old ink brush channel style and the first film AGAIN (the 200 eggs). It is not the channel style any more; don't build on it, except for reusing its synthesized sounds.
+- Before calling a film done: check its length, render stills of key moments and look at them, check the voice and sounds are there and nothing clips, and watch that captions match the voice.
 - In the cloud container, renders need `--browser-executable=/opt/pw-browsers/chromium_headless_shell` because Remotion's own browser download is blocked there.

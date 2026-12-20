@@ -1,0 +1,9 @@
+{
+ "voice": "en-US-ChristopherNeural",
+ "rate": "-6%",
+ "lines": [
+  {"id": "l1", "text": "Every night, after the kitchen closed, he cooked the same egg."},
+  {"id": "l2", "text": "And every night, the master said one word."},
+  {"id": "l3", "text": "Again."}
+ ]
+}
