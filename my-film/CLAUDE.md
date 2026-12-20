@@ -54,8 +54,18 @@ I am the director and animator of an animated YouTube channel. Every film in thi
 3. Then one short accent-colour line.
 4. Then fade to black.
 
+## SOUND
+- Every film has sound effects. Still no voiceover and no spoken words.
+- **All sound effects are synthesized in code** (oscillators, noise, filters, envelopes) by `scripts/make-sfx.mjs`, which writes WAV files to `public/sfx/`. Never download sound effects, music or samples, and never use AI-generated audio. Every sound is our own original, so it is safe on YouTube (no Content ID claims).
+- The generator uses a fixed random seed so the files come out identical on every run. Run `npm run sfx` after adding or changing a sound.
+- Place sounds with the shared `<Sfx at={frame} name="..." volume={...} />` component (`src/shared/Props.tsx`), timed to the exact frame of the action.
+- The sound vocabulary is `click` (lamp/switch), `hum` (looping electric hum), `whoosh` (jumps, fast moves), `thud` (landings, footfalls), `pop` (rep counters, DAY counter), `blip` (text appearing), `drone` (the shadow appears), `shadowTalk` (a wordless warble when the shadow's line appears) and `boom` (big hits with speed lines and a flash). Add new sounds to the generator when a film needs them.
+- Mix: room tone and hum stay quiet (around 0.3). Big hits are loudest. Nothing clips.
+
 ## Working rules
 - Each film lives in its own folder under `src/` with its own `Composition` registered in `src/Root.tsx`.
 - Reusable pieces (Hero, Shadow, Letterbox, DayCounter, Narrator, SpeedLines, WobblyOutline, TitleCard, ParallaxCity) go in `src/shared/` and are reused by every film.
 - Check duration is between 3600 and 5400 frames before calling a film done.
 - Render previews with `npx remotion still` / `npx remotion render` and look at frames before presenting.
+- The Comic Neue font files are stored in `public/fonts/` (SIL Open Font License) and loaded in `src/shared/theme.ts`, so renders never need the internet.
+- In the cloud container, renders need `--browser-executable=/opt/pw-browsers/chromium_headless_shell` because Remotion's own browser download is blocked there.
