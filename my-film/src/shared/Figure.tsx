@@ -70,6 +70,20 @@ const limb = (a: P, b: P, len: number, dir: number) => {
 
 const HEAD_R = 60;
 
+// How a figure is drawn. Lets one set of poses be rendered in many art styles.
+export type Skin = {
+	body?: string; // hero body colour
+	face?: string; // eyes, brows, mouth
+	outline?: {color: string; width: number}; // drawn underneath the body
+	hollow?: {color: string; inset: number}; // drawn on top: outline-only tube look
+	filter?: string; // e.g. url(#chalk), applied to the whole figure
+	accent?: string; // shadow outline colour
+	accentWidth?: number; // shadow outline thickness (default 6)
+	shadowBody?: string; // shadow fill (default black)
+	shadowBlur?: boolean; // soft glow around the shadow (default true)
+	eye?: string; // shadow slit eye colour
+};
+
 type Props = {
 	pose: Pose;
 	x: number;
@@ -84,6 +98,7 @@ type Props = {
 	opacity?: number;
 	glow?: number; // shadow outline glow strength 0..1
 	frame?: number;
+	skin?: Skin;
 };
 
 export const Figure: React.FC<Props> = ({
@@ -100,9 +115,12 @@ export const Figure: React.FC<Props> = ({
 	opacity = 1,
 	glow = 1,
 	frame = 0,
+	skin = {},
 }) => {
 	const shadow = variant === 'shadow';
-	const fill = shadow ? '#000000' : C.hero;
+	const fill = skin.body ?? C.hero;
+	const accent = skin.accent ?? C.accent;
+	const face = skin.face ?? C.face;
 	const p = pose;
 	const id = React.useId().replace(/:/g, '');
 
@@ -127,6 +145,7 @@ export const Figure: React.FC<Props> = ({
 		<g
 			transform={`translate(${x},${y}) rotate(${rot}) scale(${(flip ? -1 : 1) * scale * sx},${scale * sy})`}
 			opacity={opacity}
+			filter={skin.filter}
 		>
 			{shadow ? (
 				<>
@@ -135,20 +154,22 @@ export const Figure: React.FC<Props> = ({
 							<feGaussianBlur stdDeviation={10} />
 						</filter>
 					</defs>
-					<g filter={`url(#g${id})`} opacity={0.9 * glow}>{body(C.accent, 14)}</g>
-					{body(C.accent, 6)}
-					{body('#000', 0)}
+					{skin.shadowBlur === false ? null : <g filter={`url(#g${id})`} opacity={0.9 * glow}>{body(accent, 14)}</g>}
+					{body(accent, skin.accentWidth ?? 6)}
+					{body(skin.shadowBody ?? '#000', 0)}
 					{/* slit eyes */}
 					{[eyeL, eyeR].map((e, i) => (
 						<g key={i}>
-							<ellipse cx={e[0]} cy={e[1]} rx={13} ry={3.2} fill={C.accent} transform={`rotate(${i === 0 ? 14 : -14} ${e[0]} ${e[1]})`} filter={`url(#g${id})`} />
-							<ellipse cx={e[0]} cy={e[1]} rx={12} ry={2.4} fill="#E8FBFF" transform={`rotate(${i === 0 ? 14 : -14} ${e[0]} ${e[1]})`} />
+							<ellipse cx={e[0]} cy={e[1]} rx={13} ry={3.2} fill={accent} transform={`rotate(${i === 0 ? 14 : -14} ${e[0]} ${e[1]})`} filter={`url(#g${id})`} />
+							<ellipse cx={e[0]} cy={e[1]} rx={12} ry={2.4} fill={skin.eye ?? '#E8FBFF'} transform={`rotate(${i === 0 ? 14 : -14} ${e[0]} ${e[1]})`} />
 						</g>
 					))}
 				</>
 			) : (
 				<>
+					{skin.outline ? body(skin.outline.color, skin.outline.width) : null}
 					{body(fill, 0)}
+					{skin.hollow ? body(skin.hollow.color, -skin.hollow.inset) : null}
 					{headband ? (
 						<g fill="none" stroke={C.headband} strokeLinecap="round">
 							<path d={`M${hx - 58},${hy - 24} Q${hx},${hy - 38} ${hx + 58},${hy - 24}`} strokeWidth={13} />
@@ -162,7 +183,7 @@ export const Figure: React.FC<Props> = ({
 							/>
 						</g>
 					) : null}
-					<g fill={C.face} stroke={C.face} strokeLinecap="round">
+					<g fill={face} stroke={face} strokeLinecap="round">
 						<circle cx={eyeL[0]} cy={eyeL[1]} r={6} stroke="none" />
 						<circle cx={eyeR[0]} cy={eyeR[1]} r={6} stroke="none" />
 						<line

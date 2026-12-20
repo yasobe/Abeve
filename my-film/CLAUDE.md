@@ -62,6 +62,11 @@ I am the director and animator of an animated YouTube channel. Every film in thi
 - The sound vocabulary is `click` (lamp/switch), `hum` (looping electric hum), `whoosh` (jumps, fast moves), `thud` (landings, footfalls), `pop` (rep counters, DAY counter), `blip` (text appearing), `drone` (the shadow appears), `shadowTalk` (a wordless warble when the shadow's line appears) and `boom` (big hits with speed lines and a flash). Add new sounds to the generator when a film needs them.
 - Mix: room tone and hum stay quiet (around 0.3). Big hits are loudest. Nothing clips.
 
+## STYLE TESTS
+- `src/test/` holds the same 10-second scene in six art styles (compositions `TestFilm`, `TestPixel`, `TestPaper`, `TestChalk`, `TestNeon`, `TestInk`). The story, timing and sound live in `timeline.ts` and `Soundtrack.tsx`. Each style is one `Look` in `looks.tsx`.
+- The channel's default style is still the classic look described above, until the user picks a different one.
+- A new style is a new `Look`. Never change the timeline to fit a style.
+
 ## Working rules
 - Each film lives in its own folder under `src/` with its own `Composition` registered in `src/Root.tsx`.
 - Reusable pieces (Hero, Shadow, Letterbox, DayCounter, Narrator, SpeedLines, WobblyOutline, TitleCard, ParallaxCity) go in `src/shared/` and are reused by every film.
