@@ -12,19 +12,25 @@ export const Letterbox: React.FC = () => (
 const pop = (frame: number, fps: number, at: number) =>
 	spring({frame: frame - at, fps, config: {damping: 9, stiffness: 180, mass: 0.6}});
 
-export const DayCounter: React.FC<{day: number; changedAt: number; style?: React.CSSProperties}> = ({day, changedAt, style}) => {
+export const DayCounter: React.FC<{day: number; changedAt: number; style?: React.CSSProperties}> = ({day, changedAt, style}) => (
+	<Counter label="DAY" n={day} changedAt={changedAt} style={style} />
+);
+
+// Small top-left counter for whatever the story counts (DAY 3, TRY 12, 5 KM). Pops when it changes.
+export const Counter: React.FC<{label: string; n: number | string; changedAt: number; firstAt?: number; style?: React.CSSProperties}> = ({label, n, changedAt, firstAt = changedAt, style}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const s = frame < changedAt ? 0 : 0.8 + 0.2 * pop(frame, fps, changedAt);
+	const day = n;
 	return (
 		<div
 			style={{
 				position: 'absolute', left: 60, top: BAR + 26, fontFamily: FONT, fontWeight: 700,
-				fontSize: 34, color: C.white, opacity: frame < changedAt ? 0 : 0.85, letterSpacing: 3,
+				fontSize: 34, color: C.white, opacity: frame < firstAt ? 0 : 0.85, letterSpacing: 3,
 				transform: `scale(${s})`, transformOrigin: 'left center', ...style,
 			}}
 		>
-			DAY {day}
+			{label} {day}
 		</div>
 	);
 };

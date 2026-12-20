@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {Floor, Glow, Lamp, LightCone} from '../shared/Props';
 import {C, FLOOR_Y, H, W} from '../shared/theme';
+import {Fibers, heroSkin, INK, inkFilters, InkFloor, LIGHT, LIGHT2, Paper, shadowSkin, textStyle, WASH} from '../shared/ink';
 import {Look} from './StyledScene';
 import {LAMP_X, SHADOW_X} from './timeline';
 
@@ -298,58 +299,23 @@ export const neon: Look = {
 };
 
 // ---------------------------------------------------------------- 5. INK BRUSH (sumi-e)
-const INK = '#141414';
-const VERMILION = '#B3121F';
+// The channel style: shared pieces come from src/shared/ink.tsx.
 export const ink: Look = {
-	defs: (f) => (
-		<>
-			<filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
-				<feTurbulence type="fractalNoise" baseFrequency={0.045} numOctaves={3} seed={Math.floor(f / 4)} result="t" />
-				<feDisplacementMap in="SourceGraphic" in2="t" scale={9} result="d" />
-				<feGaussianBlur in="d" stdDeviation={1.6} result="b" />
-				<feComponentTransfer in="b">
-					<feFuncA type="table" tableValues="0 0 0.7 1 1" />
-				</feComponentTransfer>
-			</filter>
-			<filter id="fibers" x="0" y="0" width="100%" height="100%">
-				<feTurbulence type="fractalNoise" baseFrequency="0.012 0.25" numOctaves={3} seed={5} />
-				<feColorMatrix type="saturate" values="0" />
-			</filter>
-		</>
-	),
-	background: () => (
-		<AbsoluteFill
-			style={{background: `radial-gradient(ellipse 1300px 800px at ${LAMP_X + 200}px 520px, #C9BC9E 0%, #A89A7C 55%, #7D705A 100%)`}}
-		/>
-	),
-	floor: () => (
-		<path
-			d={`M30,${FLOOR_Y - 1} Q${W * 0.3},${FLOOR_Y - 6} ${W * 0.55},${FLOOR_Y - 3} T${W - 30},${FLOOR_Y - 1} L${W - 60},${FLOOR_Y + 5} Q${W * 0.5},${FLOOR_Y + 12} 60,${FLOOR_Y + 4} Z`}
-			fill={INK}
-			filter="url(#ink)"
-		/>
-	),
-	lamp: (on) => lampShape({fill: '#3A3631', stroke: INK, sw: 6, pole: INK, bulb: '#FFF4D6', on, filter: 'url(#ink)'}),
+	defs: (f) => inkFilters(f),
+	background: () => <Paper x={LAMP_X + 200} y={520} />,
+	floor: () => <InkFloor />,
+	lamp: (on) => lampShape({fill: WASH, stroke: INK, sw: 6, pole: INK, bulb: '#FFF4D6', on, filter: 'url(#ink)'}),
 	lights: (s) => (
 		<>
-			<Glow x={LAMP_X + 2} y={BULB_Y + 140} r={560} color="#FFF4DA" o={0.75 * s.lampOn} />
-			<LightCone x={LAMP_X + 2} topY={SHADE_BOT} spread={280} o={0.9 * s.lampOn} color="#FFF7E6" />
+			<Glow x={LAMP_X + 2} y={BULB_Y + 140} r={560} color={LIGHT} o={0.75 * s.lampOn} />
+			<LightCone x={LAMP_X + 2} topY={SHADE_BOT} spread={280} o={0.9 * s.lampOn} color={LIGHT2} />
 		</>
 	),
-	heroSkin: {body: '#E8A13F', outline: {color: INK, width: 18}, face: INK, filter: 'url(#ink)'},
-	shadowSkin: {shadowBlur: false, shadowBody: '#0B0B0B', accent: VERMILION, accentWidth: 12, eye: '#F3E9D2', filter: 'url(#ink)'},
+	heroSkin: {...heroSkin, headband: undefined},
+	shadowSkin,
 	lightsBehind: true,
-	overlay: () => (
-		<svg width={W} height={H} style={{position: 'absolute', inset: 0, mixBlendMode: 'multiply', opacity: 0.25}}>
-			<rect width={W} height={H} filter="url(#fibers)" />
-		</svg>
-	),
-	text: {
-		narrator: {color: INK, fontWeight: 700, fontSize: 40},
-		day: {color: INK, opacity: 1},
-		rep: {color: VERMILION, WebkitTextStroke: '0', fontSize: 110},
-		shadow: {color: VERMILION, textShadow: 'none', fontSize: 52},
-	},
+	overlay: () => <Fibers />,
+	text: {narrator: textStyle.narrator, day: textStyle.counter, rep: textStyle.pop, shadow: textStyle.shadow},
 	speedColor: INK,
 	speedFilter: 'url(#ink)',
 	flashColor: '#FFF8E8',

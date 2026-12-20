@@ -169,6 +169,105 @@ const blip = () => {
 	return normalize(b, 0.25);
 };
 
+
+// --- Kitchen sounds (film: AGAIN) ------------------------------------------
+
+// Egg crack: two sharp brittle snaps and a tiny wet tail.
+const crack = () => {
+	const b = buffer(0.25);
+	for (let i = 0; i < b.length; i++) {
+		const t = i / SR;
+		const s1 = noise() * Math.exp(-t * 260);
+		const t2 = t - 0.035;
+		const s2 = t2 > 0 ? noise() * Math.exp(-t2 * 320) * 0.7 : 0;
+		const wet = t > 0.06 ? Math.sin(2 * Math.PI * (300 - 600 * (t - 0.06)) * t) * Math.exp(-(t - 0.06) * 40) * 0.15 : 0;
+		b[i] = s1 + s2 + wet;
+	}
+	const hp = Float32Array.from(b, (v, i) => v - (i ? b[i - 1] : 0) * 0.85);
+	return normalize(hp, 0.6);
+};
+
+// Sizzle: bright crackly noise, loops at 2 seconds.
+const sizzle = () => {
+	const len = 2;
+	const b = buffer(len);
+	for (let i = 0; i < b.length; i++) {
+		const pop = rand() < 0.0009 ? 1 : 0;
+		b[i] = noise() * (0.35 + 0.15 * Math.sin((2 * Math.PI * i) / b.length * 3)) + pop * noise() * 3;
+	}
+	const hp = Float32Array.from(b, (v, i) => v - (i ? b[i - 1] : 0) * 0.95);
+	const lp = lowpass(hp, 7000);
+	return normalize(lp, 0.35);
+};
+
+// Charcoal fire: low rumble with sparse crackles, loops at 2 seconds.
+const fire = () => {
+	const b = buffer(2);
+	const rumble = lowpass(Float32Array.from(b, () => noise()), 180);
+	let crackle = 0;
+	for (let i = 0; i < b.length; i++) {
+		if (rand() < 0.0004) crackle = 1;
+		crackle *= 0.995;
+		b[i] = rumble[i] * 2 + noise() * crackle * 0.6;
+	}
+	return normalize(b, 0.4);
+};
+
+// Plate sliding on wood: grainy low-passed noise with a scrape pitch.
+const slide = () => {
+	const len = 0.45;
+	const raw = buffer(len);
+	for (let i = 0; i < raw.length; i++) {
+		const t = i / SR;
+		raw[i] = noise() * (0.7 + 0.3 * Math.sin(2 * Math.PI * 70 * t));
+	}
+	const f = lowpass(raw, 1400);
+	for (let i = 0; i < f.length; i++) {
+		const t = i / SR;
+		f[i] *= Math.min(1, t / 0.03) * Math.exp(-t * 4) * Math.min(1, (len - t) / 0.08);
+	}
+	return normalize(f, 0.5);
+};
+
+// Chopsticks / letter tap: a tiny woody knock.
+const tap = () => {
+	const b = buffer(0.07);
+	for (let i = 0; i < b.length; i++) {
+		const t = i / SR;
+		b[i] = (Math.sin(2 * Math.PI * 1100 * t) * 0.7 + Math.sin(2 * Math.PI * 1730 * t) * 0.3) * Math.exp(-t * 90) + noise() * Math.exp(-t * 600) * 0.3;
+	}
+	return normalize(b, 0.4);
+};
+
+// Heartbeat: lub-dub, one beat per second (loops).
+const heartbeat = () => {
+	const b = buffer(1);
+	const beat = (t0, amp) => {
+		for (let i = 0; i < b.length; i++) {
+			const t = i / SR - t0;
+			if (t < 0) continue;
+			b[i] += Math.sin(2 * Math.PI * (50 + 30 * Math.exp(-t * 30)) * t) * Math.exp(-t * 18) * amp;
+		}
+	};
+	beat(0, 1);
+	beat(0.22, 0.7);
+	return normalize(lowpass(b, 300), 0.8);
+};
+
+// Temple-style bell: inharmonic partials with a long decay.
+const bell = () => {
+	const len = 3.5;
+	const b = buffer(len);
+	const parts = [[392, 1, 1.2], [392 * 2.01, 0.5, 1.8], [392 * 2.76, 0.35, 2.4], [392 * 5.4, 0.15, 4], [196, 0.4, 1]];
+	for (let i = 0; i < b.length; i++) {
+		const t = i / SR;
+		let v = 0;
+		for (const [f, a, d] of parts) v += Math.sin(2 * Math.PI * f * t) * a * Math.exp(-t * d);
+		b[i] = v * Math.min(1, t / 0.004);
+	}
+	return normalize(b, 0.55);
+};
+
 mkdirSync(OUT, {recursive: true});
-const all = {click, hum, whoosh, thud, pop, drone, boom, shadowTalk, blip};
+const all = {click, hum, whoosh, thud, pop, drone, boom, shadowTalk, blip, crack, sizzle, fire, slide, tap, heartbeat, bell};
 for (const [name, fn] of Object.entries(all)) writeWav(name, fn());

@@ -68,7 +68,7 @@ There is no other colour. A new character or prop is drawn in ink, ink wash or a
 - **All sound effects are synthesized in code** (oscillators, noise, filters, envelopes) by `scripts/make-sfx.mjs`, which writes WAV files to `public/sfx/`. Never download sound effects, music or samples, and never use AI-generated audio. Every sound is our own original, so it is safe on YouTube (no Content ID claims).
 - The generator uses a fixed random seed so the files come out identical on every run. Run `npm run sfx` after adding or changing a sound.
 - Place sounds with the shared `<Sfx at={frame} name="..." volume={...} />` component (`src/shared/Props.tsx`), timed to the exact frame of the action.
-- The current sounds are `click`, `hum`, `whoosh`, `thud`, `pop`, `blip`, `drone`, `shadowTalk` and `boom`. When a story needs a new sound (rain, wind, footsteps, a bell, a heartbeat, a page turn), add it to the generator.
+- The current sounds are `click`, `hum`, `whoosh`, `thud`, `pop`, `blip`, `drone`, `shadowTalk`, `boom`, `crack`, `sizzle`, `fire`, `slide`, `tap`, `heartbeat` and `bell`. Add new sounds at the end of the generator's list so existing files stay identical. When a story needs a new sound (rain, wind, footsteps, a bell, a heartbeat, a page turn), add it to the generator.
 - Mix: background sounds stay quiet (around 0.3). Big hits are loudest. Nothing clips.
 
 ## TITLE CARD (last 12 seconds = last 360 frames)
@@ -78,9 +78,11 @@ There is no other colour. A new character or prop is drawn in ink, ink wash or a
 4. Then fade to black.
 
 ## CODE
-- The ink style currently lives in `src/test/looks.tsx` as the `ink` look (filters, paper, lights, skins, text styles). On the first real film, move it into `src/shared/ink.tsx` and have every film import it from there.
+- The ink style lives in `src/shared/ink.tsx` (palette, `InkDefs` filters, `Paper`, `Fibers`, `InkFloor`, `LightPool`, `heroSkin` / `shadowSkin` / `otherSkin`, text styles). Every film imports it from there.
+- The title card is the shared `TitleCard` (`src/shared/TitleCard.tsx`); the counter is the shared `Counter` (`src/shared/Hud.tsx`). `C` in `theme.ts` is the old dark palette, used only by the style tests.
 - Shared pieces live in `src/shared/` (Figure with skins, HUD, props, Sfx, theme) and are reused by every film. Each film gets its own folder under `src/` and its own `Composition` in `src/Root.tsx`.
-- Keep a film's story beats (timing and states) separate from its drawing, as in `src/test/timeline.ts`.
+- Keep a film's story beats (timing and states) separate from its drawing: a `story.ts` lists the shots, counter, text and sounds; the drawing reads it (see `src/again/`).
+- Films so far: `src/again/` (AGAIN, the 200 eggs).
 - `src/test/` keeps the six 10-second style tests for reference. They are not the channel style.
 - Before calling a film done: check it is 3600 to 5400 frames long, render stills of key moments and look at them, and check the audio has sound and doesn't clip.
 - In the cloud container, renders need `--browser-executable=/opt/pw-browsers/chromium_headless_shell` because Remotion's own browser download is blocked there.

@@ -82,6 +82,7 @@ export type Skin = {
 	shadowBody?: string; // shadow fill (default black)
 	shadowBlur?: boolean; // soft glow around the shadow (default true)
 	eye?: string; // shadow slit eye colour
+	headband?: string; // headband colour (default C.headband)
 };
 
 type Props = {
@@ -95,6 +96,7 @@ type Props = {
 	flip?: boolean;
 	variant?: 'hero' | 'shadow';
 	headband?: boolean;
+	topknot?: boolean; // small hair knot on top of the head (e.g. an old master)
 	opacity?: number;
 	glow?: number; // shadow outline glow strength 0..1
 	frame?: number;
@@ -112,6 +114,7 @@ export const Figure: React.FC<Props> = ({
 	flip = false,
 	variant = 'hero',
 	headband = false,
+	topknot = false,
 	opacity = 1,
 	glow = 1,
 	frame = 0,
@@ -167,11 +170,17 @@ export const Figure: React.FC<Props> = ({
 				</>
 			) : (
 				<>
+					{topknot ? (
+						<g fill={skin.outline?.color ?? face}>
+							<ellipse cx={hx - 8} cy={hy - HEAD_R - 8} rx={22} ry={14} />
+							<rect x={hx - 30} y={hy - HEAD_R - 6} width={40} height={10} rx={4} />
+						</g>
+					) : null}
 					{skin.outline ? body(skin.outline.color, skin.outline.width) : null}
 					{body(fill, 0)}
 					{skin.hollow ? body(skin.hollow.color, -skin.hollow.inset) : null}
 					{headband ? (
-						<g fill="none" stroke={C.headband} strokeLinecap="round">
+						<g fill="none" stroke={skin.headband ?? C.headband} strokeLinecap="round">
 							<path d={`M${hx - 58},${hy - 24} Q${hx},${hy - 38} ${hx + 58},${hy - 24}`} strokeWidth={13} />
 							<path
 								d={`M${hx - 56},${hy - 26} q-30,${8 + Math.sin(frame / 4) * 8} -62,${4 + Math.sin(frame / 4 + 1) * 12}`}
