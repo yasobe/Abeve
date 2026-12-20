@@ -19,7 +19,7 @@ I am the director and animator of a narrated, cinematic YouTube channel. Every f
 - **A new shot every 2 to 4 seconds** (60 to 120 frames). Nothing holds longer than 5 seconds.
 - **Cut on the narration:** shots change on a word or a pause in the voice, never in the middle of a word. Use the word timings from `timing.json`.
 - **The camera always moves:** a slow push, pan or drift in every shot, never a frozen frame. Mix wide shots, close-ups of faces and close-ups of hands and objects.
-- **No repetition:** if a story repeats something (200 tries), show it once or twice and say the number. Don't make the viewer sit through it.
+- **Repetition and time:** show repetition with 2 or 3 quick cuts (about 1 second each, a soft `tap` on each): a different angle of the object, the hands, the pile growing. Show time passing with the light changing (night light turning cold blue, a lantern dying). Don't make the viewer sit through it.
 - One clear subject per shot. The picture shows what the narrator says, at the moment he says it.
 
 ## NARRATION
@@ -32,21 +32,21 @@ I am the director and animator of a narrated, cinematic YouTube channel. Every f
 - Place the voice with `<Narration film cues />` and plan lines with `placeLines()` (`src/core/voice.tsx`).
 
 ## TEXT ON SCREEN
-- **Captions:** word-by-word captions follow the narration (`<Captions />`, `src/core/Captions.tsx`): bold white Inter, the spoken word lights up, the line's key word in warm gold. Bottom centre, above the letterbox.
-- **Title:** the film's one-word title appears once, big, in Cinzel, at the most powerful moment (often the end), with a flash and a boom.
+- **Subtitles:** quiet cinematic serif subtitles in Cinzel (the title's font), warm off-white, 2 to 4 words at a time with the script's punctuation, timed to the spoken words (`makeChunks` + `<Subtitles />`, `src/core/Subtitles.tsx`). Always over a soft transparent black gradient at the bottom of the frame (`<BottomShade />`).
+- **Title ending:** hard cut to black with total silence for about one second (every sound stops, the sizzle and fire too). Then the one-word title fades in quietly in Cinzel with a slight settle, one soft deep hit (`softHit`) and the narrator saying the word. No white flash, no loud bass drop. The title holds about 5 seconds, then picture and sound fade out together.
 - Fonts are stored in `public/fonts/` (SIL Open Font License) and loaded by `src/core/fonts.ts`.
 
 ## LOOK
 - Cinematic and warm: light comes from something in the scene (fire, lantern, candle, window, moon) and the light flickers or moves (`flicker()`).
 - Every film has the film grade on top: vignette, moving film grain, letterbox (`src/core/Grade.tsx`), and a short fade in from black.
-- Living details in every shot where they fit: steam, embers, dust in light, rain (`src/core/Particles.tsx`).
+- Every shot feels alive, never a still slide: a gentle handheld drift on every image (built into `<Painting />`), a low-opacity `<Atmosphere />` layer over the whole film (drifting haze, dust, a few embers), and steam, embers or rain placed where the image has them (`src/core/Particles.tsx`).
 - Depth: background soft, subject sharp, something dark and blurred in the foreground when it helps.
 
 ## SOUND
 - Under the narration: a quiet room tone or fire bed (about 0.2 to 0.3), plus sound effects on the actions (sizzle, tap, boom). The voice is always clearly louder than everything else.
 - **All sound effects are synthesized in code** by `scripts/make-sfx.mjs` into `public/sfx/` (fixed seed, identical files every run, `npm run sfx`). Never download sound effects or music, so there are no Content ID claims.
 - Place sounds with `<Sfx at name volume />` (`src/core/Sfx.tsx`) on the exact frame of the action.
-- Current sounds: `click`, `hum`, `whoosh`, `thud`, `pop`, `blip`, `drone`, `shadowTalk`, `boom`, `crack`, `sizzle`, `fire`, `slide`, `tap`, `heartbeat`, `bell`. Add new ones at the end of the generator's list.
+- Current sounds: `click`, `hum`, `whoosh`, `thud`, `pop`, `blip`, `drone`, `shadowTalk`, `boom`, `crack`, `sizzle`, `fire`, `slide`, `tap`, `heartbeat`, `bell`, `softHit`. `<Sfx fadeOut={[from, to]} />` fades a sound out. Add new ones at the end of the generator's list.
 - Nothing clips.
 
 ## YOUTUBE
@@ -56,7 +56,8 @@ I am the director and animator of a narrated, cinematic YouTube channel. Every f
 ## CODE
 - Shared film parts live in `src/core/`: `voice.tsx` (narration, cue placement), `Captions.tsx`, `Camera.tsx` (`Painting`; `useCam` + `Layer` for layered parallax when needed), `Grade.tsx`, `Particles.tsx`, `Sfx.tsx`, `fonts.ts`.
 - Each film gets its own folder under `src/films/<film>/` and its own `Composition` in `src/Root.tsx`. A film's beats (lines, cuts, sounds) live in a `story.ts`; the drawing reads it.
-- A film's images live in `public/paint/<film>/`. Download them from Canva by putting the generated images in a design (`create-design`), exporting it as PNG at 1920x1080 (`export-design`) and downloading the export links.
+- A film's images live in `public/paint/<film>/`. To download them: put the generated images in a Canva design, export it as PNG at 1920x1080 (`export-design`) and download the export links. `create-design` uses AI credits; when they run out, copy an existing image design (`copy-design`) and swap the images in with `edit-design-v2` (`update_fill`), which costs none. Image generation itself also needs credits.
+- `src/films/again/` is AGAIN (the 200 eggs), narrated: a 30-second test (`AgainTest30`) so far.
 - `src/styles/` holds the 12-second style test (`OptionPainted`), the reference for the look.
 - `src/archive/` holds the old ink brush channel style, the first film AGAIN (the 200 eggs) and the rejected drawn-people option. It is not the channel style any more; don't build on it, except for reusing its synthesized sounds.
 - Before calling a film done: check its length, render stills of key moments and look at them, check the voice and sounds are there and nothing clips, and watch that captions match the voice.

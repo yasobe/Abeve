@@ -1,0 +1,13 @@
+{
+ "voice": "en-US-AndrewNeural",
+ "rate": "-10%",
+ "lines": [
+  {"id": "l1", "text": "Every night, after the kitchen closed, he cooked the same egg."},
+  {"id": "l2", "text": "And every night, the master tasted it, and said one word."},
+  {"id": "l3", "text": "So he started over."},
+  {"id": "l4", "text": "Ten tries. Fifty. A hundred."},
+  {"id": "l5", "text": "Months went by. His wrists ached. The lanterns burned down to nothing."},
+  {"id": "l6", "text": "And still, the master only shook his head."},
+  {"id": "l7", "text": "Again."}
+ ]
+}

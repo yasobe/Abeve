@@ -5,6 +5,7 @@ export const TITLE_FONT = 'Cinzel';
 export const CAPTION_FONT = 'Inter';
 
 const faces: [string, string, number][] = [
+	['Cinzel', 'Cinzel-500', 500],
 	['Cinzel', 'Cinzel-700', 700],
 	['Inter', 'Inter-600', 600],
 	['Inter', 'Inter-800', 800],

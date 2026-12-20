@@ -268,6 +268,23 @@ const bell = () => {
 	return normalize(b, 0.55);
 };
 
+// Soft, deep hit for a quiet title: a low sine that swells in fast and fades slowly,
+// with a little breath of filtered noise. No click, no sharp attack.
+const softHit = () => {
+	const len = 3.2;
+	const b = buffer(len);
+	const air = lowpass(buffer(len).map(() => noise()), 300);
+	let ph = 0;
+	for (let i = 0; i < b.length; i++) {
+		const t = i / SR;
+		const f = 42 + 18 * Math.exp(-t * 3);
+		ph += (2 * Math.PI * f) / SR;
+		const env = Math.min(1, t / 0.035) * Math.exp(-t * 1.3);
+		b[i] = (Math.sin(ph) + 0.25 * Math.sin(ph * 2) + air[i] * 0.6 * Math.exp(-t * 2)) * env;
+	}
+	return normalize(b, 0.6);
+};
+
 mkdirSync(OUT, {recursive: true});
-const all = {click, hum, whoosh, thud, pop, drone, boom, shadowTalk, blip, crack, sizzle, fire, slide, tap, heartbeat, bell};
+const all = {click, hum, whoosh, thud, pop, drone, boom, shadowTalk, blip, crack, sizzle, fire, slide, tap, heartbeat, bell, softHit};
 for (const [name, fn] of Object.entries(all)) writeWav(name, fn());
