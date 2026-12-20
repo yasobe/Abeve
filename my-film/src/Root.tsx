@@ -2,7 +2,7 @@ import {Composition, Folder} from 'remotion';
 import {Again, AGAIN_DURATION} from './archive/again/Again';
 import {TEST_DURATION, TestChalk, TestFilm, TestInk, TestNeon, TestPaper, TestPixel} from './archive/test/TestFilm';
 import {DEMO_DURATION} from './styles/demo';
-import {DrawnDemo} from './styles/drawn/DrawnDemo';
+import {DrawnDemo} from './archive/styles/drawn/DrawnDemo';
 import {PaintedDemo} from './styles/painted/PaintedDemo';
 
 const tests = [
@@ -19,11 +19,11 @@ const HD = {fps: 30, width: 1920, height: 1080} as const;
 export const RemotionRoot: React.FC = () => {
 	return (
 		<>
-			<Folder name="StyleOptions">
-				<Composition id="OptionDrawn" component={DrawnDemo} durationInFrames={DEMO_DURATION} {...HD} />
+			<Folder name="StyleTest">
 				<Composition id="OptionPainted" component={PaintedDemo} durationInFrames={DEMO_DURATION} {...HD} />
 			</Folder>
 			<Folder name="Archive">
+				<Composition id="OptionDrawn" component={DrawnDemo} durationInFrames={DEMO_DURATION} {...HD} />
 				<Composition id="Again" component={Again} durationInFrames={AGAIN_DURATION} {...HD} />
 				{tests.map(([id, component]) => (
 					<Composition key={id} id={id} component={component} durationInFrames={TEST_DURATION} {...HD} />

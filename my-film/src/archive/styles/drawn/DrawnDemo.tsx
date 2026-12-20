@@ -1,14 +1,14 @@
 // Style option A: everything drawn in code, people with shading and depth.
 import {AbsoluteFill, interpolate, Sequence, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import '../../core/fonts';
-import {Layer, useCam} from '../../core/Camera';
-import {Captions} from '../../core/Captions';
-import {FadeIn, flicker, Grain, Letterbox, Vignette} from '../../core/Grade';
-import {Embers, Steam} from '../../core/Particles';
-import {Sfx} from '../../core/Sfx';
-import {Narration} from '../../core/voice';
-import {AgainTitle} from '../AgainTitle';
-import {CUT_AGAIN, CUT_FACE, CUT_MASTER, cues, DEMO_DURATION, HIT, timing, WORD_ONE} from '../demo';
+import '../../../core/fonts';
+import {Layer, useCam} from '../../../core/Camera';
+import {Captions} from '../../../core/Captions';
+import {FadeIn, flicker, Grain, Letterbox, Vignette} from '../../../core/Grade';
+import {Embers, Steam} from '../../../core/Particles';
+import {Narration} from '../../../core/voice';
+import {DemoSound} from '../../../styles/painted/PaintedDemo';
+import {AgainTitle} from '../../../styles/AgainTitle';
+import {CUT_AGAIN, CUT_FACE, CUT_MASTER, cues, DEMO_DURATION, HIT, timing, WORD_ONE} from '../../../styles/demo';
 import {APPRENTICE, Body, Head, MASTER} from './people';
 
 const Glow: React.FC<{x: number; y: number; r: number; color?: string; o?: number}> = ({x, y, r, color = '255,170,80', o = 1}) => (
@@ -240,16 +240,6 @@ export const DrawnDemo: React.FC = () => (
 		<Narration film="demo" cues={cues} />
 		<DemoSound />
 	</AbsoluteFill>
-);
-
-export const DemoSound: React.FC = () => (
-	<>
-		<Sfx at={0} name="fire" loop volume={0.25} frames={CUT_AGAIN} />
-		<Sfx at={CUT_FACE} name="sizzle" loop volume={0.2} frames={CUT_MASTER - CUT_FACE} />
-		<Sfx at={WORD_ONE} name="tap" volume={0.5} />
-		<Sfx at={HIT} name="boom" volume={0.7} />
-		<Sfx at={HIT} name="drone" volume={0.3} />
-	</>
 );
 
 export {DEMO_DURATION};

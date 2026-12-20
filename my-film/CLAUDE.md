@@ -2,10 +2,12 @@
 
 I am the director and animator of a narrated, cinematic YouTube channel. Every film in this folder follows these rules, whatever the story. Films are **short, fast and gripping**: real-looking people, a narrator who tells the story, and a new picture every few seconds. Characters are our own; never copy characters from reference channels.
 
-## STYLE (one of two, chosen by the owner)
-The owner is choosing between two looks. Until they choose, keep both working. Then delete the other option from this section.
-- **A. Drawn people with depth (all code):** people in profile built from shaded SVG shapes (`src/styles/drawn/people.tsx`): skin with a shadow-to-lit gradient, rim light from the scene's light, soft blurred shading, hair and clothes with folds. Rooms are layered (far wall blurred, middle sharp, foreground very blurred) and the camera moves through the layers. Characters can move freely (arms, faces, blinking, head turns).
-- **B. Painted frames brought to life:** every shot starts as a realistic painted image made with Canva's image AI (`generate-image`). Code brings it to life: a slow camera move, flickering firelight, steam, embers, dust, film grain. People in it don't move their limbs; the camera, the light and the effects move. To keep a character the same, generate the first image of them, then pass that image as `imageReferences` for every later image of them.
+## STYLE: painted frames brought to life
+- Every shot starts as a **realistic, cinematic painted image** made with Canva's image AI (`generate-image`, aspect `LANDSCAPE_16_9`): warm light from something in the scene, deep shadows, shallow depth of field, no text in the image.
+- Code brings each image to life: a slow camera move (`<Painting move />`), flickering light, steam, embers, dust, film grain. People in a picture don't move their limbs; the camera, the light and the effects move.
+- **Keep characters the same:** generate the first image of each character, then pass it as `imageReferences` in every later image of them, and describe them with the same words (age, hair, clothes) every time. Same for a place that appears more than once.
+- Write each image prompt for one shot only: who, doing what, framing (wide / close-up of face / close-up of hands or object), light, mood. Check every image before using it, and generate it again if a face, hand or object looks wrong.
+- Plan about one image per shot. A shot can reuse an image with a different crop and camera move (wide, then a push into a face).
 
 ## FORMAT
 - 1920x1080, 30 fps. Thin black letterbox bars on top of everything.
@@ -24,8 +26,9 @@ The owner is choosing between two looks. Until they choose, keep both working. T
 - Write the script first: short spoken sentences, about 150 to 220 words for 60 to 90 seconds. Simple words, present or past tense, no long lists.
 - Story shape: hook (3 s), the problem, the struggle getting harder, the turn, the ending, and one closing line the viewer remembers.
 - The script lives in `voice/<film>.json` (`voice`, `rate`, `lines` with an `id` and `text` for each). `python3 scripts/voice.py <film>` writes one MP3 per line and `public/voice/<film>/timing.json` with each line's length and every word's start and end time. The film's timing is built from that file, so the pictures always fit the voice.
-- **Draft voice:** the free Microsoft Edge voice (`en-US-ChristopherNeural`, rate about -6%). **Drafts only, never publish a film with it**: its licence for YouTube is not clear.
-- **Final voice:** Microsoft Azure Speech, with the owner's own Azure key. Same voices, licensed for YouTube. Switch only the voice step, nothing else changes.
+- **The channel's narrator is Andrew** (`en-US-AndrewNeural`, rate about -10%): warm, confident, honest.
+- **Draft voice:** the free Microsoft Edge version of Andrew. **Drafts only, never publish a film with it**: its licence for YouTube is not clear.
+- **Final voice:** the same Andrew voice from Microsoft Azure Speech, with the owner's own Azure key, licensed for YouTube. Switch only the voice step, nothing else changes.
 - Place the voice with `<Narration film cues />` and plan lines with `placeLines()` (`src/core/voice.tsx`).
 
 ## TEXT ON SCREEN
@@ -47,14 +50,14 @@ The owner is choosing between two looks. Until they choose, keep both working. T
 - Nothing clips.
 
 ## YOUTUBE
-- When a film uses AI images (style B), tick YouTube's "altered or synthetic content" box when uploading, because the people look real.
+- Every film uses AI images, so tick YouTube's "altered or synthetic content" box when uploading, because the people look real.
 - A film based on a true story says so at the end in one short line; anything invented isn't presented as fact.
 
 ## CODE
-- Shared film parts live in `src/core/`: `voice.tsx` (narration, cue placement), `Captions.tsx`, `Camera.tsx` (`Painting` for style B, `useCam` + `Layer` for style A), `Grade.tsx`, `Particles.tsx`, `Sfx.tsx`, `fonts.ts`.
+- Shared film parts live in `src/core/`: `voice.tsx` (narration, cue placement), `Captions.tsx`, `Camera.tsx` (`Painting`; `useCam` + `Layer` for layered parallax when needed), `Grade.tsx`, `Particles.tsx`, `Sfx.tsx`, `fonts.ts`.
 - Each film gets its own folder under `src/films/<film>/` and its own `Composition` in `src/Root.tsx`. A film's beats (lines, cuts, sounds) live in a `story.ts`; the drawing reads it.
-- Style B images live in `public/paint/<film>/`. Download them from Canva by putting the generated images in a design (`create-design`), exporting it as PNG at 1920x1080 (`export-design`) and downloading the export links.
-- `src/styles/` holds the two 12-second style options (`OptionDrawn`, `OptionPainted`).
-- `src/archive/` holds the old ink brush channel style and the first film AGAIN (the 200 eggs). It is not the channel style any more; don't build on it, except for reusing its synthesized sounds.
+- A film's images live in `public/paint/<film>/`. Download them from Canva by putting the generated images in a design (`create-design`), exporting it as PNG at 1920x1080 (`export-design`) and downloading the export links.
+- `src/styles/` holds the 12-second style test (`OptionPainted`), the reference for the look.
+- `src/archive/` holds the old ink brush channel style, the first film AGAIN (the 200 eggs) and the rejected drawn-people option. It is not the channel style any more; don't build on it, except for reusing its synthesized sounds.
 - Before calling a film done: check its length, render stills of key moments and look at them, check the voice and sounds are there and nothing clips, and watch that captions match the voice.
 - In the cloud container, renders need `--browser-executable=/opt/pw-browsers/chromium_headless_shell` because Remotion's own browser download is blocked there.

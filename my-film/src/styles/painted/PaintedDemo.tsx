@@ -8,8 +8,8 @@ import {FadeIn, flicker, Grain, Letterbox, Vignette} from '../../core/Grade';
 import {Embers, Steam} from '../../core/Particles';
 import {Narration} from '../../core/voice';
 import {AgainTitle} from '../AgainTitle';
-import {CUT_AGAIN, CUT_FACE, CUT_MASTER, cues, HIT, timing} from '../demo';
-import {DemoSound} from '../drawn/DrawnDemo';
+import {CUT_AGAIN, CUT_FACE, CUT_MASTER, cues, HIT, timing, WORD_ONE} from '../demo';
+import {Sfx} from '../../core/Sfx';
 
 const Lit: React.FC<{seed: number; children: React.ReactNode}> = ({seed, children}) => {
 	const frame = useCurrentFrame();
@@ -49,4 +49,14 @@ export const PaintedDemo: React.FC = () => (
 		<Narration film="demo" cues={cues} />
 		<DemoSound />
 	</AbsoluteFill>
+);
+
+export const DemoSound: React.FC = () => (
+	<>
+		<Sfx at={0} name="fire" loop volume={0.25} frames={CUT_AGAIN} />
+		<Sfx at={CUT_FACE} name="sizzle" loop volume={0.2} frames={CUT_MASTER - CUT_FACE} />
+		<Sfx at={WORD_ONE} name="tap" volume={0.5} />
+		<Sfx at={HIT} name="boom" volume={0.7} />
+		<Sfx at={HIT} name="drone" volume={0.3} />
+	</>
 );
