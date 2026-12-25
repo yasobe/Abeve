@@ -155,6 +155,7 @@ const ALLOWED = [
   'eas build \\\n  --platform android \\\n  --profile preview',
   'eas update:republish --channel staging',
   'eas submit --help',
+  "gh api 'repos/o/r/code-scanning/alerts?ref=refs/pull/7/merge'",
   'supabase db query --remote --read-only "select 1"',
   'grep -rn "event.key" apps/web/src',
   'grep -rn ".env.local" docs',
