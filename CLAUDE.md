@@ -55,6 +55,7 @@ When a task needs one of these:
 2. Continue with a local replacement that is clearly marked as one.
 
 Hooks and permissions block these actions. When something is blocked, do not look for a way around it.
+If every command is refused after a merge, a hook file has conflict markers. Fix it first, with the Edit tool.
 
 ## How work happens
 

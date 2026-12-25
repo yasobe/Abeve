@@ -59,10 +59,10 @@ export function parseCommands(text) {
       i = end + 1;
     } else if (char === '#' && word === null) {
       i = indexOrEnd(text, '\n', i);
-    } else if (/^<<-?[ \t]*(?=[\w'"\\])/.test(rest) && !rest.startsWith('<<<')) {
+    } else if (HEREDOC.test(rest)) {
       endWord();
-      const [match, quoted, plain] = /^<<-?[ \t]*(?:\\?(["'])?([\w-]+)\1?)?/.exec(rest);
-      openHeredocs.push({ delimiter: plain ?? quoted ?? '', command });
+      const [match, , delimiter] = HEREDOC.exec(rest);
+      openHeredocs.push({ delimiter, command });
       i += match.length;
     } else if (rest.startsWith('<<<')) {
       endWord();
@@ -81,10 +81,9 @@ export function parseCommands(text) {
       endCommand();
       i += 1;
       for (const { delimiter, command: owner } of openHeredocs) {
-        const end = new RegExp(`^[ \\t]*${delimiter}[ \\t]*\\r?$`, 'm').exec(text.slice(i));
-        const length = end ? end.index : text.length - i;
-        owner.heredocs.push(text.slice(i, i + length));
-        i += length + (end?.[0].length ?? 0);
+        const heredoc = readHeredoc(text.slice(i), delimiter);
+        owner.heredocs.push(heredoc.body);
+        i += heredoc.length;
       }
       openHeredocs = [];
     } else if (/[;&|()]/.test(char)) {
@@ -102,6 +101,9 @@ export function parseCommands(text) {
   return commands;
 }
 
+// `<<EOF`, `<<-EOF`, `<<'EOF'` and `<< \EOF`, but not `<<<`.
+const HEREDOC = /^<<-?[ \t]*\\?(["']?)([\w-]+)\1/;
+
 function newCommand() {
   return { words: [], writes: [], heredocs: [] };
 }
@@ -113,12 +115,39 @@ function indexOrEnd(text, search, from) {
 
 function closingParenthesis(text, from) {
   let depth = 1;
-  for (let i = from; i < text.length; i += 1) {
-    if (text[i] === '(') depth += 1;
-    if (text[i] === ')') depth -= 1;
-    if (depth === 0) return i;
+  let delimiters = [];
+  let i = from;
+  // Parentheses inside quotes and heredocs are text, not structure.
+  while (i < text.length) {
+    const char = text[i];
+    const heredoc = char === '<' ? HEREDOC.exec(text.slice(i, i + 200)) : null;
+    if (char === '\\') {
+      i += 2;
+    } else if (char === "'") {
+      i = indexOrEnd(text, "'", i + 1) + 1;
+    } else if (char === '"') {
+      i = readDoubleQuotes(text, i + 1, () => undefined).end;
+    } else if (heredoc) {
+      delimiters.push(heredoc[2]);
+      i += heredoc[0].length;
+    } else if (char === '\n') {
+      i += 1;
+      for (const delimiter of delimiters) i += readHeredoc(text.slice(i), delimiter).length;
+      delimiters = [];
+    } else {
+      if (char === '(') depth += 1;
+      if (char === ')') depth -= 1;
+      if (depth === 0) return i;
+      i += 1;
+    }
   }
   return text.length;
+}
+
+function readHeredoc(text, delimiter) {
+  const end = new RegExp(`^[ \\t]*${delimiter}[ \\t]*\\r?$`, 'm').exec(text);
+  const body = end ? text.slice(0, end.index) : text;
+  return { body, length: body.length + (end?.[0].length ?? 0) };
 }
 
 function readDoubleQuotes(text, from, addNested) {

@@ -11,12 +11,12 @@ const root = join(import.meta.dirname, '..');
 const APPLIED = 'supabase/migrations/20261225000000_create_items.sql';
 const fakeKey = 'sb_' + 'secret_a1B2c3D4e5F6g7H8i9J0';
 
-function runHook(name, toolInput, cwd = root) {
+function runHook(name, toolInput, cwd = root, tool = 'Bash') {
   const { status, stderr } = spawnSync(
     process.execPath,
     [join(root, `.claude/hooks/${name}.mjs`)],
     {
-      input: JSON.stringify({ cwd, tool_input: toolInput }),
+      input: JSON.stringify({ cwd, tool_name: tool, tool_input: toolInput }),
       encoding: 'utf8',
     },
   );
@@ -132,6 +132,12 @@ const BLOCKED = [
   'cat ~/.aws/credentials',
   "python3 - <<'EOF'\nprint(open('.env').read())\nEOF",
   'rm -rf supabase',
+  'rm supabase/migrations/*',
+  'cd supabase/migrations && rm *.sql',
+  `git commit -m "$(cat <<'EOF'\nfix: sad :( thing\nEOF\n)" && git push origin main`,
+  'echo NAME=x > .env',
+  'find . -name .env.local -exec cat {} +',
+  `node -e "require('fs').writeFileSync('${APPLIED}', '')"`,
   'cd supabase && rm -rf migrations',
   "sed -i 's/a/b/' supabase/migrations/2026*.sql",
 ];
@@ -155,6 +161,22 @@ const ALLOWED = [
   'eas build \\\n  --platform android \\\n  --profile preview',
   'eas update:republish --channel staging',
   'eas submit --help',
+  'node -e "console.log(2 * 3)"',
+  `node -e "import * as fs from 'node:fs'; const q = 'select * from items'"`,
+  "python3 - <<'EOF'\ntotal = price * 2\nEOF",
+  'npx prettier --check "**/*.json"',
+  'tar czf /tmp/x.tgz *',
+  'cd /tmp/x && rm *',
+  'git commit -m "feat: guard" -m "- add new rules"',
+  'git commit -uno -m x',
+  `git commit -m "${'*'.repeat(40)} release"`,
+  'vercel logs --environment production',
+  'vercel ls --prod',
+  'vercel alias ls',
+  'echo ".env.local" >> .gitignore',
+  "find . -name '.env*'",
+  'grep -rn foo . --exclude=.env.local',
+  "grep -A 3 '.env.local' README.md",
   "gh api 'repos/o/r/code-scanning/alerts?ref=refs/pull/7/merge'",
   'supabase db query --remote --read-only "select 1"',
   'grep -rn "event.key" apps/web/src',
@@ -181,6 +203,11 @@ for (const text of ALLOWED) {
     assert.equal(status, 0, stderr);
   });
 }
+
+test('commands: understands PowerShell paths', () => {
+  const read = { command: String.raw`Get-Content .\apps\web\.env.local` };
+  assert.equal(runHook('guard-commands', read, root, 'PowerShell').status, 2);
+});
 
 test('commands: a push without a branch name depends on the current branch', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'guard-'));
