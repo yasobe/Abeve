@@ -41,4 +41,6 @@ supabase db dump --remote -f schema.sql
 supabase db dump --remote --data-only --use-copy -f data.sql
 ```
 
+**הקבצים האלה רגישים:** הם מכילים גיבובי סיסמאות ומידע של משתמשים. שומרים אותם מחוץ לריפו ומוחקים אחרי השחזור.
+
 קבצים שהועלו ל-Storage לא כלולים ומועברים בנפרד. את הקבצים טוענים לכל Postgres אחר או ל-Supabase באירוח עצמי. מקורות, 2026-12-25: [db dump](https://supabase.com/docs/reference/cli/supabase-db-dump), [מדריך שחזור](https://supabase.com/docs/guides/self-hosting/restore-from-platform) [חיפוש]. הקוד ניגש לנתונים רק דרך ממשק ב-`packages/shared`, כך שמחליפים מימוש אחד.
