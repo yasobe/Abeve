@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { APPLIED_FILE, MIGRATIONS_DIR, readApplied } from '../../scripts/lib/migrations.mjs';
+import { MIGRATIONS_DIR, readApplied } from '../../scripts/lib/migrations.mjs';
 import { PROTECTED_BRANCHES } from '../../scripts/lib/protected-branches.mjs';
 import { findSecrets, isSecretFile } from '../../scripts/lib/secrets.mjs';
 import { parseCommands } from '../../scripts/lib/shell.mjs';
@@ -19,7 +19,7 @@ const MERGE =
 const SKIP_CHECKS = 'the local checks must run. Fix the problem instead of skipping them';
 const APPLIED = 'this may change a migration that already ran. Write a new migration instead';
 
-const { tool_input: input, cwd = root } = readInput();
+const { tool_name: tool, tool_input: input, cwd = root } = readInput();
 const refuse = (reason) => block(`Blocked: ${reason}.`);
 
 // --- Reading a command ---
@@ -106,6 +106,8 @@ const isSafe = (...targets) => {
   return named.length > 0 && named.every((target) => SAFE_TARGETS.has(target));
 };
 
+const MESSAGE_OPTIONS = /^(?:-[a-zA-Z]*m|--message|--body|-b|--title|-t)$/;
+
 const RULES = {
   eas(args, [command = '', target]) {
     if (/:delete$/.test(command)) return DELETE;
@@ -129,6 +131,9 @@ const RULES = {
   },
 
   vercel(args, [command = '', action = '']) {
+    // These only show things, or build on this machine. Production logs are safe to read.
+    if (/^(?:logs?|ls|list|inspect|build)$/.test(command)) return null;
+    if (command === 'alias' && /^(?:ls|list)$/.test(action)) return null;
     if (command === 'pull' || (command === 'env' && !/^(?:ls|list)$/.test(action))) return SECRETS;
     if (/^(?:rm|remove)$/.test(command)) return DELETE;
     if (/^projects?$/.test(command) && /^(?:rm|remove)$/.test(action)) return DELETE;
@@ -177,7 +182,13 @@ const RULES = {
     if (args.some((arg) => /^core\.hooksPath/i.test(arg))) return SKIP_CHECKS;
     if (/^(?:commit|push|merge)$/.test(command) && has(args, '--no-verify')) return SKIP_CHECKS;
     // `-n` means "skip the checks" for commit, but only "try it" for push.
-    if (command === 'commit' && args.some((arg) => /^-[^-mFCct]*n/.test(arg))) return SKIP_CHECKS;
+    const isFlag = (arg, i) => !MESSAGE_OPTIONS.test(args[i - 1] ?? '');
+    if (
+      command === 'commit' &&
+      args.some((arg, i) => isFlag(arg, i) && /^-[aespvqz]*n[a-zA-Z]*$/.test(arg))
+    ) {
+      return SKIP_CHECKS;
+    }
     if (command !== 'push') return null;
     if (has(args, '--mirror', '--all', '--branches')) return MERGE;
     const names = refs.map((ref) =>
@@ -228,10 +239,12 @@ function matches(path, targets) {
     .replace(`${root}/`, '')
     .replace(/^(?:\.{1,2}\/)+/, '')
     .replace(/\/+$/, '');
-  if (clean === '') return false;
+  if (!/[*?]/.test(clean)) return targets.includes(clean);
+  // `*` alone, or `**/*.json`, is an everyday pattern. db:check still catches a changed migration.
+  if (!clean.includes('migrations/')) return false;
   const pattern = clean
     .replace(/[.+^$(){}|[\]\\]/g, '\\$&')
-    .replaceAll('*', '[^/]*')
+    .replace(/\*+/g, '[^/]*')
     .replaceAll('?', '[^/]');
   return targets.some((target) => new RegExp(`^${pattern}$`).test(target));
 }
@@ -254,7 +267,7 @@ const READERS = new Set([
     'file',
   ],
   ...['sha256sum', 'echo', 'printf', 'test', '[', '[[', 'awk', 'jq', 'sort', 'cut', 'mkdir', 'for'],
-  ...['db:mark-applied', 'db:check', 'psql'],
+  ...['db:mark-applied', 'db:check', 'psql', 'supabase', 'nl'],
 ]);
 
 function changesApplied(program, args, writes) {
@@ -275,13 +288,14 @@ function changesApplied(program, args, writes) {
     const [command] = positionals('git', args);
     return /^(?:rm|mv|clean)$/.test(command ?? '') && (files.length > 0 || holdsFolder);
   }
-  if (/^(?:rm|mv|rsync|shred)$/.test(program) && holdsFolder) return true;
+  if (/^(?:rm|mv|rsync|shred)$/.test(program)) {
+    const isInside = /\bcd\s+\S*migrations\b/.test(input.command);
+    if (holdsFolder || (isInside && args.some((arg) => arg.includes('*')))) return true;
+  }
   return files.length > 0;
 }
 
 // --- The check itself ---
-
-const MESSAGE_OPTIONS = /^(?:-[a-zA-Z]*m|--message|--body|-b|--title|-t)$/;
 
 function check(text) {
   for (const { words, writes, heredocs } of parseCommands(text)) {
@@ -313,24 +327,26 @@ function check(text) {
 
     // Text for people is not a path: messages, search patterns and sentences.
     const isGit = program === 'git' || program === 'gh';
-    const searched = /^(?:grep|rg)$/.test(program)
-      ? args.find((arg) => !arg.startsWith('-'))
-      : undefined;
-    const paths = [...words, ...writes]
+    const isSearch = /^(?:grep|rg)$/.test(program);
+    const searched = isSearch ? args.find((arg) => !/^(?:-|\d+$)/.test(arg)) : undefined;
+    const opensNothing =
+      /^(?:ls|test|\[|\[\[|echo|printf)$/.test(program) ||
+      (program === 'find' && !has(args, '-exec', '-execdir', '-delete')) ||
+      (program === 'git' && /^(?:check-ignore|status)$/.test(group ?? ''));
+    const paths = (opensNothing ? [] : words)
       .filter(
         (word, i) => word !== searched && !(isGit && MESSAGE_OPTIONS.test(words[i - 1] ?? '')),
       )
+      .filter((word) => !(isSearch && word.startsWith('--exclude')))
+      .concat(writes)
       .filter((word) => !/\s/.test(word))
       .flatMap((word) => word.split(/[=<>:,@]/));
-    const onlyNames =
-      /^(?:ls|test|\[|\[\[)$/.test(program) ||
-      (program === 'git' && /^(?:check-ignore|status)$/.test(group ?? ''));
-    if (!onlyNames && [...paths, ...namesInCode].some(isSecretPath)) {
+    if ([...paths, ...namesInCode].some(isSecretPath)) {
       refuse(`this touches a file that holds secrets, and ${SECRETS}`);
     }
 
     if (changesApplied(program, args, writes)) refuse(APPLIED);
-    if (namesInCode.some((name) => isApplied(name) || name === APPLIED_FILE)) refuse(APPLIED);
+    if (namesInCode.some((name) => !name.includes('*') && isApplied(name))) refuse(APPLIED);
   }
 }
 
@@ -338,4 +354,5 @@ const command = input.command ?? '';
 const secrets = findSecrets(command);
 if (secrets.length > 0)
   refuse(`the command contains what looks like a secret (${secrets[0].kind})`);
-check(command);
+// In PowerShell a backslash separates folders. In other shells it escapes the next character.
+check(tool === 'PowerShell' ? command.replaceAll('\\', '/') : command);
