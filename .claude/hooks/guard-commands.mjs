@@ -158,7 +158,10 @@ const RULES = {
   },
 
   gh(args, [command = '', action = '', target = '']) {
-    const method = option(args, '-X', '--method')?.toUpperCase();
+    // Like gh itself: a request that sends fields is a POST, unless told otherwise.
+    const sendsFields = has(args, '-f', '-F', '--field', '--raw-field', '--input');
+    const method = option(args, '-X', '--method')?.toUpperCase() ?? (sendsFields ? 'POST' : 'GET');
+    if (command === 'api' && method === 'GET') return null;
     if (command === 'pr' && action === 'merge') return MERGE;
     if (command === 'auth' && action === 'token') return SECRETS;
     if (command === 'repo' && action === 'delete') return DELETE;
@@ -167,9 +170,7 @@ const RULES = {
     if (args.some((arg) => /\/(?:merge|merges|auto_merge)$|mergePullRequest/.test(arg)))
       return MERGE;
     const branch = args.map((arg) => /git\/refs\/heads\/(.+)$/.exec(arg)?.[1]).find(Boolean);
-    return method !== undefined && method !== 'GET' && PROTECTED_BRANCHES.has(branch)
-      ? MERGE
-      : null;
+    return PROTECTED_BRANCHES.has(branch) ? MERGE : null;
   },
 
   git(args, [command = '', , ...refs]) {
