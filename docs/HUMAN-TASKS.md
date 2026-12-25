@@ -28,7 +28,7 @@
 ### 10. להפעיל הגנה על הענף הראשי
 
 **למה רק אתה:** רק בעל הריפו רואה את ההגדרה הזאת.
-**בינתיים:** חסימה מקומית. git מסרב לדחוף לענף הראשי, אבל רק במחשב שבו הורץ `pnpm install`.
+**בינתיים:** חסימה מקומית. git מסרב לדחוף לענף הראשי, אבל רק במחשב שבו הורץ `pnpm install`, ורק בענפים שכבר יש בהם את החבילות האלה.
 **עלות:** חינם, כי הריפו ציבורי. אם תהפוך אותו לפרטי, תצטרך תוכנית בתשלום: GitHub Team עולה 4 דולר למשתמש לחודש ([מחירים](https://github.com/pricing), [התנאים](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), נבדק ב-2026-12-25).
 
 1. פתח את [הגדרות החוקים](https://github.com/yasobe/Abeve/settings/rules) ולחץ **New ruleset**, ואז **New branch ruleset**.
@@ -37,7 +37,8 @@
 4. סמן **Restrict deletions** ו-**Block force pushes**.
 5. סמן **Require a pull request before merging**. השאר **Required approvals** על 0, כי אי אפשר לאשר בקשה של עצמך.
 6. סמן **Require status checks to pass**, לחץ **Add checks** והוסף `CI passed`.
-7. לחץ **Create**.
+7. סמן **Require code scanning results** ובחר **CodeQL**. הממצאים שלו מופיעים בנפרד, ולא בתוך `CI passed`.
+8. לחץ **Create**.
 
 **שים לב, זה משפיע על Tick:** פעם בחודש רובוט מעדכן את רשימת המניות ודוחף ישירות לענף הראשי. אחרי ההפעלה הדחיפה הזאת תיחסם, והרשימה תפסיק להתעדכן. לפני ההפעלה, בקש מ-Claude: "שנה את עדכון רשימת המניות כך שיפתח בקשת מיזוג". לא שיניתי את זה, כי זה קובץ של Tick.
 
@@ -48,8 +49,9 @@
 **עלות:** חינם.
 
 1. פתח את [הגדרות האבטחה](https://github.com/yasobe/Abeve/settings/security_analysis).
-2. לחץ **Enable** ליד **Dependabot alerts** וליד **Dependabot security updates**.
-3. ודא ש-**Secret Protection** ו-**Push protection** פעילים.
+2. לחץ **Enable** ליד **Dependency graph**. בלעדיו ההתראות לא עובדות.
+3. לחץ **Enable** ליד **Dependabot alerts** וליד **Dependabot security updates**.
+4. ודא ש-**Secret Protection** ו-**Push protection** פעילים.
 
 ## לפני שיש משתמשים אמיתיים
 
@@ -81,10 +83,10 @@
 1. היכנס ל-[vercel.com](https://vercel.com) עם GitHub.
 2. לחץ **Add New** ואז **Project**, ובחר את הריפו.
 3. ב-**Root Directory** בחר `apps/web`.
-4. לפני **Deploy**, הזן את שלושת הערכים של כל סביבה לפי [environments.md](environments.md). בלעדיהם הבנייה נעצרת בכוונה.
+4. לפני **Deploy**, הזן את שלושת הערכים של כל סביבה לפי [environments.md](environments.md). בלעדיהם הבנייה נעצרת בכוונה. **שים לב:** ייתכן שהפריסה הראשונה בפרויקט חדש תיחשב לייצור, ותקבל כתובת ציבורית.
 5. אם המוצר מסחרי, צריך תוכנית Pro (20 דולר לחודש, [מקור](decisions/02-web.md)).
 
-מיזוג לא יפרסם את האתר לבד. מפרסמים עם **Promote to Production**.
+מיזוג לא יפרסם את האתר לבד. איך מפרסמים: [environments.md](environments.md).
 
 ### 5. לפתוח חשבון Expo
 

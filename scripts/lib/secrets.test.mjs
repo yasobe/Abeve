@@ -17,6 +17,7 @@ const SECRETS = {
   'private key': '-----BEGIN ' + 'PRIVATE KEY-----',
   'signed token': jwt('service_role'),
   'database password': 'postgres://' + `admin:${random}@db.example.com/postgres`,
+  password: 'export PGPASS' + `WORD=${random.slice(0, 16)}`,
   'hard-coded secret value': `const apiKey = '${random}';`,
 };
 
@@ -38,6 +39,8 @@ const HARMLESS = {
   'variable read': 'const token = process.env.SUPABASE_ACCESS_TOKEN_2026;',
   'local database': 'postgres://postgres:' + 'postgres@127.0.0.1:54322/postgres',
   placeholder: 'postgres://postgres:' + '[YOUR-PASSWORD]@db.example.com/postgres',
+  'code that reads a password': 'const password = form.' + 'values.password2;',
+  'password rule': 'const password = z.string().min(12);',
   prose: 'The secret: never put one of these in the code.',
 };
 

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -10,12 +11,12 @@ const root = join(import.meta.dirname, '..');
 const APPLIED = 'supabase/migrations/20261225000000_create_items.sql';
 const fakeKey = 'sb_' + 'secret_a1B2c3D4e5F6g7H8i9J0';
 
-function runHook(name, toolInput) {
+function runHook(name, toolInput, cwd = root) {
   const { status, stderr } = spawnSync(
     process.execPath,
     [join(root, `.claude/hooks/${name}.mjs`)],
     {
-      input: JSON.stringify({ cwd: root, tool_input: toolInput }),
+      input: JSON.stringify({ cwd, tool_input: toolInput }),
       encoding: 'utf8',
     },
   );
@@ -98,6 +99,41 @@ const BLOCKED = [
   'git push origin HEAD:claude/tick-futures-app',
   'git push origin +main',
   'git commit --no-verify -m x',
+  'git commit -nm x',
+  'gh api repos/o/r/merges -f base=main -f head=x',
+  // Ways of writing the same thing
+  'vercel deploy \\\n  --prod',
+  'pnpm --filter @repo/db exec supabase db reset \\\n  --remote',
+  'git push \\\n  origin main',
+  'git -C . push origin main',
+  'git -C . commit --no-verify -m x',
+  `git -C . rm ${APPLIED}`,
+  'gh -R o/r pr merge 5',
+  'gh pr -R o/r merge 5',
+  'vercel --cwd apps/web promote x',
+  'supabase --workdir . db reset --remote',
+  'if pnpm verify; then npx vercel --prod; fi',
+  'for p in ios android; do npx eas-cli submit -p $p; done',
+  'echo "$(vercel --prod)"',
+  'bash <<EOF\nvercel --prod\nEOF',
+  // More commands that change production or remote data
+  'eas update:republish --channel production',
+  'eas update:rollback',
+  'eas channel:edit production --branch staging',
+  'supabase migrations down --remote',
+  'supabase migrations up --remote',
+  'supabase backups restore',
+  'supabase db query --remote "delete from items"',
+  'vercel redeploy x',
+  'vercel project remove x',
+  'vercel env add KEY production',
+  // More ways to reach secrets and migrations
+  'cat apps/web/.env*',
+  'cat ~/.aws/credentials',
+  "python3 - <<'EOF'\nprint(open('.env').read())\nEOF",
+  'rm -rf supabase',
+  'cd supabase && rm -rf migrations',
+  "sed -i 's/a/b/' supabase/migrations/2026*.sql",
 ];
 
 const ALLOWED = [
@@ -116,6 +152,21 @@ const ALLOWED = [
   'git push -u origin claude/my-feature',
   'git commit -m "docs: explain why eas submit and .env are blocked"',
   'cat apps/web/.env.example',
+  'eas build \\\n  --platform android \\\n  --profile preview',
+  'eas update:republish --channel staging',
+  'eas submit --help',
+  "gh api 'repos/o/r/code-scanning/alerts?ref=refs/pull/7/merge'",
+  'supabase db query --remote --read-only "select 1"',
+  'grep -rn "event.key" apps/web/src',
+  'grep -rn ".env.local" docs',
+  "jq '.key' package.json",
+  'node -e "console.log(a.key)"',
+  'git commit -m "docs: explain secrets (.env.local is private)" -m ".env.local stays out; never vercel --prod"',
+  'gh api repos/o/r/issues -f body="Creates apps/web/.env.local on first run"',
+  `sed -n 1,40p ${APPLIED}`,
+  "find supabase/migrations -name '*.sql'",
+  'cp /tmp/new.sql supabase/migrations/',
+  'git push --dry-run origin claude/my-feature 2>&1 | tail -3',
   "cat > docs/x.md <<'EOF'\nNever run vercel --prod or cat .env\nEOF",
 ];
 
@@ -130,6 +181,18 @@ for (const text of ALLOWED) {
     assert.equal(status, 0, stderr);
   });
 }
+
+test('commands: a push without a branch name depends on the current branch', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'guard-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const push = (text) => runHook('guard-commands', { command: text }, folder).status;
+
+  spawnSync('git', ['init', '-q', '-b', 'main'], { cwd: folder });
+  assert.equal(push('git push'), 2);
+  assert.equal(push('git push origin HEAD'), 2);
+  spawnSync('git', ['symbolic-ref', 'HEAD', 'refs/heads/claude/work'], { cwd: folder });
+  assert.equal(push('git push'), 0);
+});
 
 test('format: fixes a file, and reports a syntax error', (t) => {
   const folder = mkdtempSync(join(root, 'scripts/tmp-format-'));

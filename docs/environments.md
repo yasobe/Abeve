@@ -41,6 +41,9 @@
 2. הבדיקות רצות ב-GitHub. אם Vercel מחובר, נוצר גם אתר ניסוי.
 3. אתה בודק וממזג.
 4. מיגרציות רצות קודם על מסד הניסוי, ורק אחר כך על הייצור.
-5. אתה מפרסם. באתר: ב-Vercel, בתפריט של גרסת הניסוי, **Promote to Production**. Vercel בונה אותה מחדש עם הגדרות הייצור.
+5. Claude מכין גרסה (`/release-version`) בענף חדש שיוצא מהענף הראשי, ולכן יש בו את כל מה שמוזג.
+6. אתה מפרסם את גרסת הניסוי **של הענף הזה בלבד**: ב-Vercel, בתפריט שלה, **Promote to Production**. Vercel בונה אותה מחדש עם הגדרות הייצור.
+
+**למה לא גרסת ניסוי אחרת:** בענף ישן חסר מה שמוזג אחריו, והוא היה נעלם מהאתר.
 
 מקורות, נבדקו ב-2026-12-25: [הגדרות Git של Vercel](https://vercel.com/docs/project-configuration/git-configuration), [קידום לייצור ב-Vercel](https://vercel.com/docs/deployments/promote-preview-to-production), [סביבות ב-EAS](https://docs.expo.dev/eas/environment-variables/).
