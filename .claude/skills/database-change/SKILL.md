@@ -36,7 +36,7 @@ In `supabase/tests`, prove what is **refused**, not only what works:
 - a user cannot read, change or delete another user's row, or create a row in their name;
 - invalid data is refused.
 
-Run `pnpm --filter @repo/db test`. If Docker is available, also run `supabase start` and try it through the real API.
+Run `pnpm --filter @repo/db test`. If Docker is available, also run `pnpm --filter @repo/db exec supabase start` and try it through the real API.
 Then update the type and both repositories in `packages/shared`.
 
 ## 4. After it ran

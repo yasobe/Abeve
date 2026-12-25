@@ -21,6 +21,9 @@ const DATABASE_URL = /\bpostgres(?:ql)?:\/\/[^\s:/@]+:([^\s@/]+)@([^\s:/?'"`]+)/
 const ASSIGNMENT =
   /(?:secret|token|passw(?:or)?d|api_?key|private_?key|auth_?key)[A-Za-z0-9_]*["']?\s*[:=]\s*(["'`]?)([A-Za-z0-9_+/=.~-]{20,})\1/gi;
 
+// People choose shorter passwords than the keys that services create.
+const PASSWORD = /passw(?:or)?d["']?\s*[:=]\s*(["'`]?)([\w+/=.~!@#$%^&*-]{12,})\1/gi;
+
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', 'db', 'host.docker.internal']);
 
 /** Legacy Supabase "anon" keys are public by design. Every other token is treated as a secret. */
@@ -32,9 +35,11 @@ function isPublicJwt(payload) {
   }
 }
 
-function looksRandom(value) {
+function looksRandom(value, minimumVariety = 12) {
   if (/^(?:sb_publishable_|process\.env|import\.meta)/.test(value)) return false;
-  return /[0-9]/.test(value) && /[a-z]/i.test(value) && new Set(value).size >= 12;
+  // Code that reads a value, such as `form.field2`.
+  if (/^[a-z_$][\w$]*(?:\.[a-z_$][\w$]*)+$/i.test(value)) return false;
+  return /[0-9]/.test(value) && /[a-z]/i.test(value) && new Set(value).size >= minimumVariety;
 }
 
 /** Returns what was found and on which line. Never returns the secret itself. */
@@ -51,12 +56,15 @@ export function findSecrets(text) {
     for (const [, , value] of line.matchAll(ASSIGNMENT)) {
       if (!value.startsWith('eyJ') && looksRandom(value)) report('hard-coded secret value');
     }
+    for (const [, , value] of line.matchAll(PASSWORD)) {
+      if (value.length < 20 && looksRandom(value, 8)) report('password');
+    }
   });
   return found;
 }
 
 const SECRET_FILE =
-  /^(?:\.env(?:\..+)?|.*\.(?:p8|p12|pem|key|jks|keystore|mobileprovision)|credentials\.json|google-services\.json|GoogleService-Info\.plist|\.netrc|\.npmrc|\.pgpass|id_(?:rsa|ed25519|ecdsa))$/;
+  /^(?:\.env(?:\..+|[*?[{].*)?|.*\.(?:p8|p12|pem|key|jks|keystore|mobileprovision)|credentials\.json|google-services\.json|GoogleService-Info\.plist|\.netrc|\.npmrc|\.pgpass|id_(?:rsa|ed25519|ecdsa))$/;
 
 /** Files that hold secrets. The committed .env.example files are safe to read. */
 export function isSecretFile(path) {
