@@ -180,7 +180,7 @@ for (const segment of command.split(/&&|\|\||[;|&\n()`]/)) {
   const isMessage = program === 'git' && starts(args, 'commit');
   const paths = words.flatMap((word) => word.split(/[=<>:,@]/));
   if (!isMessage && paths.some(isSecretFile))
-    refuse(`this touches a file that holds secrets. ${SECRETS}`);
+    refuse('this touches a file that holds secrets. Only the user handles them');
 
   const plain = segment.replace(/["'\\]/g, '');
   if (touchesApplied(plain)) {
