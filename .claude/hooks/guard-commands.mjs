@@ -1,69 +1,92 @@
-// Before Bash: no production deploys, no database deletion, no reading of secret files, no merging.
-// Permission rules match text only, so this hook also understands wrappers like `npx` and `sh -c`.
-// It reduces mistakes. The real boundary is that production credentials are not on this machine.
+// Before a shell command: no production deploys, no database deletion, no reading of secret files,
+// no merging. It reduces mistakes, it does not stop someone who wants to get around it. The real
+// boundary is that production credentials are not on this machine.
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { APPLIED_FILE, MIGRATIONS_DIR, readApplied } from '../../scripts/lib/migrations.mjs';
 import { PROTECTED_BRANCHES } from '../../scripts/lib/protected-branches.mjs';
 import { findSecrets, isSecretFile } from '../../scripts/lib/secrets.mjs';
+import { parseCommands } from '../../scripts/lib/shell.mjs';
 import { block, readInput, root } from './lib.mjs';
-
-const WRAPPERS = new Set([
-  ...['sudo', 'env', 'command', 'exec', 'nohup', 'time', 'timeout', 'xargs', 'nice', 'eval'],
-  ...['bash', 'sh', 'zsh', 'npx', 'bunx', 'pnpx', 'pnpm', 'npm', 'yarn', 'bun', 'dlx', 'run', 'x'],
-]);
-const TOOLS = new Set(['eas', 'vercel', 'supabase', 'gh', 'git', 'psql', 'dropdb']);
-const READERS = new Set([
-  'cat',
-  'head',
-  'tail',
-  'less',
-  'grep',
-  'rg',
-  'ls',
-  'wc',
-  'diff',
-  'sha256sum',
-]);
 
 const DEPLOY =
   'only the user deploys to production. Prepare it, and write the steps in docs/HUMAN-TASKS.md';
-const DELETE = 'this deletes a database, project or environment. Only the user may do it';
-const SECRETS = 'this prints or changes secrets. Only the user handles them';
+const DELETE = 'this deletes or changes remote data. Only the user may do it';
+const SECRETS = 'only the user handles secrets';
 const MERGE =
   'only the user merges or changes the main branch. Push a branch and open a pull request';
+const SKIP_CHECKS = 'the local checks must run. Fix the problem instead of skipping them';
+const APPLIED = 'this may change a migration that already ran. Write a new migration instead';
 
-const { tool_input: input } = readInput();
+const { tool_input: input, cwd = root } = readInput();
+const refuse = (reason) => block(`Blocked: ${reason}.`);
 
-/** Text written to a file by `cat <<EOF` is content, not a command. */
-function withoutFileContent(command) {
-  return command.replace(
-    /^([^\n]*\b(?:cat|tee)\b[^\n]*)<<-?\s*(['"]?)(\w+)\2([^\n]*)\n[\s\S]*?\n\s*\3[ \t]*$/gm,
-    '$1$4',
-  );
-}
+// --- Reading a command ---
 
-function parse(segment) {
-  const words = segment
-    .replace(/["'\\]/g, '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  const names = words.map((word) => (word.split('/').at(-1) ?? '').replace(/@[\w.^~-]+$/, ''));
-  const normal = names.map((name) =>
-    name === 'eas-cli' ? 'eas' : name === 'vc' ? 'vercel' : name,
-  );
-  // Skip variables, wrappers and their options until the real program.
-  let start = 0;
-  const wrapped = WRAPPERS.has(normal[0] ?? '') || /^\w+=/.test(words[0] ?? '');
-  if (wrapped) {
-    const tool = normal.findIndex((name) => TOOLS.has(name));
-    start =
-      tool >= 0
-        ? tool
-        : words.findIndex((word, i) => !/^\w+=|^-/.test(word) && !WRAPPERS.has(normal[i]));
+const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'while', 'until', 'do', '!', '{', '}']);
+const WRAPPERS = new Set([
+  ...['sudo', 'env', 'command', 'exec', 'nohup', 'time', 'timeout', 'xargs', 'nice', 'docker'],
+  ...['npx', 'bunx', 'pnpx', 'pnpm', 'npm', 'yarn', 'bun', 'corepack', 'dotenv'],
+]);
+const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash']);
+const INTERPRETERS = new Set(['node', 'python', 'python3', 'perl', 'ruby', 'deno', 'tsx']);
+
+const programName = (word) => {
+  const name = (word.split('/').at(-1) ?? '').replace(/(?<=.)@[\w.^~-]+$/, '');
+  return { 'eas-cli': 'eas', vc: 'vercel' }[name] ?? name;
+};
+
+/** Skips keywords, `NAME=value` and wrappers such as `npx`, until the program that really runs. */
+function findProgram(words) {
+  let rest = words;
+  for (;;) {
+    const [first = ''] = rest;
+    if (KEYWORDS.has(first) || /^\w+=/.test(first)) {
+      rest = rest.slice(1);
+    } else if (WRAPPERS.has(programName(first))) {
+      const known = rest.findIndex((word) => {
+        const name = programName(word);
+        return Object.hasOwn(RULES, name) || SHELLS.has(name) || name === 'psql';
+      });
+      if (known > 0) {
+        rest = rest.slice(known);
+      } else {
+        const next = rest.findIndex(
+          (word, i) => i > 0 && !/^(?:-|\d|(?:exec|dlx|run)$)/.test(word),
+        );
+        if (next === -1) return { program: programName(first), args: rest.slice(1) };
+        rest = rest.slice(next);
+      }
+    } else {
+      return { program: programName(first), args: rest.slice(1) };
+    }
   }
-  return { program: normal[start] ?? '', args: words.slice(start + 1), words };
 }
 
+// Options that take a value, and may stand before the subcommand: `git -C folder push`.
+const VALUE_OPTIONS = {
+  git: ['-C', '-c', '--git-dir', '--work-tree', '--namespace'],
+  gh: ['-R', '--repo', '--hostname'],
+  vercel: [
+    '--cwd',
+    '--scope',
+    '-S',
+    '--token',
+    '-t',
+    '--local-config',
+    '-A',
+    '--global-config',
+    '-Q',
+  ],
+  supabase: ['--workdir', '--profile', '--network-id', '--output', '-o'],
+};
+
+/** The words that are not options: the subcommand and its targets. */
+function positionals(program, args) {
+  const withValue = VALUE_OPTIONS[program] ?? [];
+  return args.filter((arg, i) => !arg.startsWith('-') && !withValue.includes(args[i - 1]));
+}
 const has = (args, ...names) => args.some((arg) => names.includes(arg.split('=')[0]));
 /** The value of an option, written as `--name value` or `--name=value`. */
 function option(args, ...names) {
@@ -73,125 +96,245 @@ function option(args, ...names) {
   }
   return undefined;
 }
-const starts = (args, ...expected) => {
-  const plain = args.filter((arg) => !arg.startsWith('-'));
-  return expected.every((word, i) => plain[i] === word);
-};
+
+// --- What each tool may not do ---
+
 const SAFE_TARGETS = new Set(['development', 'preview', 'staging']);
+/** True only if a target is named, and every named target is safe. */
+const isSafe = (...targets) => {
+  const named = targets.filter((target) => target !== undefined);
+  return named.length > 0 && named.every((target) => SAFE_TARGETS.has(target));
+};
 
 const RULES = {
-  eas: (args) => {
-    if (starts(args, 'submit') || has(args, '--auto-submit', '--auto-submit-with-profile'))
+  eas(args, [command = '', target]) {
+    if (/:delete$/.test(command)) return DELETE;
+    if (/^(?:env:|credentials)/.test(command)) return SECRETS;
+    if (command === 'submit' || has(args, '--auto-submit', '--auto-submit-with-profile'))
       return DEPLOY;
     // Without a profile, `eas build` uses the production one.
-    if (starts(args, 'build') && !SAFE_TARGETS.has(option(args, '--profile', '-e') ?? ''))
-      return DEPLOY;
-    if (starts(args, 'update')) {
+    if (command === 'build' && !isSafe(option(args, '--profile', '-e'))) return DEPLOY;
+    if (/^update(?::(?!list$|view$|insights$|configure$)|$)/.test(command)) {
       const targets = [
         option(args, '--branch'),
         option(args, '--channel'),
         option(args, '--environment'),
       ];
-      const given = targets.filter((target) => target !== undefined);
-      if (given.length === 0 || !given.every((target) => SAFE_TARGETS.has(target))) return DEPLOY;
+      if (!isSafe(...targets)) return DEPLOY;
     }
-    if (starts(args, 'deploy') && has(args, '--prod', '--production', '--alias')) return DEPLOY;
-    if (args.some((arg) => /^(?:env:(?:get|pull|exec|list)|credentials)$/.test(arg)))
-      return SECRETS;
-    if (args.some((arg) => /:delete$/.test(arg))) return DELETE;
+    if (/^channel:(?!list$|view$|create$|insights$)/.test(command) && !isSafe(target))
+      return DEPLOY;
+    if (command === 'deploy' && has(args, '--prod', '--production', '--alias')) return DEPLOY;
     return null;
   },
-  vercel: (args) => {
-    if (has(args, '--prod', '--production') || starts(args, 'promote') || starts(args, 'rollback'))
-      return DEPLOY;
+
+  vercel(args, [command = '', action = '']) {
+    if (command === 'pull' || (command === 'env' && !/^(?:ls|list)$/.test(action))) return SECRETS;
+    if (/^(?:rm|remove)$/.test(command)) return DELETE;
+    if (/^projects?$/.test(command) && /^(?:rm|remove)$/.test(action)) return DELETE;
+    if (/^(?:promote|rollback|redeploy|alias|rolling-release|rr)$/.test(command)) return DEPLOY;
+    if (has(args, '--prod', '--production')) return DEPLOY;
     if ([option(args, '--target'), option(args, '--environment')].includes('production'))
       return DEPLOY;
-    if (starts(args, 'alias')) return DEPLOY;
-    if (starts(args, 'env', 'pull') || starts(args, 'pull')) return SECRETS;
-    if (starts(args, 'remove') || starts(args, 'rm') || starts(args, 'project', 'rm'))
-      return DELETE;
     return null;
   },
-  supabase: (args) => {
-    const remote = has(args, '--remote', '--linked', '--db-url', '--project-ref');
-    if (starts(args, 'projects', 'delete') || starts(args, 'branches', 'delete')) return DELETE;
-    if (starts(args, 'db', 'reset') && remote) return DELETE;
-    if (starts(args, 'migration', 'down') && remote) return DELETE;
-    if (starts(args, 'projects', 'api-keys') || starts(args, 'secrets')) return SECRETS;
-    if (starts(args, 'db', 'push') && remote && !has(args, '--dry-run')) return DEPLOY;
-    if (starts(args, 'migration', 'up') && remote) return DEPLOY;
-    if (starts(args, 'migration', 'repair') || starts(args, 'config', 'push')) return DEPLOY;
-    if (starts(args, 'functions', 'deploy') || starts(args, 'functions', 'delete')) return DEPLOY;
-    return null;
-  },
-  gh: (args) => {
+
+  supabase(args, [group = '', action = '']) {
+    const command = `${group === 'migrations' ? 'migration' : group} ${action}`;
+    if (/^(?:projects|branches) (?:delete|pause)$|^backups restore$/.test(command)) return DELETE;
+    if (command === 'projects api-keys' || group === 'secrets') return SECRETS;
     if (
-      starts(args, 'pr', 'merge') ||
-      args.some((arg) => /\/(?:merge|merges|auto_merge)$/.test(arg))
+      /^functions (?:deploy|delete)$|^config push$|^migration repair$|^branches merge$/.test(
+        command,
+      )
     )
-      return MERGE;
-    if (starts(args, 'repo', 'delete')) return DELETE;
+      return DEPLOY;
+    if (!has(args, '--remote', '--linked', '--db-url', '--project-ref')) return null;
+    if (/^(?:db reset|migration down)$/.test(command)) return DELETE;
+    if (command === 'db query' && !has(args, '--read-only')) return DELETE;
+    if (command === 'migration up' || group === 'seed') return DEPLOY;
+    if (command === 'db push' && !has(args, '--dry-run')) return DEPLOY;
     return null;
   },
-  git: (args) => {
-    if (has(args, '--no-verify') && (starts(args, 'push') || starts(args, 'commit'))) {
-      return 'the local checks must run. Fix the problem instead of skipping them';
-    }
-    if (!starts(args, 'push')) return null;
-    const targets = args.map((arg) =>
-      arg
+
+  gh(args, [command = '', action = '', target = '']) {
+    const method = option(args, '-X', '--method')?.toUpperCase();
+    if (command === 'pr' && action === 'merge') return MERGE;
+    if (command === 'auth' && action === 'token') return SECRETS;
+    if (command === 'repo' && action === 'delete') return DELETE;
+    if (command !== 'api') return null;
+    if (method === 'DELETE' && /^\/?repos\/[^/]+\/[^/]+\/?$/.test(action || target)) return DELETE;
+    if (args.some((arg) => /\/(?:merge|merges|auto_merge)$|mergePullRequest/.test(arg)))
+      return MERGE;
+    const branch = args.map((arg) => /git\/refs\/heads\/(.+)$/.exec(arg)?.[1]).find(Boolean);
+    return method !== undefined && method !== 'GET' && PROTECTED_BRANCHES.has(branch)
+      ? MERGE
+      : null;
+  },
+
+  git(args, [command = '', , ...refs]) {
+    if (args.some((arg) => /^core\.hooksPath/i.test(arg))) return SKIP_CHECKS;
+    if (/^(?:commit|push|merge)$/.test(command) && has(args, '--no-verify')) return SKIP_CHECKS;
+    // `-n` means "skip the checks" for commit, but only "try it" for push.
+    if (command === 'commit' && args.some((arg) => /^-[^-mFCct]*n/.test(arg))) return SKIP_CHECKS;
+    if (command !== 'push') return null;
+    if (has(args, '--mirror', '--all', '--branches')) return MERGE;
+    const names = refs.map((ref) =>
+      ref
         .replace(/^\+/, '')
         .split(':')
         .at(-1)
         .replace(/^refs\/heads\//, ''),
     );
-    return targets.some((target) => PROTECTED_BRANCHES.has(target)) ||
-      has(args, '--mirror', '--all')
-      ? MERGE
-      : null;
+    if (names.length === 0 || names.some((name) => name === 'HEAD' || name === '@')) {
+      const folder = resolve(cwd, option(args, '-C') ?? '.');
+      const current = spawnSync('git', ['branch', '--show-current'], {
+        cwd: folder,
+        encoding: 'utf8',
+      });
+      names.push(current.stdout?.trim() ?? '');
+    }
+    return names.some((name) => PROTECTED_BRANCHES.has(name)) ? MERGE : null;
   },
+
   dropdb: () => DELETE,
+  testflight: () => DEPLOY,
 };
 
-const command = withoutFileContent(input.command ?? '');
-const refuse = (reason) => block(`Blocked: ${reason}.`);
+const DESTRUCTIVE_SQL =
+  /\b(?:drop\s+(?:database|schema|table|owned)|truncate|delete\s+from\b(?![^;]*\bwhere\b))/i;
 
-if (/\b(?:psql|supabase|pglite)\b/.test(command)) {
-  if (/\b(?:drop\s+(?:database|schema|table|owned)|truncate)\b/i.test(command)) refuse(DELETE);
-}
+// --- Files ---
 
-const secrets = findSecrets(input.command ?? '');
-if (secrets.length > 0)
-  refuse(`the command contains what looks like a secret (${secrets[0].kind})`);
+/** `event.key` in code is not a key file. A real one has a folder or exists on disk. */
+const SECRET_FOLDERS = /(?:^|\/)\.(?:ssh|aws|supabase)\/|\.config\/gh\/hosts\.yml$/;
+const isSecretPath = (path) =>
+  SECRET_FOLDERS.test(path) ||
+  (isSecretFile(path) &&
+    (!/\.key$/.test(path) || path.includes('/') || existsSync(resolve(cwd, path))));
 
 const applied = Object.keys(readApplied(root));
-const touchesApplied = (text) =>
-  text.includes(APPLIED_FILE) ||
-  applied.some((name) => text.includes(name)) ||
-  // A wildcard or the whole folder includes migrations that ran.
-  new RegExp(`${MIGRATIONS_DIR}/?(?:\\*[^\\s]*)?(?=\\s|$)`).test(text);
+const appliedPaths = [...applied, 'applied.json'].flatMap((name) => [
+  name,
+  `migrations/${name}`,
+  `${MIGRATIONS_DIR}/${name}`,
+]);
+const folders = ['supabase', 'migrations', MIGRATIONS_DIR];
 
-for (const segment of command.split(/&&|\|\||[;|&\n()`]/)) {
-  const { program, args, words } = parse(segment);
+/** Compares a path, which may hold wildcards, with paths from the repository root. */
+function matches(path, targets) {
+  const clean = path
+    .replace(`${root}/`, '')
+    .replace(/^(?:\.{1,2}\/)+/, '')
+    .replace(/\/+$/, '');
+  if (clean === '') return false;
+  const pattern = clean
+    .replace(/[.+^$(){}|[\]\\]/g, '\\$&')
+    .replaceAll('*', '[^/]*')
+    .replaceAll('?', '[^/]');
+  return targets.some((target) => new RegExp(`^${pattern}$`).test(target));
+}
+const isApplied = (path) => matches(path, appliedPaths);
 
-  const reason = Object.hasOwn(RULES, program) ? RULES[program](args) : null;
-  if (reason) refuse(reason);
+const READERS = new Set([
+  ...[
+    'cat',
+    'head',
+    'tail',
+    'less',
+    'more',
+    'bat',
+    'grep',
+    'rg',
+    'ls',
+    'wc',
+    'diff',
+    'stat',
+    'file',
+  ],
+  ...['sha256sum', 'echo', 'printf', 'test', '[', '[[', 'awk', 'jq', 'sort', 'cut', 'mkdir', 'for'],
+  ...['db:mark-applied', 'db:check', 'psql'],
+]);
 
-  const isMessage = program === 'git' && starts(args, 'commit');
-  const paths = words.flatMap((word) => word.split(/[=<>:,@]/));
-  if (!isMessage && paths.some(isSecretFile))
-    refuse('this touches a file that holds secrets. Only the user handles them');
+function changesApplied(program, args, writes) {
+  if (writes.some(isApplied)) return true;
+  if (READERS.has(program)) return false;
+  const files = args.filter(isApplied);
+  const holdsFolder = args.some((arg) => matches(arg, folders));
 
-  const plain = segment.replace(/["'\\]/g, '');
-  if (touchesApplied(plain)) {
-    const redirectTarget = plain.split('>').slice(1).join(' ');
-    const writesBack = plain.includes('>') && touchesApplied(redirectTarget);
-    // `git restore` stays allowed: it repairs a damaged file, and db:check catches a wrong version.
-    const isReader =
-      READERS.has(program) || (program === 'git' && !/^(?:rm|mv|clean)$/.test(args[0] ?? ''));
-    const isOwnScript = program === 'db:mark-applied' || program === 'db:check';
-    if (writesBack || (!isReader && !isOwnScript)) {
-      refuse('this may change a migration that already ran. Write a new migration instead');
+  if (program === 'cp') {
+    const target = args.at(-1) ?? '';
+    return isApplied(target) || (matches(target, folders) && files.length > 0);
+  }
+  if (program === 'sed')
+    return files.length > 0 && args.some((arg) => /^(?:-[a-zA-Z]*i|--in-place)/.test(arg));
+  if (program === 'find') return holdsFolder && has(args, '-delete', '-exec', '-execdir');
+  if (program === 'git') {
+    // `git restore` repairs a damaged file, and db:check catches a wrong version.
+    const [command] = positionals('git', args);
+    return /^(?:rm|mv|clean)$/.test(command ?? '') && (files.length > 0 || holdsFolder);
+  }
+  if (/^(?:rm|mv|rsync|shred)$/.test(program) && holdsFolder) return true;
+  return files.length > 0;
+}
+
+// --- The check itself ---
+
+const MESSAGE_OPTIONS = /^(?:-[a-zA-Z]*m|--message|--body|-b|--title|-t)$/;
+
+function check(text) {
+  for (const { words, writes, heredocs } of parseCommands(text)) {
+    const { program, args } = findProgram(words);
+
+    if (SHELLS.has(program) || program === 'eval') {
+      const script =
+        program === 'eval'
+          ? args.join(' ')
+          : args[args.findIndex((arg) => /^-\w*c$/.test(arg)) + 1];
+      if (script !== undefined && script !== text) check(script);
+      heredocs.forEach(check);
     }
+
+    const rule = Object.hasOwn(RULES, program) ? RULES[program] : null;
+    const reason = has(args, '--help') ? null : rule?.(args, positionals(program, args));
+    if (reason) refuse(reason);
+
+    const [group, action] = positionals(program, args);
+    const runsSql =
+      program === 'psql' || (program === 'supabase' && group === 'db' && action === 'query');
+    if (runsSql && DESTRUCTIVE_SQL.test(input.command)) refuse(DELETE);
+
+    // Code passed to node or python: look at every name in it.
+    const code = INTERPRETERS.has(program)
+      ? [...args.filter((arg) => /\s|\(/.test(arg)), ...heredocs]
+      : [];
+    const namesInCode = code.flatMap((source) => source.split(/[^\w./~*@-]+/));
+
+    // Text for people is not a path: messages, search patterns and sentences.
+    const isGit = program === 'git' || program === 'gh';
+    const searched = /^(?:grep|rg)$/.test(program)
+      ? args.find((arg) => !arg.startsWith('-'))
+      : undefined;
+    const paths = [...words, ...writes]
+      .filter(
+        (word, i) => word !== searched && !(isGit && MESSAGE_OPTIONS.test(words[i - 1] ?? '')),
+      )
+      .filter((word) => !/\s/.test(word))
+      .flatMap((word) => word.split(/[=<>:,@]/));
+    const onlyNames =
+      /^(?:ls|test|\[|\[\[)$/.test(program) ||
+      (program === 'git' && /^(?:check-ignore|status)$/.test(group ?? ''));
+    if (!onlyNames && [...paths, ...namesInCode].some(isSecretPath)) {
+      refuse(`this touches a file that holds secrets, and ${SECRETS}`);
+    }
+
+    if (changesApplied(program, args, writes)) refuse(APPLIED);
+    if (namesInCode.some((name) => isApplied(name) || name === APPLIED_FILE)) refuse(APPLIED);
   }
 }
+
+const command = input.command ?? '';
+const secrets = findSecrets(command);
+if (secrets.length > 0)
+  refuse(`the command contains what looks like a secret (${secrets[0].kind})`);
+check(command);

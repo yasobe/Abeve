@@ -59,7 +59,28 @@
       "mcp__Vercel__complete_rolling_release",
       "mcp__Vercel__get_project_env",
       "mcp__Vercel__buy_domain",
-      "mcp__Vercel__buy_credits"
+      "mcp__Vercel__buy_credits",
+      "mcp__*__apply_migration",
+      "mcp__*__execute_sql",
+      "mcp__*__delete_branch",
+      "mcp__*__merge_branch",
+      "mcp__*__reset_branch",
+      "mcp__*__run_notebook",
+      "mcp__*__deploy_edge_function",
+      "mcp__*__create_edge_function_secret",
+      "mcp__*__merge_pull_request",
+      "mcp__*__create_deployment",
+      "mcp__*__request_promote",
+      "mcp__*__request_rollback",
+      "mcp__*__assign_alias",
+      "mcp__*__pause_project",
+      "mcp__*__get_project_env",
+      "mcp__*__filter_project_envs",
+      "mcp__*__get_shared_env_var",
+      "mcp__*__create_project_env",
+      "mcp__*__edit_project_env",
+      "mcp__*__buy_domain",
+      "mcp__*__buy_credits"
     ]
   },
   "hooks": {
@@ -76,7 +97,7 @@
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell|Monitor",
         "hooks": [
           {
             "type": "command",

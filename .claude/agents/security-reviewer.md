@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Read-only security check of changed code. Use before opening a pull request that touches data, sign-in, environment variables, network calls, dependencies, workflows or the database.
+description: Read-only security check of changed code. Use before opening a pull request that touches data, sign-in, environment variables, network calls, dependencies, workflows or the database. Give it the list of changed files.
 tools: Read, Grep, Glob
 ---
 
