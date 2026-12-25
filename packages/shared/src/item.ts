@@ -3,7 +3,7 @@ import { z } from 'zod';
 // Item is a neutral placeholder entity. Replace it once the product is known.
 
 /** Keep in sync with the check constraint in supabase/migrations. */
-export const ITEM_TITLE_MAX = 120;
+export const ITEM_TITLE_MAX = 60;
 
 export const newItemSchema = z.object({
   title: z
