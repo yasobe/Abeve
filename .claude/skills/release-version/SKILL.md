@@ -8,6 +8,7 @@ argument-hint: '[version, for example 0.2.0]'
 # Release a version
 
 You prepare. The user deploys to production. Hooks and permissions enforce this.
+Read `docs/environments.md` first.
 
 ## 1. Check that it can be released
 

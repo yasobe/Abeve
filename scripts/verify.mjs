@@ -1,4 +1,5 @@
 // One command that runs every check: `pnpm verify`. Stops at the first failure.
+// CI runs the same groups in parallel, for example `pnpm verify tests`, so both always check the same things.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
@@ -20,19 +21,35 @@ if (!env.PLAYWRIGHT_CHROMIUM_PATH && existsSync(PREINSTALLED_CHROMIUM)) {
   env.PLAYWRIGHT_CHROMIUM_PATH = PREINSTALLED_CHROMIUM;
 }
 
-const steps = [
-  ['Secrets and migrations', 'check:repo'],
-  ['Formatting', 'format:check'],
-  ['Code rules', 'lint'],
-  ['Types', 'typecheck'],
-  ['Guards and scripts', 'test:tools'],
-  ['Unit and database tests', 'test'],
-  ['Builds (web, iOS, Android)', 'build'],
-  ...(env.PLAYWRIGHT_CHROMIUM_PATH
-    ? []
-    : [['Test browser', 'exec', 'playwright', 'install', 'chromium']]),
-  ['Website and app in a real browser', 'e2e'],
-];
+const GROUPS = {
+  quality: [
+    ['Secrets and migrations', 'check:repo'],
+    ['Formatting', 'format:check'],
+    ['Code rules', 'lint'],
+  ],
+  types: [['Types', 'typecheck']],
+  tests: [
+    ['Guards and scripts', 'test:tools'],
+    ['Unit and database tests', 'test'],
+  ],
+  build: [
+    ['Builds (web, iOS, Android)', 'build'],
+    ...(env.PLAYWRIGHT_CHROMIUM_PATH
+      ? []
+      : [['Test browser', 'exec', 'playwright', 'install', 'chromium']]),
+    ['Website and app in a real browser', 'e2e'],
+  ],
+};
+
+const requested = process.argv.slice(2);
+const unknown = requested.filter((name) => !Object.hasOwn(GROUPS, name));
+if (unknown.length > 0) {
+  console.error(`Unknown group: ${unknown.join(', ')}. Use: ${Object.keys(GROUPS).join(', ')}`);
+  process.exit(1);
+}
+const steps = (requested.length > 0 ? requested : Object.keys(GROUPS)).flatMap(
+  (name) => GROUPS[name],
+);
 
 const started = Date.now();
 for (const [name, ...args] of steps) {

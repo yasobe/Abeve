@@ -12,6 +12,8 @@ overrides:
   react: 19.3.0
   react-dom: 19.3.0
   '@react-native/metro-config': 0.88.2
+  # GHSA-wp8c-jm64-5g84, through jest-expo. Remove when jsdom 26 is no longer in the lockfile.
+  parse5@7: 8.1.1
 
 # Install scripts run code on this machine, so each one is an explicit decision.
 allowBuilds:

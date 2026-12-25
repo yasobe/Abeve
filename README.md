@@ -5,6 +5,7 @@
 - **מה גמור ומה חסום:** [docs/STATUS.md](docs/STATUS.md)
 - **מה רק אתה יכול לעשות:** [docs/HUMAN-TASKS.md](docs/HUMAN-TASKS.md)
 - **הסברים פשוטים:** [docs/learn](docs/learn)
+- **פיתוח, ניסוי וייצור:** [docs/environments.md](docs/environments.md)
 - **למה נבחר כל כלי:** [docs/decisions](docs/decisions/README.md)
 
 ## התחלה
@@ -32,6 +33,10 @@ pnpm verify
 ```
 
 הפקודה מריצה הכול: עיצוב, חוקי קוד, סוגים, בדיקות, הרשאות במסד, בנייה ובדיקה בדפדפן. בסוף מופיע `VERIFY PASSED`, או שם השלב שנכשל. אחרי שינוי שנכשל בעיצוב, `pnpm format` מתקן לבד.
+
+אותן בדיקות רצות ב-GitHub על כל בקשת מיזוג. אפשר להריץ רק חלק: `pnpm verify tests`, או `quality`, ‏`types`, ‏`build`.
+
+`pnpm install` מפעיל גם שתי חסימות של git: אי אפשר לשמור סוד, ואי אפשר לדחוף ישירות לענף הראשי.
 
 ## מה יש בכל תיקייה
 

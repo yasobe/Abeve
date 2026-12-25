@@ -2,10 +2,10 @@
 // Permission rules match text only, so this hook also understands wrappers like `npx` and `sh -c`.
 // It reduces mistakes. The real boundary is that production credentials are not on this machine.
 import { APPLIED_FILE, MIGRATIONS_DIR, readApplied } from '../../scripts/lib/migrations.mjs';
+import { PROTECTED_BRANCHES } from '../../scripts/lib/protected-branches.mjs';
 import { findSecrets, isSecretFile } from '../../scripts/lib/secrets.mjs';
 import { block, readInput, root } from './lib.mjs';
 
-const PROTECTED_BRANCHES = new Set(['claude/tick-futures-app', 'main', 'master']);
 const WRAPPERS = new Set([
   ...['sudo', 'env', 'command', 'exec', 'nohup', 'time', 'timeout', 'xargs', 'nice', 'eval'],
   ...['bash', 'sh', 'zsh', 'npx', 'bunx', 'pnpx', 'pnpm', 'npm', 'yarn', 'bun', 'dlx', 'run', 'x'],

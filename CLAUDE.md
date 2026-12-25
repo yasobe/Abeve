@@ -14,6 +14,7 @@ If `docs/PLAN.md` exists, read it before planning anything.
 | `pnpm format`      | Fixes formatting                                                 |
 | `pnpm db:check`    | Checks that migrations that already ran were not changed         |
 
+CI runs the same groups on every pull request: `pnpm verify quality`, `types`, `tests`, `build`.
 One package only: `pnpm --filter @repo/shared test`.
 
 ## Structure
@@ -23,6 +24,8 @@ One package only: `pnpm --filter @repo/shared test`.
 - `packages/shared`: rules, types, environment checks and data access. No React, no platform code.
 - `packages/ui`: design tokens and components. `x.tsx` is for web, `x.native.tsx` is for mobile.
 - `supabase`: migrations, access rules and their tests.
+- `.github`: CI and dependency updates. `.githooks`: local checks before a commit and a push.
+- `docs/environments.md`: how development, staging and production are kept apart.
 - `.claude`: skills, agents, hooks and permissions. `scripts/lib` holds the logic the hooks share.
 
 A business rule is written once in `packages/shared` and used by both apps.
