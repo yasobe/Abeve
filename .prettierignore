@@ -1,0 +1,19 @@
+# Generated
+pnpm-lock.yaml
+.next
+.expo
+dist
+next-env.d.ts
+expo-env.d.ts
+playwright-report
+test-results
+
+# Existing apps in this repository (Tick, Shaar, Tzalul). They have their own build.
+/src
+/tools
+/tests
+/supabase/functions
+/docs/**
+/HANDOFF.md
+/SHAAR.md
+/.github/workflows/update-symbols.yml

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Settings for the local Supabase stack (needs Docker): pnpm --filter @repo/db exec supabase start
+  // Anything not listed here uses the default. Never put a secret in this file.
+  "project_id": "foundation",
+  "api": {
+    // A new table stays closed until a migration grants access to it.
+    "auto_expose_new_tables": false,
+  },
+  "db": {
+    "major_version": 17,
+  },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["foundation://**"],
+  },
+}
