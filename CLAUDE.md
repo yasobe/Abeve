@@ -1,0 +1,72 @@
+# Working in this repository
+
+A foundation for a mobile app with a website, a dashboard and a database.
+The product is **not decided yet**. Do not guess it. Examples use a neutral entity called `Item`.
+If `docs/PLAN.md` exists, read it before planning anything.
+
+## Commands
+
+| Command            | What it does                                                     |
+| ------------------ | ---------------------------------------------------------------- |
+| `pnpm dev`         | Website on :3000, app on :8081                                   |
+| `pnpm verify`      | Every check. Must pass before a pull request                     |
+| `pnpm check:quick` | Secrets, migrations, format, lint, types. Runs before you finish |
+| `pnpm format`      | Fixes formatting                                                 |
+| `pnpm db:check`    | Checks that migrations that already ran were not changed         |
+
+One package only: `pnpm --filter @repo/shared test`.
+
+## Structure
+
+- `apps/mobile`: Expo app. Screens are in `src/app` (Expo Router).
+- `apps/web`: Next.js website and dashboard. `/dashboard` is closed outside development until sign-in exists.
+- `packages/shared`: rules, types, environment checks and data access. No React, no platform code.
+- `packages/ui`: design tokens and components. `x.tsx` is for web, `x.native.tsx` is for mobile.
+- `supabase`: migrations, access rules and their tests.
+- `.claude`: skills, agents, hooks and permissions. `scripts/lib` holds the logic the hooks share.
+
+A business rule is written once in `packages/shared` and used by both apps.
+
+## Language
+
+- Code, comments, commit messages and pull request titles: English.
+- Text on screen and every document for the user: simple Hebrew. The user is not a developer.
+- Hebrew is right to left. Use `start` and `end`, never `left` and `right`.
+
+## Rules
+
+- TypeScript is strict. No `any`, no `@ts-ignore`, no turning off a lint rule to get past an error.
+- Never delete, skip or weaken a test to make it pass. Fix the cause.
+- Validate everything that comes from outside (network, storage, environment) with zod, at the edge.
+- Every table has row level security and explicit grants, and tests that another user is refused.
+- `EXPO_PUBLIC_*` and `NEXT_PUBLIC_*` values are visible to everyone. Never put a secret in them.
+- Check versions, limits and prices in official documentation. Never state them from memory.
+- After 3 failed attempts at one problem: write down what you tried and move to independent work.
+
+## Only the user
+
+Merging, production deploys, purchases, opening accounts, handling secrets and deleting data.
+When a task needs one of these:
+
+1. Add step by step instructions in Hebrew to `docs/HUMAN-TASKS.md`, with the reason.
+2. Continue with a local replacement that is clearly marked as one.
+
+Hooks and permissions block these actions. When something is blocked, do not look for a way around it.
+
+## How work happens
+
+1. New capability: use the `new-capability` skill. The spec goes in `docs/specs`.
+2. Database change: use the `database-change` skill. A migration that ran is never edited.
+3. Work on a branch, one pull request per topic. Never push to `claude/tick-futures-app`.
+4. Before opening the pull request run `pnpm verify`, then the `spec-reviewer` and `security-reviewer` agents.
+5. Update `docs/STATUS.md`: what is done, what is blocked, what the user has to do.
+
+## Other apps live here. Do not touch them
+
+Tick, Shaar and Tzalul are live products in the same repository:
+`src`, `tools`, `tests`, `build.py`, `supabase*.sql`, `supabase/shaar.sql`, `supabase/functions`,
+`HANDOFF.md`, `SHAAR.md`, `.github/workflows/update-symbols.yml` and everything in `docs` that is not Markdown.
+
+- The default branch is `claude/tick-futures-app`. GitHub Pages serves `docs/` from it.
+- **This repository and everything in `docs/` are public.** No private details, not even in documents.
+- Never use the Supabase project of Tick or Shaar for the foundation.
