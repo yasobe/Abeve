@@ -14,7 +14,7 @@
 | מינימום לפיתוח | Node 22.13, Xcode 26.4 | [Reference](https://docs.expo.dev/versions/latest/) [חיפוש] |
 | מונוריפו עם pnpm | נתמך, בלי הגדרת Metro ידנית | [Monorepos](https://docs.expo.dev/guides/monorepos/) [מקור] |
 
-**TypeScript 7 כבר קיים (7.1.2), ולא נבחר:** ‏`typescript-eslint` 8.77 תומך רק בגרסאות עד 6.1 ([npm](https://www.npmjs.com/package/typescript-eslint)), ותבנית Expo נשארת על 6.0.
+**TypeScript 7 כבר קיים ([7.1.2](https://www.npmjs.com/package/typescript), 2026-12-25), ולא נבחר:** ‏`typescript-eslint` 8.77 תומך רק בגרסאות עד 6.1 ([npm](https://www.npmjs.com/package/typescript-eslint)), ותבנית Expo נשארת על 6.0.
 
 ## מגבלות שחשוב להכיר
 

@@ -8,7 +8,7 @@
 | אפליקציה | [jest-expo](https://www.npmjs.com/package/jest-expo) ו-[Testing Library](https://www.npmjs.com/package/@testing-library/react-native) | 58.0.18, 14.1.1 | מסכים |
 | מסד והרשאות | [PGlite](https://www.npmjs.com/package/@electric-sql/pglite) | 0.6.4 | מיגרציות ו-RLS על Postgres אמיתי, בלי Docker |
 | אתר בדפדפן | [Playwright](https://www.npmjs.com/package/@playwright/test) | 1.66.1 | האתר נפתח ועובד |
-| סוגים וסגנון | TypeScript, ESLint, Prettier | 6.0.3, 10.17.0, 3.10.3 | טעויות לפני הרצה |
+| סוגים וסגנון | [TypeScript](https://www.npmjs.com/package/typescript), [ESLint](https://www.npmjs.com/package/eslint), [Prettier](https://www.npmjs.com/package/prettier) | 6.0.3, 10.17.0, 3.10.3 | טעויות לפני הרצה |
 
 **למה שני כלים, Vitest ו-Jest:** ‏Expo מתעדת בדיקות עם Jest דרך `jest-expo`, שמדמה את החלק ה-native ([Unit testing](https://docs.expo.dev/develop/unit-testing/) [מקור]). ‏Vitest מהיר ופשוט יותר לכל השאר.
 

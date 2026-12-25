@@ -10,7 +10,7 @@
 | חינם: נפח | 500MB לפרויקט ([Billing](https://supabase.com/docs/guides/platform/billing-on-supabase) [מקור]) | מכסה יומית: 50K קריאות, 20K כתיבות ([Quotas](https://firebase.google.com/docs/firestore/quotas) [חיפוש]) |
 | חינם: משתמשים בחודש | 50,000 ([Billing](https://supabase.com/docs/guides/platform/billing-on-supabase) [מקור]) | 50,000 ([Pricing](https://firebase.google.com/pricing) [חיפוש]) |
 | חינם: פונקציות | 500,000 הפעלות ([Billing](https://supabase.com/docs/guides/platform/billing-on-supabase) [מקור]) | דורש Blaze וכרטיס אשראי ([Plans](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) [חיפוש]) |
-| ייצוא מלא | `db dump`, בכל תוכנית ([Backups](https://supabase.com/docs/guides/platform/backups) [מקור]) | ייצוא מנוהל דורש Blaze ([Export](https://firebase.google.com/docs/firestore/manage-data/export-import) [חיפוש]) |
+| ייצוא מלא | בכל תוכנית, בשלוש פקודות. ראה "דרך יציאה" | ייצוא מנוהל דורש Blaze ([Export](https://firebase.google.com/docs/firestore/manage-data/export-import) [חיפוש]) |
 | אירוח עצמי | כן, Docker ([תיעוד](https://supabase.com/docs/guides/self-hosting/docker) [מקור]) | לא |
 
 כל הנתונים נבדקו ב-2026-12-25.
@@ -33,4 +33,12 @@
 
 **Firebase** טוב לסנכרון אופליין ולהודעות push. הוא נדחה בגלל נעילה במבנה מסמכים קנייני. **שרת עצמאי** (Node ו-Postgres) נדחה כי צריך לבנות לבד הזדהות, קבצים וגיבויים.
 
-**דרך יציאה:** ‏`supabase db dump`, ואז כל Postgres אחר או Supabase באירוח עצמי. הקוד ניגש לנתונים רק דרך ממשק ב-`packages/shared`, כך שמחליפים מימוש אחד.
+**דרך יציאה:** ייצוא מלא דורש **שלוש** פקודות, כי ברירת המחדל לא כוללת נתונים. צריך Docker:
+
+```bash
+supabase db dump --remote --role-only -f roles.sql
+supabase db dump --remote -f schema.sql
+supabase db dump --remote --data-only --use-copy -f data.sql
+```
+
+קבצים שהועלו ל-Storage לא כלולים ומועברים בנפרד. את הקבצים טוענים לכל Postgres אחר או ל-Supabase באירוח עצמי. מקורות, 2026-12-25: [db dump](https://supabase.com/docs/reference/cli/supabase-db-dump), [מדריך שחזור](https://supabase.com/docs/guides/self-hosting/restore-from-platform) [חיפוש]. הקוד ניגש לנתונים רק דרך ממשק ב-`packages/shared`, כך שמחליפים מימוש אחד.
