@@ -10,6 +10,7 @@ const securityHeaders = [
 const config: NextConfig = {
   // The repository has its own instructions for AI agents, so Next.js does not generate more.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   poweredByHeader: false,
   transpilePackages: ['@repo/shared', '@repo/ui'],
   headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),

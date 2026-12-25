@@ -6,7 +6,12 @@ import { z } from 'zod';
 export const ITEM_TITLE_MAX = 120;
 
 export const newItemSchema = z.object({
-  title: z.string().trim().min(1).max(ITEM_TITLE_MAX),
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    // Counts characters like the database does. `length` would count most emoji twice.
+    .refine((title) => Array.from(title).length <= ITEM_TITLE_MAX, 'Title is too long'),
 });
 
 export const itemSchema = newItemSchema.extend({
