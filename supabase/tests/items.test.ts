@@ -65,7 +65,24 @@ describe('items', () => {
     );
   });
 
-  it.each(['', '   ', 'x'.repeat(121)])('reject an invalid title', async (title) => {
+  it('cannot be created by visitors who did not sign in', async () => {
+    await expect(
+      actAs(db, 'anon', null, (tx) => tx.query(`insert into items (title) values ('x')`)),
+    ).rejects.toThrow('permission denied');
+  });
+
+  // The same lists are tested against the app rule in packages/shared.
+  it.each(['x'.repeat(120), '😀'.repeat(120)])('accept the longest title', async (title) => {
+    const { affectedRows } = await asAlice((tx) =>
+      tx.query('insert into items (title) values ($1)', [title]),
+    );
+    expect(affectedRows).toBe(1);
+  });
+
+  it.each([
+    ...['', '   ', '\n', '\t', '\u00a0', '\u3000\ufeff'],
+    ...['x'.repeat(121), '😀'.repeat(121), `${' '.repeat(1000)}x`],
+  ])('reject an invalid title: %j', async (title) => {
     await expect(
       asAlice((tx) => tx.query('insert into items (title) values ($1)', [title])),
     ).rejects.toThrow('items_title_check');

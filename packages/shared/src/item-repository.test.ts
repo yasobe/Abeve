@@ -38,11 +38,20 @@ describe('memory repository', () => {
     expect((await repository.list()).map((item) => item.title)).toEqual(['b', 'a']);
   });
 
-  it.each(['', '   ', 'x'.repeat(121)])('rejects an invalid title', async (title) => {
+  // The same lists are tested against the database in supabase/tests.
+  it.each(['x'.repeat(120), '😀'.repeat(120)])('accepts the longest title', async (title) => {
     const repository = createMemoryItemRepository();
-    await expect(repository.create({ title })).rejects.toThrow();
-    expect(await repository.list()).toEqual([]);
+    expect((await repository.create({ title })).title).toBe(title);
   });
+
+  it.each(['', '   ', '\n', '\t', '\u00a0', '\u3000\ufeff', 'x'.repeat(121), '😀'.repeat(121)])(
+    'rejects an invalid title: %j',
+    async (title) => {
+      const repository = createMemoryItemRepository();
+      await expect(repository.create({ title })).rejects.toThrow();
+      expect(await repository.list()).toEqual([]);
+    },
+  );
 });
 
 describe('supabase repository', () => {
