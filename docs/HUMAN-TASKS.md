@@ -16,7 +16,7 @@
 2. לחץ **Merge pull request** ואז **Confirm merge**. בחר **Create a merge commit** ולא Squash, כי החבילות בנויות זו על זו.
 3. **חובה:** לחץ **Delete branch** מיד אחרי המיזוג. רק אז GitHub מעביר את הבקשה הבאה לענף הראשי.
 4. פתח את הבקשה של החבילה הבאה. מתחת לכותרת צריך להופיע `into claude/tick-futures-app`. **אם מופיע שם ענף אחר, אל תמזג.** לחץ **Edit** ליד הכותרת ובחר את `claude/tick-futures-app`.
-5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10).
+5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11).
 6. מבקשה 7 והלאה, ודא ש-**CI passed** ירוק. בבקשות הקודמות אין בדיקות ב-GitHub, כי הן נוספו רק בחבילה 4.
 
 בקשות 1, 2 ו-3 שייכות לפרויקטים אחרים. אל תמזג אותן כחלק מהמשימה הזאת.
@@ -141,6 +141,47 @@
 5. אם המוצר מסחרי, צריך תוכנית Pro (20 דולר לחודש, [מקור](decisions/02-web.md)).
 
 מיזוג לא יפרסם את האתר לבד. איך מפרסמים: [environments.md](environments.md).
+
+### 16. להפעיל את שירותי הרקע
+
+**למה רק אתה:** צריך מפתחות סודיים, ו-Claude לא נוגע בסודות.
+**בינתיים:** השירותים כבויים בענן. במחשב הם נבדקים עם תיבת מייל מקומית במקום ספקים.
+**מתי:** אחרי משימות 4 ו-13. בכל סביבה בנפרד, עם סודות אחרים.
+
+1. צור סוד לתזמון: בטרמינל הרץ `openssl rand -hex 32`. שמור אותו במנהל הסיסמאות.
+2. ב-Supabase פתח **Project Settings**, ואז **API Keys**, והעתק מפתח שמתחיל ב-`sb_secret_`.
+3. ב-Vercel פתח **Settings**, ואז **Environment Variables**. הוסף `SUPABASE_SECRET_KEY` ו-`CRON_SECRET`, סמן אותם **Sensitive**, ופרוס מחדש.
+4. ב-Supabase פתח **Integrations** והפעל את **Cron**. ב-**Database**, ואז **Extensions**, הפעל את `pg_net`.
+5. ב-**SQL Editor** הרץ, עם הכתובת והסוד שלך:
+
+   ```sql
+   select vault.create_secret('https://YOUR-SITE', 'site_url');
+   select vault.create_secret('YOUR-CRON-SECRET', 'cron_secret');
+   select cron.schedule('run-jobs', '* * * * *', $$
+     select net.http_post(
+       url := (select decrypted_secret from vault.decrypted_secrets where name = 'site_url') || '/api/jobs/run',
+       headers := jsonb_build_object('authorization',
+         'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+       timeout_milliseconds := 60000
+     );
+   $$);
+   ```
+
+6. אחרי כמה דקות הרץ `select kind, status, last_error from private.jobs order by created_at desc limit 20;`. השורה `jobs.cleanup` צריכה להיות `done`. שורה עם `dead` היא משימה שנעצרה, והסיבה לידה.
+
+בסביבת ניסוי, Vercel עשוי לדרוש כניסה בכתובות זמניות, ואז התזמון ייחסם. אם שום משימה לא רצה, אמור ל-Claude ותקבל הסבר איך לאפשר רק את הכתובת הזאת.
+
+אל תשמור את השאילתה משלב 5 עם הסוד בתוכה. המקור לשיטה: [תיעוד Supabase](https://supabase.com/docs/guides/functions/schedule-functions).
+
+### 17. לחבר מיילים, התראות ואירועים חיצוניים
+
+**למה רק אתה:** חשבונות ומפתחות.
+**בינתיים:** מיילים והתראות מופיעים בתיבה מקומית ולא יוצאים מהמחשב.
+**מתי:** אחרי משימה 16. כל חלק עומד בפני עצמו.
+
+- **מיילים** (אחרי משימה 7): ב-Vercel הוסף `EMAIL_PROVIDER` עם הערך `resend`, ‏`RESEND_API_KEY`, ו-`EMAIL_FROM` עם כתובת בדומיין שאימתת.
+- **התראות** (אחרי משימה 5): הרץ `pnpm --filter @repo/mobile exec eas init`, כדי לחבר את האפליקציה לחשבון Expo. ב-Vercel הוסף `PUSH_PROVIDER` עם הערך `expo`. באייפון צריך גם חשבון מפתחים של Apple (משימה 6). באנדרואיד צריך פרויקט Firebase, ו-Claude ידריך אותך כשתגיע לזה. אחרי ההתראה הראשונה חכה חצי שעה והרץ את השאילתה ממשימה 16. שורה `push.receipts` עם `dead` אומרת בדרך כלל שהמפתחות של Apple או Google לא נכונים. הסיבה המדויקת כתובה לידה.
+- **אירועים חיצוניים:** כשתבחר שירות ששולח אירועים, אמור ל-Claude את שמו. הוא יוסיף אותו לקוד, ואתה תזין את הסוד ב-Vercel.
 
 ### 5. לפתוח חשבון Expo
 

@@ -1,4 +1,4 @@
-import type { AuthService, SignedInUser } from '@repo/shared';
+import type { AuthService, NotificationService, SignedInUser } from '@repo/shared';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 type Session = { status: 'loading' } | { status: 'ready'; user: SignedInUser | null };
@@ -10,11 +10,18 @@ interface SessionProviderProps {
   auth: AuthService;
   onAppActive: (run: (isActive: boolean) => void) => () => void;
   setActive: (isActive: boolean) => void;
+  notifications: NotificationService | null;
   children: ReactNode;
 }
 
 /** Knows who is signed in. It only chooses a screen: the database decides who sees which data. */
-export function SessionProvider({ auth, onAppActive, setActive, children }: SessionProviderProps) {
+export function SessionProvider({
+  auth,
+  onAppActive,
+  setActive,
+  notifications,
+  children,
+}: SessionProviderProps) {
   const [session, setSession] = useState<Session>({ status: 'loading' });
 
   useEffect(() => {
@@ -44,6 +51,15 @@ export function SessionProvider({ auth, onAppActive, setActive, children }: Sess
       stopWatching();
     };
   }, [auth, onAppActive, setActive]);
+
+  // Notifications belong to one session, so a phone that already allowed them says so after every sign-in.
+  const userId = session.status === 'ready' ? session.user?.id : undefined;
+  useEffect(() => {
+    if (userId === undefined) return;
+    notifications?.register({ ask: false }).catch((error: unknown) => {
+      console.error('Registering for notifications failed', error);
+    });
+  }, [notifications, userId]);
 
   return <SessionContext value={session}>{children}</SessionContext>;
 }

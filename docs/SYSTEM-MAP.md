@@ -12,6 +12,11 @@ flowchart TB
   shared --> auth[שרת הכניסה]
   auth --> mail[מייל עם קוד]
   auth --> db
+  outside[מערכת חיצונית] -->|אירוע חתום| server[שירותי רקע]
+  schedule[תזמון, כל דקה] --> server
+  server --> db
+  server --> providers[מייל והתראות]
+  server --> files[קבצים]
   api --> db[(מסד נתונים)]
 ```
 
@@ -28,6 +33,8 @@ flowchart TB
 | מסכי כניסה וחשבון | `apps/mobile/src/app`, `apps/web/src/app/sign-in`, `apps/web/src/app/two-step` |
 | תבנית המייל עם הקוד | `supabase/templates` |
 | בדיקות מקצה לקצה מול Supabase מקומי | `e2e/stack` |
+| משימות, מיילים, התראות, קבצים ואירועים | `packages/server` |
+| הכתובות של שירותי הרקע | `apps/web/src/app/api` |
 | רכיבי מסך | `packages/ui` |
 | מיגרציות, נתוני דוגמה ובדיקות הרשאה | `supabase` |
 | בדיקות ב-GitHub | `.github/workflows/ci.yml` |
@@ -41,6 +48,9 @@ flowchart TB
 | `user_roles` | של המשתמש, ורק השרת כותב |
 | `audit_log` | של מי שביצע את הפעולה. נשארת אחרי מחיקה, בלי המזהה שלו |
 | `feature_flags`, `app_settings` | של המערכת |
+| `private.jobs`, `private.deliveries`, `private.job_schedules` | של השרת. אף משתמש לא מגיע, גם לא מנהל |
+
+קבצים יושבים באחסון `user-files`, בתיקייה לכל משתמש.
 
 ## מי יכול מה
 
@@ -61,7 +71,10 @@ flowchart LR
 
 - משתמש חדש מקבל שורה ב-`profiles` וב-`user_settings`.
 - שינוי של תפקיד, מתג או הגדרה נרשם ב-`audit_log`.
-- מחיקת חשבון מוחקת את כל השורות של המשתמש.
+- מחיקת חשבון מוחקת את כל השורות של המשתמש, ומשימה מוחקת את הקבצים שלו.
+- קובץ חדש נבדק לפי התוכן שלו, ונמחק אם הוא לא מה שהוצהר.
+- מנהל חדש מקבל על זה מייל.
+- פעם ביום נמחקות משימות ישנות.
 
 ## תחליפים מקומיים
 
@@ -69,6 +82,6 @@ flowchart LR
 |---|---|
 | נתונים בזיכרון (`memory-item-repository.ts`) | שרת, כשלא הוגדר Supabase |
 | משתמש לדוגמה וקוד קבוע (`memory-auth-service.ts`) | שרת כניסה ומייל, כשלא הוגדר Supabase |
-| Mailpit | שליחת מיילים אמיתית |
+| Mailpit | שליחת מיילים והתראות אמיתית |
 | מסד בזיכרון (`supabase/tests/database.ts`) | Supabase, בבדיקות המהירות |
 | Supabase ב-Docker (`pnpm check:stack`) | פרויקט Supabase בענן |

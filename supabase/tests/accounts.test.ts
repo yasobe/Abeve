@@ -92,10 +92,12 @@ describe('export', () => {
     );
     const data = await exportOf(ALICE);
     if (!data) throw new Error('No export');
-    // Two parts come from the sign-in server, and not from a table of ours.
-    const { account, sessions, sign_in_log: log, ...tables } = data;
+    // These parts come from the sign-in server and the storage, and not from a table of ours.
+    // The files are tested in background.test.ts.
+    const { account, sessions, sign_in_log: log, files, ...tables } = data;
     expect(account).toMatchObject({ id: ALICE.userId });
     expect([sessions, log]).toEqual([expect.any(Array), expect.any(Array)]);
+    expect(files).toEqual([]);
     expect(Object.keys(tables).sort()).toEqual(
       rows.map(({ name }) => name.replace(/^public\./, '')).sort(),
     );

@@ -5,13 +5,23 @@ import type { Database } from './database.types';
 import type { AppConfig } from './env';
 import { createFeatureFlags, type FeatureFlags } from './feature-flags';
 import type { ItemRepository } from './item-repository';
+import { createSupabaseFileStore, type FileStore } from './files';
 import { createMemoryAuthService } from './memory-auth-service';
+import {
+  createNotificationService,
+  type NotificationService,
+  type PushPlatform,
+} from './notifications';
 import { createSupabaseAuthService, type SignInPage } from './supabase-auth-service';
 
 export interface Services {
   auth: AuthService;
   items: ItemRepository;
   flags: FeatureFlags;
+  /** `null` without a server. */
+  files: FileStore | null;
+  /** `null` without a server, and in a browser. */
+  notifications: NotificationService | null;
   /** On a phone: refresh the session only while the app is on the screen. */
   setActive: (isActive: boolean) => void;
 }
@@ -21,6 +31,7 @@ export interface Platform extends SignInPage {
   sessionStorage?: SupportedStorage;
   /** True in a browser: the person comes back from Google or Apple to a page of the app. */
   returnsToPage: boolean;
+  push?: PushPlatform;
 }
 
 /** Everything an app needs from the server, over one connection and one session. */
@@ -30,6 +41,8 @@ export function createServices(config: AppConfig, platform: Platform): Services 
       auth: createMemoryAuthService({ signedInAs: 'sample@example.com' }),
       items: createItemRepository(null),
       flags: createFeatureFlags(null),
+      files: null,
+      notifications: null,
       setActive: () => undefined,
     };
   }
@@ -45,6 +58,8 @@ export function createServices(config: AppConfig, platform: Platform): Services 
     auth: createSupabaseAuthService(client, platform),
     items: createItemRepository(client),
     flags: createFeatureFlags(client),
+    files: createSupabaseFileStore(client),
+    notifications: platform.push ? createNotificationService(client, platform.push) : null,
     setActive: (isActive) => {
       void (isActive ? client.auth.startAutoRefresh() : client.auth.stopAutoRefresh());
     },

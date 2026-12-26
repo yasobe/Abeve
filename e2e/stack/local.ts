@@ -3,7 +3,7 @@ import pg from 'pg';
 
 /** Helpers for tests against the Supabase on this computer. */
 
-function setting(name: string): string {
+export function setting(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is missing. Run these tests with: pnpm check:stack`);
   return value;
@@ -19,6 +19,13 @@ export const newEmail = () => `e2e-${crypto.randomUUID()}@example.com`;
 
 interface Messages {
   messages: { ID: string }[];
+}
+
+/** How many messages this address got. */
+export async function mailCount(address: string): Promise<number> {
+  const query = encodeURIComponent(`to:${address}`);
+  const answer = await fetch(`${MAIL_URL}/api/v1/search?query=${query}`);
+  return ((await answer.json()) as Messages).messages.length;
 }
 
 /** The newest code that was sent to this address, once `count` messages have arrived. */
