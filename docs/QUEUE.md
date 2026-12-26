@@ -11,13 +11,15 @@
 | 7. שירותי רקע | גמורה, [בקשה 11](https://github.com/yasobe/Abeve/pull/11) | `claude/foundation-7-background` | 1 |
 | 8. מעטפת האפליקציה | גמורה, [בקשה 12](https://github.com/yasobe/Abeve/pull/12) | `claude/foundation-8-app-shell` | 1 |
 | 9. דשבורד למנהל | גמורה, [בקשה 14](https://github.com/yasobe/Abeve/pull/14) | `claude/foundation-9-admin` | 1 |
-| 10. הכנה להשקה | בעבודה | `claude/foundation-10-launch` | 1 |
-| 11. אתר לניהול הפרויקט וללמידה | מחכה, מיד אחרי המיזוג | `claude/project-site` | 0 |
+| 10. הכנה להשקה | גמורה, [בקשה 15](https://github.com/yasobe/Abeve/pull/15) | `claude/foundation-10-launch` | 1 |
+| 11. אתר לניהול הפרויקט וללמידה | בעבודה | `claude/project-site` | 1 |
 | 12. עיצוב ונוחות | מחכה | `claude/foundation-12-design` | 0 |
 | 13. מהירות | מחכה | `claude/foundation-13-speed` | 0 |
 | 14. אבטחה | מחכה | `claude/foundation-14-security` | 0 |
 
 הסדר נקבע על ידי המשתמש ב-26.12.2026: קודם האתר, כדי שיוכל לעקוב וללמוד לפני שממשיכים לפתח. את חבילות 12 עד 14 הוא אישר, ושייפתחו לבד אחת אחרי השנייה.
+
+המיזוג שהמשתמש אישר בוצע ב-26.12.2026: בקשות 4, 5, 6, 7, 9, 10, 11, 12, 14 ו-15 נמצאות בענף הראשי. האישור נוצל, ואין אישור למזג שום דבר נוסף.
 
 מצבים אפשריים: מחכה, בעבודה, גמורה, נכשלה.
 
