@@ -1,0 +1,110 @@
+import { expect, test } from '@playwright/test';
+import { button, openApp, openSettings, signIn } from './app';
+import { asOwner, callApi, newEmail, sessionOf } from './local';
+
+const settingsOf = (userId: string) =>
+  asOwner(
+    `select locale, push_enabled, email_enabled, raw_user_meta_data ->> 'locale' as sign_in_mail
+     from public.user_settings join auth.users on id = user_id where user_id = $1`,
+    [userId],
+  );
+
+test('a direct link to a closed screen leads to sign-in, and back to it', async ({ page }) => {
+  const email = newEmail();
+  await openApp(page, '/settings');
+  expect(new URL(page.url()).pathname).toBe('/sign-in');
+  await signIn(page, email, 1, 'הגדרות');
+  expect(new URL(page.url()).pathname).toBe('/settings');
+
+  // Now the session is on the device, and the link opens at once.
+  await page.goto('/items/new');
+  await expect(page.getByLabel('שם', { exact: true })).toBeVisible();
+});
+
+test('the address cannot send a person to another website', async ({ page }) => {
+  await openApp(page, '/');
+  await page.goto('/sign-in?next=https%3A%2F%2Fexample.com');
+  await signIn(page, newEmail(), 1);
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
+test('settings reach the account, and a new device takes its language', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const email = newEmail();
+  await openApp(page);
+  await signIn(page, email, 1);
+  const { id } = await sessionOf(page);
+  await openSettings(page);
+  await page.getByRole('switch', { name: 'עדכונים במייל' }).click();
+  await expect(page.getByRole('switch', { name: 'עדכונים במייל' })).not.toBeChecked();
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect
+    .poll(() => settingsOf(id))
+    .toEqual([{ locale: 'en', push_enabled: true, email_enabled: false, sign_in_mail: 'en' }]);
+
+  const context = await browser.newContext({ ...(baseURL !== undefined && { baseURL }) });
+  const other = await context.newPage();
+  await openApp(other);
+  // The mail is already in English, although nobody chose a language on this device.
+  await signIn(other, email, 2, 'Items', 'en');
+  await expect(other.getByRole('tab', { name: 'Settings' })).toBeVisible();
+  await expect(other.locator('html')).toHaveAttribute('dir', 'ltr');
+  await context.close();
+});
+
+test('without internet nothing that was typed is lost, and it is saved once', async ({
+  page,
+  context,
+}) => {
+  await openApp(page);
+  await signIn(page, newEmail(), 1);
+  const { token } = await sessionOf(page);
+  await button(page, 'Item חדש').click();
+  const name = page.getByLabel('שם', { exact: true });
+  await name.fill('בלי אינטרנט');
+
+  await context.setOffline(true);
+  await button(page, 'שמירה').click();
+  await expect(page.getByText(/זה עוד לא נשמר/)).toBeVisible();
+  await expect(name).toHaveValue('בלי אינטרנט');
+  await context.setOffline(false);
+  await page.reload();
+  await expect(name).toHaveValue('בלי אינטרנט');
+
+  // The server saves it, and the answer is lost on the way.
+  let lost = 0;
+  await page.route('**/rest/v1/items*', async (route) => {
+    if (route.request().method() !== 'POST' || lost > 0) return route.fallback();
+    lost += 1;
+    await route.fetch();
+    return route.abort();
+  });
+  await button(page, 'שמירה').click();
+  await expect(page.getByText(/לא נשמר/)).toBeVisible();
+  await button(page, 'ניסיון נוסף').click();
+  await expect(page.getByRole('heading', { name: 'Items' })).toBeVisible();
+  await expect(page.getByText('בלי אינטרנט')).toBeVisible();
+  expect(lost).toBe(1);
+  expect((await callApi('/rest/v1/items?select=title', { token })).body).toEqual([
+    { title: 'בלי אינטרנט' },
+  ]);
+});
+
+test('a list that failed loads by itself when the internet comes back', async ({
+  page,
+  context,
+}) => {
+  await openApp(page);
+  await signIn(page, newEmail(), 1);
+  await expect(page.getByText('אין עדיין Items.')).toBeVisible();
+  const { token } = await sessionOf(page);
+  await callApi('/rest/v1/items', { method: 'POST', token, body: { title: 'הגיע אחר כך' } });
+  await context.setOffline(true);
+  await expect(page.getByText(/אין חיבור לאינטרנט/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByText('הגיע אחר כך')).toBeVisible();
+});

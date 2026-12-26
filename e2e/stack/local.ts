@@ -28,8 +28,14 @@ export async function mailCount(address: string): Promise<number> {
   return ((await answer.json()) as Messages).messages.length;
 }
 
+const SUBJECTS = { he: 'קוד הכניסה שלך', en: 'Your sign-in code' };
+
 /** The newest code that was sent to this address, once `count` messages have arrived. */
-export async function codeFrom(email: string, count = 1): Promise<string> {
+export async function codeFrom(
+  email: string,
+  count = 1,
+  mailLocale: keyof typeof SUBJECTS = 'he',
+): Promise<string> {
   let ids: string[] = [];
   await expect(async () => {
     const answer = await fetch(
@@ -40,7 +46,7 @@ export async function codeFrom(email: string, count = 1): Promise<string> {
   }).toPass({ timeout: 10_000 });
   const message = await fetch(`${MAIL_URL}/api/v1/message/${ids[0] ?? ''}`);
   const { Text: text, Subject: subject } = (await message.json()) as Record<string, string>;
-  expect(subject).toBe('קוד הכניסה שלך');
+  expect(subject).toBe(SUBJECTS[mailLocale]);
   return /\b\d{8}\b/.exec(text ?? '')?.[0] ?? '';
 }
 

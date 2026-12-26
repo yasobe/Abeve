@@ -1,4 +1,4 @@
-import type { Platform } from '@repo/shared';
+import { directionOf, type Locale, type Platform, type ThemeChoice } from '@repo/shared';
 
 /** The app in a browser. platform.native.ts is the phone. */
 export const platform: Platform = {
@@ -29,4 +29,29 @@ export function onAppActive(run: (isActive: boolean) => void): () => void {
   return () => {
     document.removeEventListener('visibilitychange', listener);
   };
+}
+
+/** Reports the connection now, and every time it changes. Returns a function that stops it. */
+export function onConnectionChange(run: (isOnline: boolean) => void): () => void {
+  const report = () => {
+    run(navigator.onLine);
+  };
+  report();
+  window.addEventListener('online', report);
+  window.addEventListener('offline', report);
+  return () => {
+    window.removeEventListener('online', report);
+    window.removeEventListener('offline', report);
+  };
+}
+
+export function applyLocale(locale: Locale): void {
+  document.documentElement.lang = locale;
+  document.documentElement.dir = directionOf(locale);
+}
+
+export function applyTheme(choice: ThemeChoice, background: string): void {
+  // Scroll bars and what the browser fills in by itself follow the choice as well.
+  document.documentElement.style.colorScheme = choice === 'system' ? 'light dark' : choice;
+  document.body.style.backgroundColor = background;
 }

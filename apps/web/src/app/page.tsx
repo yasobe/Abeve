@@ -1,14 +1,16 @@
 import Link from 'next/link';
 import { config } from '@/env';
 import { isDashboardOpen } from '@/dashboard-access';
+import { getTranslate } from '@/server/locale';
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslate();
   return (
     <main>
-      <h1>שם המוצר ייקבע בהמשך</h1>
-      <p>התשתית עובדת. כאן יהיה האתר הציבורי.</p>
-      {isDashboardOpen(config) && <Link href="/dashboard">לדשבורד</Link>}
-      {config.supabase !== null && <Link href="/sign-in">כניסה</Link>}
+      <h1>{t('app.name')}</h1>
+      <p>{t('web.intro')}</p>
+      {isDashboardOpen(config) && <Link href="/dashboard">{t('web.toDashboard')}</Link>}
+      {config.supabase !== null && <Link href="/sign-in">{t('signIn.title')}</Link>}
     </main>
   );
 }

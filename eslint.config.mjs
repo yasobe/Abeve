@@ -5,6 +5,7 @@ import expo from 'eslint-plugin-expo';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import { noTextInScreens } from './scripts/lib/text-rules.mjs';
 
 export default tseslint.config(
   {
@@ -41,6 +42,11 @@ export default tseslint.config(
     },
   },
   {
+    // What people see is written once per language, in packages/shared/src/i18n.
+    files: ['apps/*/src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': noTextInScreens },
+  },
+  {
     files: ['**/*.{js,mjs,cjs}'],
     languageOptions: { globals: globals.node },
   },
@@ -57,6 +63,10 @@ export default tseslint.config(
       // Expo inlines EXPO_PUBLIC_ variables only when they are read by their full name.
       'expo/no-dynamic-env-var': 'error',
       'expo/no-env-var-destructuring': 'error',
+      'no-restricted-imports': [
+        'error',
+        { name: '@repo/ui', message: 'These are for web pages. Use @repo/ui/native in the app.' },
+      ],
     },
   },
   prettier,

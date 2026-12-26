@@ -1,41 +1,46 @@
 'use client';
 
+import { SIGN_IN_CODE_LENGTH } from '@repo/shared';
+import { Button, Field, Message } from '@repo/ui';
 import { useActionState } from 'react';
+import { useTranslate } from '@/language';
 import { signIn, type SignInState } from './actions';
 
 const START: SignInState = { sentTo: null, problem: null };
 
 export function SignInForm() {
+  const t = useTranslate();
   const [{ sentTo, problem }, action, isPending] = useActionState(signIn, START);
 
   return (
     <form action={action}>
       {sentTo === null ? (
-        <>
-          <label htmlFor="email">כתובת מייל</label>
-          <input autoComplete="email" id="email" name="email" required type="email" />
-        </>
+        <Field key="email" kind="email" label={t('signIn.email')} name="email" required />
       ) : (
         <>
-          <p>שלחנו קוד אל {sentTo}</p>
+          <p>{t('signIn.codeSent', { length: SIGN_IN_CODE_LENGTH, email: sentTo })}</p>
           <input name="email" type="hidden" value={sentTo} />
-          <label htmlFor="code">הקוד מהמייל</label>
-          <input autoComplete="one-time-code" id="code" inputMode="numeric" name="code" />
+          <Field key="code" kind="code" label={t('signIn.codeTitle')} name="code" />
         </>
       )}
-      {problem !== null && <p role="alert">{problem}</p>}
-      <button
+      {problem !== null && <Message kind="problem">{t(problem)}</Message>}
+      <Button
         disabled={isPending}
+        kind="main"
+        label={t(sentTo === null ? 'signIn.sendCode' : 'signIn.enter')}
         name="step"
         type="submit"
         value={sentTo === null ? 'email' : 'code'}
-      >
-        {sentTo === null ? 'שליחת קוד' : 'כניסה'}
-      </button>
+      />
       {sentTo !== null && (
-        <button disabled={isPending} formNoValidate name="step" type="submit" value="restart">
-          כתובת אחרת
-        </button>
+        <Button
+          disabled={isPending}
+          formNoValidate
+          label={t('signIn.otherAddress')}
+          name="step"
+          type="submit"
+          value="restart"
+        />
       )}
     </form>
   );

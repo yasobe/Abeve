@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Locale } from './i18n';
 
 /** Keep in sync with otp_length in supabase/config.jsonc. */
 export const SIGN_IN_CODE_LENGTH = 8;
@@ -11,7 +12,6 @@ export const signInCodeSchema = z
   .transform((code) => code.replace(/[\s-]/g, ''))
   .pipe(z.string().regex(new RegExp(`^\\d{${SIGN_IN_CODE_LENGTH}}$`)));
 
-export type Locale = 'he' | 'en';
 export type SignInProvider = 'google' | 'apple';
 
 export interface SignedInUser {

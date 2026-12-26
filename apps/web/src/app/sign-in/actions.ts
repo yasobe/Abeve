@@ -1,14 +1,15 @@
 'use server';
 
-import { emailSchema } from '@repo/shared';
+import { emailSchema, type PlainMessageKey } from '@repo/shared';
 import { notFound, redirect } from 'next/navigation';
+import { getLocale } from '@/server/locale';
 import { explain } from '@/server/problem';
 import { authOf, getSessionClient } from '@/server/session';
 
 export interface SignInState {
   /** The address that a code was sent to. `null` means the person still has to type it. */
   sentTo: string | null;
-  problem: string | null;
+  problem: PlainMessageKey | null;
 }
 
 /** One form, two steps: first the address, then the code. */
@@ -19,11 +20,11 @@ export async function signIn(previous: SignInState, form: FormData): Promise<Sig
 
   if (form.get('step') === 'restart') return { sentTo: null, problem: null };
   const email = emailSchema.safeParse(form.get('email'));
-  if (!email.success) return { sentTo: null, problem: 'כתובת המייל לא תקינה.' };
+  if (!email.success) return { sentTo: null, problem: 'problem.email' };
 
   try {
     if (form.get('step') === 'email') {
-      await auth.requestCode(email.data, 'he');
+      await auth.requestCode(email.data, await getLocale());
       return { sentTo: email.data, problem: null };
     }
     const code = form.get('code');

@@ -13,10 +13,16 @@ import {
   type PushPlatform,
 } from './notifications';
 import { createSupabaseAuthService, type SignInPage } from './supabase-auth-service';
+import {
+  createMemoryUserSettings,
+  createSupabaseUserSettings,
+  type UserSettingsRepository,
+} from './user-settings';
 
 export interface Services {
   auth: AuthService;
   items: ItemRepository;
+  settings: UserSettingsRepository;
   flags: FeatureFlags;
   /** `null` without a server. */
   files: FileStore | null;
@@ -40,6 +46,7 @@ export function createServices(config: AppConfig, platform: Platform): Services 
     return {
       auth: createMemoryAuthService({ signedInAs: 'sample@example.com' }),
       items: createItemRepository(null),
+      settings: createMemoryUserSettings(),
       flags: createFeatureFlags(null),
       files: null,
       notifications: null,
@@ -57,6 +64,7 @@ export function createServices(config: AppConfig, platform: Platform): Services 
   return {
     auth: createSupabaseAuthService(client, platform),
     items: createItemRepository(client),
+    settings: createSupabaseUserSettings(client),
     flags: createFeatureFlags(client),
     files: createSupabaseFileStore(client),
     notifications: platform.push ? createNotificationService(client, platform.push) : null,

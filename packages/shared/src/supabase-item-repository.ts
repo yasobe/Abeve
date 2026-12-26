@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { Database } from './database.types';
-import { itemSchema, newItemSchema } from './item';
+import { itemSchema, itemToSaveSchema } from './item';
 import type { ItemRepository } from './item-repository';
 
+const UNIQUE_VIOLATION = '23505';
 const COLUMNS = 'id, title, created_at';
 
 const rowSchema = z
@@ -23,8 +24,16 @@ export function createSupabaseItemRepository(client: SupabaseClient<Database>): 
       return z.array(rowSchema).parse(data);
     },
     create: async (input) => {
-      const { title } = newItemSchema.parse(input);
-      const { data, error } = await client.from('items').insert({ title }).select(COLUMNS).single();
+      const { id, title } = itemToSaveSchema.parse(input);
+      let { data, error } = await client
+        .from('items')
+        .insert({ title, ...(id !== undefined && { id }) })
+        .select(COLUMNS)
+        .single();
+      // An earlier attempt arrived and its answer was lost. The access rules allow only our own row.
+      if (error?.code === UNIQUE_VIOLATION && id !== undefined) {
+        ({ data, error } = await client.from('items').select(COLUMNS).eq('id', id).single());
+      }
       if (error) throw new Error('Could not create the item', { cause: error });
       return rowSchema.parse(data);
     },

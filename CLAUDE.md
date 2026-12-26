@@ -27,7 +27,7 @@ One package only: `pnpm --filter @repo/shared test`.
 - `apps/web`: Next.js website and dashboard. `/dashboard` answers 404 to anyone who is not an admin with two steps.
 - `packages/shared`: rules, types, environment checks and data access. No React, no platform code.
 - `packages/server`: background jobs, mail, notifications, files and webhooks. Runs only on the server, through `apps/web/src/app/api`.
-- `packages/ui`: design tokens and components. `x.tsx` is for web, `x.native.tsx` is for mobile.
+- `packages/ui`: design tokens and components. `x.tsx` is for web (`@repo/ui`), `x.native.tsx` is for mobile (`@repo/ui/native`).
 - `supabase`: migrations, access rules, mail templates and their tests.
 - `e2e`: tests in a real browser. `e2e/stack` needs the local Supabase and runs in `pnpm check:stack`.
 - `.github`: CI and dependency updates. `.githooks`: local checks before a commit and a push.
@@ -41,6 +41,7 @@ A business rule is written once in `packages/shared` and used by both apps.
 
 - Code, comments, commit messages and pull request titles: English.
 - Text on screen and every document for the user: simple Hebrew. The user is not a developer.
+- Every text on screen comes from `packages/shared/src/i18n`, in `he.ts` and `en.ts`. Text in a screen fails lint.
 - Hebrew is right to left. Use `start` and `end`, never `left` and `right`.
 
 ## Rules

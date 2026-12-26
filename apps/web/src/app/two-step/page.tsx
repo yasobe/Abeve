@@ -1,11 +1,15 @@
+import { Button } from '@repo/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { signOut } from '@/app/sign-in/actions';
+import { getTranslate } from '@/server/locale';
 import { getSessionClient, hasSession } from '@/server/session';
 import { TwoStepForm } from './two-step-form';
 
-export const metadata: Metadata = { title: 'אימות דו-שלבי' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslate())('twoStep.title') };
+}
 export const dynamic = 'force-dynamic';
 
 export default async function TwoStepPage() {
@@ -18,18 +22,20 @@ export default async function TwoStepPage() {
   // The session was closed on the server, for example from another device.
   if (error) redirect('/sign-in');
 
+  const t = await getTranslate();
   return (
     <main>
-      <h1>אימות דו-שלבי</h1>
+      <h1>{t('twoStep.title')}</h1>
       {level?.currentLevel === 'aal2' ? (
-        <p>
-          האימות הדו-שלבי פעיל. <Link href="/dashboard">לדשבורד</Link> נכנס רק מי שקיבל תפקיד מנהל.
-        </p>
+        <>
+          <p>{t('twoStep.active')}</p>
+          <Link href="/dashboard">{t('web.toDashboard')}</Link>
+        </>
       ) : (
         <TwoStepForm factorId={factors.totp[0]?.id ?? null} />
       )}
       <form action={signOut}>
-        <button type="submit">יציאה</button>
+        <Button label={t('action.signOut')} type="submit" />
       </form>
     </main>
   );

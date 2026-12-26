@@ -1,25 +1,37 @@
 import {
   emailSchema,
   LOCAL_SIGN_IN_CODE,
+  readSignInDraft,
   SIGN_IN_CODE_LENGTH,
+  waitsForCode,
   type AuthService,
   type FeatureFlags,
   type PublicFlags,
 } from '@repo/shared';
+import { AppText, Button, Field, Loading, Message } from '@repo/ui/native';
 import { useEffect, useState } from 'react';
-import { ActionButton, Field, Notice, Page, Paragraph, Problem, useAction } from './form';
+import type { TextStorage } from './lib/chunked-storage';
+import { LanguageButtons, Page } from './page';
+import { usePreferences } from './preferences';
+import { useAction } from './use-action';
+import { useDraft } from './use-draft';
 
 interface SignInScreenProps {
   auth: AuthService;
   flags: FeatureFlags;
   isSampleData: boolean;
+  storage: TextStorage;
 }
 
-export function SignInScreen({ auth, flags, isSampleData }: SignInScreenProps) {
-  const [email, setEmail] = useState('');
+const DRAFT_KEY = 'draft-sign-in';
+
+export function SignInScreen({ auth, flags, isSampleData, storage }: SignInScreenProps) {
+  const { t, locale } = usePreferences();
+  const { draft, change, forget } = useDraft(storage, DRAFT_KEY, readSignInDraft);
   const [code, setCode] = useState('');
-  const [sentTo, setSentTo] = useState<string | null>(null);
   const [on, setOn] = useState<PublicFlags | null>(null);
+  // Decided once, so the screen does not change while the person types.
+  const [openedAt] = useState(() => Date.now());
   const { isBusy, problem, setProblem, run } = useAction();
 
   useEffect(() => {
@@ -32,77 +44,86 @@ export function SignInScreen({ auth, flags, isSampleData }: SignInScreenProps) {
     };
   }, [flags]);
 
+  if (draft === null) return <Loading label={t('status.loading')} />;
+  const { email } = draft;
+
   const sendCode = () => {
     const address = emailSchema.safeParse(email);
     if (!address.success) {
-      setProblem('כתובת המייל לא תקינה.');
+      setProblem('problem.email');
       return;
     }
     void run(async () => {
-      await auth.requestCode(address.data, 'he');
+      await auth.requestCode(address.data, locale);
       setCode('');
-      setSentTo(address.data);
+      const now = Date.now();
+      change({ email, typedAt: now, sent: { to: address.data, at: now } });
     });
   };
+  const message = problem !== null && <Message kind="problem">{t(problem)}</Message>;
 
-  if (sentTo === null) {
+  if (draft.sent === null || !waitsForCode(draft, openedAt)) {
     return (
-      <Page title="כניסה">
-        <Paragraph>נשלח לך קוד במייל. אין צורך בסיסמה, וגם אין צורך להירשם מראש.</Paragraph>
+      <Page title={t('signIn.title')}>
+        <AppText>{t('signIn.intro')}</AppText>
         <Field
-          autoCapitalize="none"
-          autoComplete="email"
-          inputMode="email"
-          label="כתובת מייל"
-          onChangeText={setEmail}
-          onSubmitEditing={sendCode}
+          isReadOnly={isBusy}
+          kind="email"
+          label={t('signIn.email')}
+          onChangeText={(text) => {
+            change({ email: text, typedAt: Date.now(), sent: null });
+          }}
+          onSubmit={sendCode}
           value={email}
         />
-        {problem !== null && <Problem>{problem}</Problem>}
-        <ActionButton disabled={isBusy} kind="main" label="שליחת קוד" onPress={sendCode} />
+        {message}
+        <Button disabled={isBusy} kind="main" label={t('signIn.sendCode')} onPress={sendCode} />
         {on?.sign_in_google && (
-          <ActionButton
+          <Button
             disabled={isBusy}
-            label="כניסה עם Google"
+            label={t('signIn.google')}
             onPress={() => void run(() => auth.signInWith('google'))}
           />
         )}
         {on?.sign_in_apple && (
-          <ActionButton
+          <Button
             disabled={isBusy}
-            label="כניסה עם Apple"
+            label={t('signIn.apple')}
             onPress={() => void run(() => auth.signInWith('apple'))}
           />
         )}
+        <LanguageButtons />
       </Page>
     );
   }
 
-  const enter = () => void run(() => auth.verifyCode(sentTo, code));
+  const { to } = draft.sent;
+  const enter = () =>
+    void run(async () => {
+      await auth.verifyCode(to, code);
+      await forget();
+    });
   return (
-    <Page title="הקוד מהמייל">
-      <Paragraph>{`שלחנו קוד בן ${SIGN_IN_CODE_LENGTH} ספרות אל ${sentTo}`}</Paragraph>
-      {isSampleData && (
-        <Notice>{`אין עדיין שרת, ולכן לא נשלח מייל. הקוד הוא ${LOCAL_SIGN_IN_CODE}`}</Notice>
-      )}
+    <Page title={t('signIn.codeTitle')}>
+      <AppText>{t('signIn.codeSent', { length: SIGN_IN_CODE_LENGTH, email: to })}</AppText>
+      {isSampleData && <Message>{t('signIn.localCode', { code: LOCAL_SIGN_IN_CODE })}</Message>}
       <Field
-        autoComplete="one-time-code"
-        inputMode="numeric"
-        label="הקוד"
+        isReadOnly={isBusy}
+        kind="code"
+        label={t('signIn.code')}
         onChangeText={setCode}
-        onSubmitEditing={enter}
-        textContentType="oneTimeCode"
+        onSubmit={enter}
         value={code}
       />
-      {problem !== null && <Problem>{problem}</Problem>}
-      <ActionButton disabled={isBusy} kind="main" label="כניסה" onPress={enter} />
-      <ActionButton disabled={isBusy} label="שליחת קוד חדש" onPress={sendCode} />
-      <ActionButton
+      {message}
+      <Button disabled={isBusy} kind="main" label={t('signIn.enter')} onPress={enter} />
+      <Button disabled={isBusy} label={t('signIn.newCode')} onPress={sendCode} />
+      <Button
         disabled={isBusy}
-        label="כתובת אחרת"
+        label={t('signIn.otherAddress')}
         onPress={() => {
           setProblem(null);
-          setSentTo(null);
+          change({ email, typedAt: Date.now(), sent: null });
         }}
       />
     </Page>

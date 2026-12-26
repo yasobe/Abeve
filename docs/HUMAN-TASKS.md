@@ -16,7 +16,7 @@
 2. לחץ **Merge pull request** ואז **Confirm merge**. בחר **Create a merge commit** ולא Squash, כי החבילות בנויות זו על זו.
 3. **חובה:** לחץ **Delete branch** מיד אחרי המיזוג. רק אז GitHub מעביר את הבקשה הבאה לענף הראשי.
 4. פתח את הבקשה של החבילה הבאה. מתחת לכותרת צריך להופיע `into claude/tick-futures-app`. **אם מופיע שם ענף אחר, אל תמזג.** לחץ **Edit** ליד הכותרת ובחר את `claude/tick-futures-app`.
-5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11).
+5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11), [בקשה 12](https://github.com/yasobe/Abeve/pull/12).
 6. מבקשה 7 והלאה, ודא ש-**CI passed** ירוק. בבקשות הקודמות אין בדיקות ב-GitHub, כי הן נוספו רק בחבילה 4.
 
 בקשות 1, 2 ו-3 שייכות לפרויקטים אחרים. אל תמזג אותן כחלק מהמשימה הזאת.
@@ -95,7 +95,7 @@
 **מתי:** אחרי משימה 12, בכל פרויקט (ניסוי וייצור).
 
 1. **Authentication**, ואז **Sign In / Providers**, ואז **Email**: ודא ש-**Confirm email** פעיל. ב-**Email OTP expiration** כתוב `600`, ובאורך הקוד `8`.
-2. **Authentication**, ואז **Emails**, ואז **Templates**: פתח את **Confirm sign up**, והדבק את התוכן של `supabase/templates/sign-in-code.html`. בנושא כתוב `קוד הכניסה שלך`. עשה אותו דבר ב-**Magic link or OTP**. שתי התבניות חייבות להיות זהות, כדי שהמייל לא יגלה אם יש כבר חשבון.
+2. **Authentication**, ואז **Emails**, ואז **Templates**: פתח את **Confirm sign up**, והדבק את התוכן של `supabase/templates/sign-in-code.html`. לנושא העתק את השורה `subject` מ-`supabase/config.jsonc`, כדי שיהיה בשפה של המשתמש. עשה אותו דבר ב-**Magic link or OTP**. שתי התבניות חייבות להיות זהות, כדי שהמייל לא יגלה אם יש כבר חשבון.
 3. **Authentication**, ואז **Rate Limits**: ודא שאימות קודים מוגבל ל-30 בחמש דקות.
 4. **Authentication**, ואז **URL Configuration**: ב-**Site URL** כתוב את כתובת האתר.
 5. **Authentication**, ואז **Multi-Factor**: ודא שאפליקציית אימות (TOTP) פעילה.
@@ -190,6 +190,18 @@
 
 1. הירשם ב-[expo.dev/signup](https://expo.dev/signup).
 2. בטלפון, התקן את **Expo Go** מהחנות.
+
+### 18. לבדוק את האפליקציה בטלפון אמיתי
+
+**למה רק אתה:** צריך טלפון ביד. קורא מסך, מקלדת והחלפת כיוון לא נבדקים בדפדפן.
+**בינתיים:** בדיקות אוטומטיות בדפדפן, ובדיקות של הרכיבים בלי מכשיר.
+**מתי:** אחרי משימה 5. צריך מחשב וטלפון באותה רשת אלחוטית.
+
+1. במחשב, הרץ `pnpm install` ואז `pnpm --filter @repo/mobile dev`. מופיע קוד לסריקה.
+2. סרוק אותו: באייפון עם המצלמה, באנדרואיד מתוך **Expo Go**.
+3. אם Expo Go כותב שהגרסה לא נתמכת, עצור ואמור ל-Claude. תצטרך קובץ התקנה (משימה 6).
+4. עבור על [רשימת הבדיקה](accessibility-checklist.md), שורה אחרי שורה.
+5. כתוב ל-Claude מה לא עבד, ובאיזה טלפון.
 
 ### 6. להחליט על חנויות האפליקציות
 

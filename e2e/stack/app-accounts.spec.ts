@@ -1,16 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { button, openApp, openSettings, signIn } from './app';
 import { asOwner, callApi, codeFrom, newEmail, sessionOf, signInByApi } from './local';
-
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-
-async function signIn(page: Page, email: string, mailCount: number) {
-  await page.getByLabel('כתובת מייל').fill(email);
-  await button(page, 'שליחת קוד').click();
-  await page.getByLabel('הקוד', { exact: true }).fill(await codeFrom(email, mailCount));
-  await button(page, 'כניסה').click();
-  await expect(page.getByRole('heading', { name: 'Items' })).toBeVisible();
-}
 
 /** The sign-in server keeps its own log, with addresses. */
 const signInLog = (email: string) =>
@@ -21,7 +12,7 @@ const signInLog = (email: string) =>
 test('sign up, stay signed in, sign out, sign in again, export, delete', async ({ page }) => {
   const email = newEmail();
 
-  await page.goto('/');
+  await openApp(page);
   await signIn(page, email, 1);
   await expect(page.getByText('אין עדיין Items.')).toBeVisible();
 
@@ -32,7 +23,7 @@ test('sign up, stay signed in, sign out, sign in again, export, delete', async (
   await page.reload();
   await expect(page.getByText(title)).toBeVisible();
 
-  await button(page, 'החשבון שלי').click();
+  await openSettings(page);
   await button(page, 'יציאה').click();
   await expect(page.getByLabel('כתובת מייל')).toBeVisible();
   await page.reload();
@@ -44,7 +35,7 @@ test('sign up, stay signed in, sign out, sign in again, export, delete', async (
   const again = await sessionOf(page);
   expect(again.id).toBe(id);
 
-  await button(page, 'החשבון שלי').click();
+  await openSettings(page);
   const downloading = page.waitForEvent('download');
   await button(page, 'הורדת המידע שלי').click();
   const text = await readFile(await (await downloading).path(), 'utf8');
@@ -74,19 +65,19 @@ test('signing out everywhere closes the other device at once', async ({
   baseURL,
 }) => {
   const email = newEmail();
-  await page.goto('/');
+  await openApp(page);
   await signIn(page, email, 1);
   const here = await sessionOf(page);
   await callApi('/rest/v1/items', { method: 'POST', token: here.token, body: { title: 'סודי' } });
 
   const context = await browser.newContext({ ...(baseURL !== undefined && { baseURL }) });
   const other = await context.newPage();
-  await other.goto('/');
+  await openApp(other);
   await signIn(other, email, 2);
   await expect(other.getByText('סודי')).toBeVisible();
   const { token } = await sessionOf(other);
 
-  await button(page, 'החשבון שלי').click();
+  await openSettings(page);
   await button(page, 'יציאה מכל המכשירים').click();
   await expect(page.getByLabel('כתובת מייל')).toBeVisible();
 
@@ -100,7 +91,7 @@ test('signing out everywhere closes the other device at once', async ({
 });
 
 test('a person who was already registered with sample data can sign in', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   // The sample user may have received codes in earlier runs.
   await page.getByLabel('כתובת מייל').fill('user-a@example.com');
   await button(page, 'שליחת קוד').click();
@@ -165,7 +156,7 @@ test('a password that someone planted does not open the account', async () => {
 });
 
 test('Google and Apple are off in the app and on the server', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   await expect(page.getByLabel('כתובת מייל')).toBeVisible();
   await expect(page.getByText(/Google|Apple/)).toHaveCount(0);
   for (const provider of ['google', 'apple']) {

@@ -1,18 +1,20 @@
+import { cssColors, cssFontSize } from './css';
 import type { ItemCardProps } from './item-card.types';
-import { colors, fontSize, radius, spacing } from './tokens';
+import { radius, spacing } from './tokens';
 
 export function ItemCard({ title, subtitle }: ItemCardProps) {
   return (
     <article
       style={{
-        background: colors.surface,
-        border: `1px solid ${colors.border}`,
+        background: cssColors.surface,
+        border: `1px solid ${cssColors.border}`,
         borderRadius: radius,
+        overflowWrap: 'anywhere',
         padding: spacing.medium,
       }}
     >
-      <strong style={{ color: colors.text, fontSize: fontSize.body }}>{title}</strong>
-      <div style={{ color: colors.textMuted, fontSize: fontSize.small }}>{subtitle}</div>
+      <strong style={{ color: cssColors.text, fontSize: cssFontSize.body }}>{title}</strong>
+      <div style={{ color: cssColors.textMuted, fontSize: cssFontSize.small }}>{subtitle}</div>
     </article>
   );
 }

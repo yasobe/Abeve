@@ -28,6 +28,7 @@
     "prepare": "node scripts/install-git-hooks.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.3",
     "@playwright/test": "1.66.1",
