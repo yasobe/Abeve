@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Foundation",
+    "slug": "foundation",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "foundation",
+    "userInterfaceStyle": "light",
+    "web": {
+      "output": "static"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

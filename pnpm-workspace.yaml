@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+  - supabase
+
+# Wait a day before installing a freshly published version. Most malicious
+# releases are pulled from the registry within hours.
+minimumReleaseAge: 1440
+
+# One version for every package. These are the versions Expo SDK 58 is built for.
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0
+  '@react-native/metro-config': 0.88.2
+
+# Install scripts run code on this machine, so each one is an explicit decision.
+allowBuilds:
+  '@parcel/watcher': false
