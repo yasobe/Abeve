@@ -16,7 +16,7 @@
 2. לחץ **Merge pull request** ואז **Confirm merge**. בחר **Create a merge commit** ולא Squash, כי החבילות בנויות זו על זו.
 3. **חובה:** לחץ **Delete branch** מיד אחרי המיזוג. רק אז GitHub מעביר את הבקשה הבאה לענף הראשי.
 4. פתח את הבקשה של החבילה הבאה. מתחת לכותרת צריך להופיע `into claude/tick-futures-app`. **אם מופיע שם ענף אחר, אל תמזג.** לחץ **Edit** ליד הכותרת ובחר את `claude/tick-futures-app`.
-5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11), [בקשה 12](https://github.com/yasobe/Abeve/pull/12), [בקשה 14](https://github.com/yasobe/Abeve/pull/14).
+5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11), [בקשה 12](https://github.com/yasobe/Abeve/pull/12), [בקשה 14](https://github.com/yasobe/Abeve/pull/14), [בקשה 15](https://github.com/yasobe/Abeve/pull/15).
 6. מבקשה 7 והלאה, ודא ש-**CI passed** ירוק. בבקשות הקודמות אין בדיקות ב-GitHub, כי הן נוספו רק בחבילה 4.
 
 בקשות 1, 2 ו-3 שייכות לפרויקטים אחרים. אל תמזג אותן כחלק מהמשימה הזאת.
