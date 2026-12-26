@@ -2,7 +2,7 @@ import { getBackground } from '@/server/background';
 
 export async function POST(
   request: Request,
-  { params }: RouteContext<'/api/webhooks/[source]'>,
+  { params }: { params: Promise<{ source: string }> },
 ): Promise<Response> {
   const { source } = await params;
   return (

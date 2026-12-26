@@ -69,6 +69,8 @@ export type Database = {
           last_seen_at: string;
           name: string | null;
           platform: string;
+          push_token: string | null;
+          session_id: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -79,6 +81,8 @@ export type Database = {
           last_seen_at?: string;
           name?: string | null;
           platform: string;
+          push_token?: string | null;
+          session_id?: string | null;
           user_id?: string;
         };
         Update: {
@@ -88,6 +92,8 @@ export type Database = {
           last_seen_at?: string;
           name?: string | null;
           platform?: string;
+          push_token?: string | null;
+          session_id?: string | null;
           user_id?: string;
         };
         Relationships: [];
@@ -210,9 +216,68 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      begin_delivery: {
+        Args: { for_job: string; repeat_unknown: boolean; to_target: string };
+        Returns: boolean;
+      };
+      claim_jobs: {
+        Args: { batch: number };
+        Returns: {
+          attempt: number;
+          id: string;
+          kind: string;
+          lease: string;
+          payload: Json;
+          user_id: string;
+        }[];
+      };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      delete_old_jobs: { Args: Record<PropertyKey, never>; Returns: undefined };
+      email_target: {
+        Args: { for_user: string };
+        Returns: {
+          email: string;
+          email_enabled: boolean;
+          locale: string;
+        }[];
+      };
+      end_delivery: {
+        Args: { for_job: string; new_state: string; to_target: string };
+        Returns: undefined;
+      };
+      enqueue_job: {
+        Args: {
+          for_user?: string;
+          job_key: string;
+          job_kind: string;
+          job_payload: Json;
+          start_at?: string;
+        };
+        Returns: boolean;
+      };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      fail_job: {
+        Args: { error: string; job_id: string; job_lease: string; may_retry: boolean };
+        Returns: boolean;
+      };
+      finish_job: { Args: { job_id: string; job_lease: string }; Returns: boolean };
+      forget_push_token: { Args: { gone_token: string }; Returns: undefined };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      push_targets: {
+        Args: { for_user: string };
+        Returns: {
+          device_id: string;
+          push_token: string;
+        }[];
+      };
+      register_device: {
+        Args: {
+          device_installation_id: string;
+          device_platform: string;
+          device_push_token: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;
