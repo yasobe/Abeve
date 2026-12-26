@@ -13,8 +13,12 @@ If `docs/PLAN.md` exists, read it before planning anything.
 | `pnpm check:quick` | Secrets, migrations, format, lint, types. Runs before you finish |
 | `pnpm format`      | Fixes formatting                                                 |
 | `pnpm db:check`    | Checks that migrations that already ran were not changed         |
+| `pnpm check:stack` | Checks against the real Supabase on this computer. Needs Docker  |
+| `pnpm db:types`    | Writes the TypeScript types of the database, after a migration   |
+| `pnpm db:reset`    | Empties the local database and loads the sample data             |
 
-CI runs the same groups on every pull request: `pnpm verify quality`, `types`, `tests`, `build`.
+CI runs the same groups on every pull request: `pnpm verify quality`, `types`, `tests`, `build`, `stack`.
+Without Docker, `pnpm verify` skips `stack` and says so in its last lines.
 One package only: `pnpm --filter @repo/shared test`.
 
 ## Structure
@@ -25,6 +29,7 @@ One package only: `pnpm --filter @repo/shared test`.
 - `packages/ui`: design tokens and components. `x.tsx` is for web, `x.native.tsx` is for mobile.
 - `supabase`: migrations, access rules and their tests.
 - `.github`: CI and dependency updates. `.githooks`: local checks before a commit and a push.
+- `docs/SYSTEM-MAP.md`: what exists and how the parts are connected. `docs/LESSONS.md`: mistakes not to repeat.
 - `docs/environments.md`: how development, staging and production are kept apart.
 - `.claude`: skills, agents, hooks and permissions. `scripts/lib` holds the logic the hooks share.
 
@@ -42,6 +47,8 @@ A business rule is written once in `packages/shared` and used by both apps.
 - Never delete, skip or weaken a test to make it pass. Fix the cause.
 - Validate everything that comes from outside (network, storage, environment) with zod, at the edge.
 - Every table has row level security and explicit grants, and tests that another user is refused.
+  A new table fails `supabase/tests/access.test.ts` until it is listed there.
+- Admin rights come only from `private.is_admin()`. Never check the role in an app and trust it.
 - `EXPO_PUBLIC_*` and `NEXT_PUBLIC_*` values are visible to everyone. Never put a secret in them.
 - Check versions, limits and prices in official documentation. Never state them from memory.
 - After 3 failed attempts at one problem: write down what you tried and move to independent work.
@@ -64,6 +71,7 @@ If every command is refused after a merge, a hook file has conflict markers. Fix
 3. Work on a branch, one pull request per topic. Never push to `claude/tick-futures-app`.
 4. Before opening the pull request run `pnpm verify`, then the `spec-reviewer` and `security-reviewer` agents.
 5. Update `docs/STATUS.md`: what is done, what is blocked, what the user has to do.
+   Update `docs/SYSTEM-MAP.md` when a part was added, and `docs/LESSONS.md` when something surprised you.
 
 ## Other apps live here. Do not touch them
 

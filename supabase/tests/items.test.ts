@@ -1,11 +1,11 @@
-import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { actAs, createTestDatabase } from './database';
+import { actAs, createTestDatabase, type Queries, type TestDatabase } from './database';
+import * as people from './people';
 
-const ALICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const BOB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const ALICE = people.ALICE.userId;
+const BOB = people.BOB.userId;
 
-let db: PGlite;
+let db: TestDatabase;
 
 beforeAll(async () => {
   db = await createTestDatabase();
@@ -19,7 +19,7 @@ beforeEach(async () => {
   await db.query('insert into public.items (owner_id, title) values ($1, $2)', [BOB, 'of Bob']);
 });
 
-const asAlice = <T>(run: Parameters<typeof actAs<T>>[3]) => actAs(db, 'authenticated', ALICE, run);
+const asAlice = <T>(run: (tx: Queries) => Promise<T>) => actAs(db, people.ALICE, run);
 
 it('protects every public table with row level security', async () => {
   const { rows } = await db.query(
@@ -46,7 +46,7 @@ describe('items', () => {
   it('cannot be changed or deleted by someone else', async () => {
     const updated = await asAlice((tx) => tx.query(`update items set title = 'stolen'`));
     const deleted = await asAlice((tx) => tx.query('delete from items'));
-    expect([updated.affectedRows, deleted.affectedRows]).toEqual([0, 0]);
+    expect([updated.affected, deleted.affected]).toEqual([0, 0]);
     expect((await db.query('select title from items')).rows).toEqual([{ title: 'of Bob' }]);
   });
 
@@ -60,23 +60,23 @@ describe('items', () => {
   });
 
   it('are closed to visitors who did not sign in', async () => {
-    await expect(actAs(db, 'anon', null, (tx) => tx.query('select * from items'))).rejects.toThrow(
+    await expect(actAs(db, people.GUEST, (tx) => tx.query('select * from items'))).rejects.toThrow(
       'permission denied',
     );
   });
 
   it('cannot be created by visitors who did not sign in', async () => {
     await expect(
-      actAs(db, 'anon', null, (tx) => tx.query(`insert into items (title) values ('x')`)),
+      actAs(db, people.GUEST, (tx) => tx.query(`insert into items (title) values ('x')`)),
     ).rejects.toThrow('permission denied');
   });
 
   // The same lists are tested against the app rule in packages/shared.
   it.each(['x'.repeat(120), '😀'.repeat(120)])('accept the longest title', async (title) => {
-    const { affectedRows } = await asAlice((tx) =>
+    const { affected } = await asAlice((tx) =>
       tx.query('insert into items (title) values ($1)', [title]),
     );
-    expect(affectedRows).toBe(1);
+    expect(affected).toBe(1);
   });
 
   it.each([

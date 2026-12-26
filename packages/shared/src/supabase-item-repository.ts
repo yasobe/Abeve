@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import type { Database } from './database.types';
 import { itemSchema, newItemSchema } from './item';
 import type { ItemRepository } from './item-repository';
 
@@ -11,7 +12,7 @@ const rowSchema = z
   .pipe(itemSchema);
 
 /** Row Level Security limits every query to rows owned by the signed-in user. */
-export function createSupabaseItemRepository(client: SupabaseClient): ItemRepository {
+export function createSupabaseItemRepository(client: SupabaseClient<Database>): ItemRepository {
   return {
     list: async () => {
       const { data, error } = await client

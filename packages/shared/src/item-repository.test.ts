@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { createItemRepository } from './create-item-repository';
+import type { Database } from './database.types';
 import { createMemoryItemRepository } from './memory-item-repository';
 import { createSupabaseItemRepository } from './supabase-item-repository';
 
@@ -13,7 +14,7 @@ const ROW = {
 /** A real client whose network layer returns a fixed response. */
 function clientReturning(status: number, body: unknown) {
   const requests: Request[] = [];
-  const client = createClient('https://example.supabase.co', 'sb_publishable_example', {
+  const client = createClient<Database>('https://example.supabase.co', 'sb_publishable_example', {
     auth: { persistSession: false },
     global: {
       fetch: (input, init) => {

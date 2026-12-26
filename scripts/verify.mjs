@@ -2,6 +2,7 @@
 // CI runs the same groups in parallel, for example `pnpm verify tests`, so both always check the same things.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { hasDocker } from './lib/stack.mjs';
 
 // Fixed values, so the result never depends on a developer's private .env.local.
 const env = {
@@ -39,6 +40,7 @@ const GROUPS = {
       : [['Test browser', 'exec', 'playwright', 'install', 'chromium']]),
     ['Website and app in a real browser', 'e2e'],
   ],
+  stack: [['Real Supabase on this computer', 'check:stack']],
 };
 
 const requested = process.argv.slice(2);
@@ -47,9 +49,10 @@ if (unknown.length > 0) {
   console.error(`Unknown group: ${unknown.join(', ')}. Use: ${Object.keys(GROUPS).join(', ')}`);
   process.exit(1);
 }
-const steps = (requested.length > 0 ? requested : Object.keys(GROUPS)).flatMap(
-  (name) => GROUPS[name],
-);
+// Without Docker everything else still runs, and the last lines say what was not checked.
+const skipped = requested.length === 0 && !hasDocker() ? ['stack'] : [];
+const groups = requested.length > 0 ? requested : Object.keys(GROUPS);
+const steps = groups.filter((name) => !skipped.includes(name)).flatMap((name) => GROUPS[name]);
 
 const started = Date.now();
 for (const [name, ...args] of steps) {
@@ -65,4 +68,7 @@ for (const [name, ...args] of steps) {
   }
 }
 console.log(`\nVERIFY PASSED: ${steps.map(([name]) => name).join(', ')}`);
+if (skipped.length > 0) {
+  console.warn('NOT CHECKED: Real Supabase on this computer. Docker is not running.');
+}
 console.log(`Time: ${Math.round((Date.now() - started) / 1000)}s`);
