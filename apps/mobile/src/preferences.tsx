@@ -60,7 +60,7 @@ export function PreferencesProvider({
   }, [store]);
 
   const isReady = preferences !== null;
-  const locale = preferences?.locale ?? DEFAULT_LOCALE;
+  const locale = preferences?.locale ?? preferences?.accountLocale ?? DEFAULT_LOCALE;
   const choice = preferences?.theme ?? 'system';
   const system = systemScheme === 'dark' ? 'dark' : 'light';
   const scheme = choice === 'system' ? system : choice;

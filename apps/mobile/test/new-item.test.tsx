@@ -119,3 +119,45 @@ it('returns what was typed after the app was closed, only to the same person', a
   await show({ storage });
   expect(typed()).toBe(TITLE);
 });
+
+describe('a slow save', () => {
+  async function saveSlowly() {
+    const repository = createMemoryItemRepository();
+    const create = repository.create.bind(repository);
+    let finish: () => void = () => undefined;
+    const answer = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    jest.spyOn(repository, 'create').mockImplementation(async (item) => {
+      const saved = await create(item);
+      await answer;
+      return saved;
+    });
+    const view = await show({ repository });
+    await type(TITLE);
+    await press('שמירה');
+    return { ...view, finish };
+  }
+
+  it('does not accept text that would be thrown away', async () => {
+    const { onClose, finish } = await saveSlowly();
+    expect(screen.getByLabelText('שם')).toHaveProp('editable', false);
+    await act(finish);
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('leaves the next screen, and what was typed there, alone', async () => {
+    const { onClose, finish, unmount, storage } = await saveSlowly();
+    await unmount();
+    const next = await show({ storage });
+    await type('משהו אחר');
+    await act(finish);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(next.onClose).not.toHaveBeenCalled();
+    await next.unmount();
+    await show({ storage });
+    expect(typed()).toBe('משהו אחר');
+  });
+});

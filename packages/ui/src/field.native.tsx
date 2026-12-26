@@ -22,6 +22,7 @@ export function Field({
   onChangeText,
   onSubmit,
   problem = null,
+  isReadOnly = false,
 }: FieldProps) {
   const { colors, direction } = useTheme();
   return (
@@ -31,6 +32,7 @@ export function Field({
         {...KINDS[kind]}
         // A phone cannot connect a field to the text under it, so the problem is part of the name.
         aria-label={problem === null ? label : `${label}. ${problem}`}
+        editable={!isReadOnly}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
         style={[

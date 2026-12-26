@@ -24,21 +24,26 @@ export const readItemDraft = reader<ItemDraft>(
   { id: null, title: '' },
 );
 
+/** Keep in sync with otp_expiry in supabase/config.jsonc. */
+const CODE_LIFETIME_MS = 10 * 60 * 1000;
+
 export interface SignInDraft {
   email: string;
+  /** When the address was last typed or used. The next person on this device must not see it. */
+  typedAt: number;
   /** The address a code was sent to, and when. The code itself is never kept. */
   sent: { to: string; at: number } | null;
 }
 export const readSignInDraft = reader<SignInDraft>(
-  z.object({
-    email: z.string(),
-    sent: z.object({ to: z.string(), at: z.number() }).nullable(),
-  }),
-  { email: '', sent: null },
+  z
+    .object({
+      email: z.string(),
+      typedAt: z.number(),
+      sent: z.object({ to: z.string(), at: z.number() }).nullable(),
+    })
+    .refine(({ typedAt }) => Date.now() - typedAt < CODE_LIFETIME_MS),
+  { email: '', typedAt: 0, sent: null },
 );
-
-/** Keep in sync with otp_expiry in supabase/config.jsonc. */
-const CODE_LIFETIME_MS = 10 * 60 * 1000;
 
 /** People leave the app to read the mail. When they come back in time, they type the code. */
 export function waitsForCode(draft: SignInDraft, now: number): boolean {

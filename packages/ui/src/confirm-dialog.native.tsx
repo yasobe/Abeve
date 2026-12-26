@@ -1,10 +1,25 @@
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from './button.native';
 import type { ConfirmDialogProps } from './component.types';
 import { Message } from './message.native';
 import { AppText } from './text.native';
 import { useTheme } from './theme.native';
 import { radius, spacing } from './tokens';
+
+function useReducedMotion(): boolean {
+  const [isReduced, setIsReduced] = useState(false);
+  useEffect(() => {
+    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReduced);
+    AccessibilityInfo.isReduceMotionEnabled().then(setIsReduced, (error: unknown) => {
+      console.error('Reading the motion setting failed', error);
+    });
+    return () => {
+      listener.remove();
+    };
+  }, []);
+  return isReduced;
+}
 
 export function ConfirmDialog({
   isOpen,
@@ -18,9 +33,10 @@ export function ConfirmDialog({
   problem = null,
 }: ConfirmDialogProps) {
   const { colors, direction } = useTheme();
+  const isReduced = useReducedMotion();
   return (
     <Modal
-      animationType="fade"
+      animationType={isReduced ? 'none' : 'fade'}
       aria-label={title}
       // The back button of Android, and Escape in a browser.
       onRequestClose={() => {

@@ -21,6 +21,7 @@ export function Field({
   onChangeText,
   onSubmit,
   problem = null,
+  isReadOnly = false,
   ...form
 }: FieldProps & FormAttributes) {
   const id = useId();
@@ -41,6 +42,7 @@ export function Field({
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) onSubmit();
           })
         }
+        readOnly={isReadOnly}
         style={{
           background: cssColors.surface,
           border: `1px solid ${problem === null ? cssColors.controlBorder : cssColors.danger}`,

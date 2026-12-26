@@ -4,6 +4,7 @@ import {
   createMemoryUserSettings,
   type AuthService,
   type NotificationService,
+  type Preferences,
   type UserSettingsRepository,
 } from '@repo/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -21,6 +22,7 @@ interface ShowOptions {
   notifications?: NotificationService | null;
   settings?: UserSettingsRepository;
   locale?: 'he' | 'en' | null;
+  preferences?: Partial<Preferences>;
 }
 
 async function show({
@@ -28,6 +30,7 @@ async function show({
   notifications = null,
   settings = createMemoryUserSettings(),
   locale = null,
+  preferences = { locale },
 }: ShowOptions = {}) {
   const saveTextFile = jest.fn<Promise<void>, [string, string]>().mockResolvedValue();
   const storage = fakeStorage({ [itemDraftKey(USER.id)]: 'a draft' });
@@ -44,7 +47,7 @@ async function show({
       />
     );
   }
-  const view = await renderScreen(<WithLocale />, { preferences: { locale } });
+  const view = await renderScreen(<WithLocale />, { preferences });
   await screen.findByRole('switch', { name: /התראות בטלפון|Phone notifications/ });
   return { ...view, auth, settings, saveTextFile, storage };
 }
@@ -65,8 +68,17 @@ describe('display', () => {
   it('takes the language of the account on a device where nobody chose', async () => {
     const settings = createMemoryUserSettings();
     await settings.update({ locale: 'en' });
-    await show({ settings });
+    const { store, unmount } = await show({ settings });
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeTruthy();
+
+    // Nobody chose it here, so the next account on this device keeps its own language.
+    const next = createMemoryUserSettings();
+    const update = jest.spyOn(next, 'update');
+    const kept = store.get();
+    await unmount();
+    await show({ settings: next, ...(kept && { preferences: kept }) });
+    expect(await screen.findByRole('heading', { name: 'הגדרות' })).toBeTruthy();
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('sends the language again when the internet comes back', async () => {

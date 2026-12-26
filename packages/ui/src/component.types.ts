@@ -22,6 +22,8 @@ export interface FieldProps {
   onSubmit?: () => void;
   /** What is wrong with this value. Read aloud together with the field. */
   problem?: string | null;
+  /** While the value is being sent. */
+  isReadOnly?: boolean;
 }
 
 export interface MessageProps {

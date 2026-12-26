@@ -36,7 +36,7 @@ async function signIn() {
 
 beforeEach(async () => {
   await storage.removeItem('draft-sign-in');
-  preferences.set({ welcomeSeen: true, locale: null });
+  preferences.set({ welcomeSeen: true, locale: null, accountLocale: null });
 });
 
 describe('a guest', () => {

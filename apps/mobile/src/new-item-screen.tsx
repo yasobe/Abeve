@@ -1,6 +1,6 @@
 import { ITEM_TITLE_MAX, newItemSchema, readItemDraft, type ItemRepository } from '@repo/shared';
 import { Button, Field, Loading, Message } from '@repo/ui/native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useConnection } from './connection';
 import type { TextStorage } from './lib/chunked-storage';
 import { Page } from './page';
@@ -23,6 +23,14 @@ export function NewItemScreen({ repository, storage, userId, newId, onClose }: N
   const [isBusy, setIsBusy] = useState(false);
   const [state, setState] = useState<'typing' | 'invalid' | 'failed'>('typing');
 
+  const isOpen = useRef(false);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
+
   if (draft === null) return <Loading label={t('status.loading')} />;
 
   const save = async () => {
@@ -35,8 +43,9 @@ export function NewItemScreen({ repository, storage, userId, newId, onClose }: N
     setState('typing');
     try {
       await repository.create({ id: draft.id, title: draft.title });
-      await forget();
-      onClose();
+      // The person may have gone back meanwhile, and typed something else in a new screen.
+      await forget((kept) => kept.id === draft.id);
+      if (isOpen.current) onClose();
     } catch (error) {
       console.error('Saving the item failed', error);
       setState('failed');
@@ -48,6 +57,7 @@ export function NewItemScreen({ repository, storage, userId, newId, onClose }: N
   return (
     <Page title={t('items.new')}>
       <Field
+        isReadOnly={isBusy}
         label={t('items.name')}
         onChangeText={(title) => {
           setState('typing');

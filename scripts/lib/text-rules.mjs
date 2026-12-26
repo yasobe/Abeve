@@ -7,16 +7,23 @@ const ATTRIBUTES =
 /** Words, but not the name of a text such as 'settings.title'. */
 const WORDS = '/^(?!\\w+(\\.\\w+)+$).*[A-Za-z]/';
 
+/** Braces between tags. */
+const CHILD = ':matches(JSXElement, JSXFragment) > JSXExpressionContainer';
+
 const SELECTORS = [
   // Hebrew anywhere, and any word between tags.
   'Literal[value=/[\\u0590-\\u05FF]/]',
   'TemplateElement[value.raw=/[\\u0590-\\u05FF]/]',
   'JSXText[value=/[A-Za-z\\u0590-\\u05FF]/]',
   `JSXExpressionContainer > Literal[value=${WORDS}]:not(JSXAttribute *)`,
+  // The same after a condition, or in a template.
+  `${CHILD} > :matches(ConditionalExpression, LogicalExpression) > Literal[value=${WORDS}]`,
+  `${CHILD} > :matches(ConditionalExpression, LogicalExpression) > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]`,
+  `${CHILD} > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]/]`,
   // Words in those attributes, also inside braces or after a condition.
   `JSXAttribute[name.name=/^(${ATTRIBUTES})$/] > Literal[value=${WORDS}]`,
   `JSXAttribute[name.name=/^(${ATTRIBUTES})$/] > JSXExpressionContainer > :matches(Literal[value=${WORDS}], TemplateLiteral)`,
-  `JSXAttribute[name.name=/^(${ATTRIBUTES})$/] > JSXExpressionContainer > ConditionalExpression > Literal[value=${WORDS}]`,
+  `JSXAttribute[name.name=/^(${ATTRIBUTES})$/] > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=${WORDS}]`,
   // Page titles.
   `Property[key.name=/^(title|description)$/] > Literal[value=${WORDS}]`,
 ];

@@ -8,6 +8,8 @@ export type ThemeChoice = (typeof THEMES)[number];
 export const preferencesSchema = z.object({
   /** `null` until someone chose a language on this device. */
   locale: localeSchema.nullable().catch(null),
+  /** The language of the last account here. Kept apart, so it never changes the next account. */
+  accountLocale: localeSchema.nullable().catch(null),
   theme: z.enum(THEMES).catch('system'),
   welcomeSeen: z.boolean().catch(false),
 });

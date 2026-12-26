@@ -12,9 +12,9 @@ import {
   ThemeProvider,
   touchSize,
 } from '@repo/ui/native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 const show = (children: ReactNode, scheme: 'light' | 'dark' = 'light', direction = 'rtl') =>
   render(
@@ -81,6 +81,25 @@ it('a field reads its problem aloud', async () => {
   await show(<Field label="Name" problem="Too long" />);
   expect(screen.getByLabelText('Name. Too long')).toBeTruthy();
   expect(screen.getByRole('alert')).toHaveTextContent('Too long');
+});
+
+it('a window opens without movement for people who asked for that', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValueOnce(true);
+  const window = (
+    <ConfirmDialog
+      cancelLabel="No"
+      confirmLabel="Yes"
+      isOpen
+      onCancel={jest.fn()}
+      onConfirm={jest.fn()}
+      text="Sure?"
+      title="Delete"
+    />
+  );
+  await show(window);
+  await waitFor(() => {
+    expect(screen.getByLabelText('Delete')).toHaveProp('animationType', 'none');
+  });
 });
 
 it('states have names, and an error can be tried again', async () => {

@@ -42,7 +42,17 @@ export function useDraft<Draft>(
     },
     [storage, key],
   );
-  const forget = useCallback(() => storage.removeItem(key).catch(report), [storage, key]);
+  /** Removes what is kept, or only when it is still the draft that `isIt` looks for. */
+  const forget = useCallback(
+    async (isIt: (kept: Draft) => boolean = () => true) => {
+      try {
+        if (isIt(read(await storage.getItem(key)))) await storage.removeItem(key);
+      } catch (error) {
+        report(error);
+      }
+    },
+    [storage, key, read],
+  );
 
   return { draft, change, forget };
 }

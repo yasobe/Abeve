@@ -56,7 +56,8 @@ export function SignInScreen({ auth, flags, isSampleData, storage }: SignInScree
     void run(async () => {
       await auth.requestCode(address.data, locale);
       setCode('');
-      change({ email, sent: { to: address.data, at: Date.now() } });
+      const now = Date.now();
+      change({ email, typedAt: now, sent: { to: address.data, at: now } });
     });
   };
   const message = problem !== null && <Message kind="problem">{t(problem)}</Message>;
@@ -66,10 +67,11 @@ export function SignInScreen({ auth, flags, isSampleData, storage }: SignInScree
       <Page title={t('signIn.title')}>
         <AppText>{t('signIn.intro')}</AppText>
         <Field
+          isReadOnly={isBusy}
           kind="email"
           label={t('signIn.email')}
           onChangeText={(text) => {
-            change({ email: text, sent: null });
+            change({ email: text, typedAt: Date.now(), sent: null });
           }}
           onSubmit={sendCode}
           value={email}
@@ -106,6 +108,7 @@ export function SignInScreen({ auth, flags, isSampleData, storage }: SignInScree
       <AppText>{t('signIn.codeSent', { length: SIGN_IN_CODE_LENGTH, email: to })}</AppText>
       {isSampleData && <Message>{t('signIn.localCode', { code: LOCAL_SIGN_IN_CODE })}</Message>}
       <Field
+        isReadOnly={isBusy}
         kind="code"
         label={t('signIn.code')}
         onChangeText={setCode}
@@ -120,7 +123,7 @@ export function SignInScreen({ auth, flags, isSampleData, storage }: SignInScree
         label={t('signIn.otherAddress')}
         onPress={() => {
           setProblem(null);
-          change({ email, sent: null });
+          change({ email, typedAt: Date.now(), sent: null });
         }}
       />
     </Page>

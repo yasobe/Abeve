@@ -19,7 +19,7 @@ export function useAccountLocale(settings: UserSettingsRepository, userId: strin
       const account = await settings.get();
       if (!isCurrent) return;
       const next = matchLocales(chosen, account.locale);
-      if (next.device !== locale) set({ locale: next.device });
+      if (next.device !== locale) set({ accountLocale: next.device });
       if (next.account !== account.locale) await settings.update({ locale: next.account });
     };
     match().catch((error: unknown) => {
