@@ -211,6 +211,16 @@ describe('supabase', () => {
     expect(await auth.currentUser()).toEqual(USER);
   });
 
+  it('says why the account of an admin is not deleted', async () => {
+    const { auth } = serviceWith({
+      '/auth/v1/verify': { status: 200, body: SESSION },
+      '/rest/v1/rpc/delete_my_account': { status: 403, body: { message: 'x', code: '42501' } },
+    });
+    await auth.verifyCode(USER.email, '12345678');
+    expect(await problemOf(auth.deleteAccount())).toBe('has_role');
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
   it('finishes Google sign-in with the code that came back, and allows changing your mind', async () => {
     const { auth, requests, openSignInPage } = serviceWith({
       '/auth/v1/token': { status: 200, body: SESSION },

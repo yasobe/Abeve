@@ -10,7 +10,7 @@ import { getLocale, getTranslate } from '@/server/locale';
 export const generateMetadata = () => adminTitle('dashboard.users');
 export const dynamic = 'force-dynamic';
 
-export default async function UserPage({ params }: PageProps<'/dashboard/users/[id]'>) {
+export default async function UserPage({ params }: { params: Promise<{ id: string }> }) {
   const { admin } = await requireAdmin();
   const id = z.uuid().safeParse((await params).id);
   const user = id.success ? await admin.getUser(id.data) : null;

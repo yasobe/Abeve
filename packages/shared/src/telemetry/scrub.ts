@@ -12,7 +12,7 @@ const RULES: readonly (readonly [RegExp, string])[] = [
   [/ExponentPushToken\[[^\]]*\]/g, '[push address]'],
   [/\b(bearer|basic)\s+[\w.~+/=-]+/gi, '$1 [token]'],
   [
-    /\b(password|passwd|secret|token|api[_-]?key|authorization|cookie|code)(["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;&)}]+)/gi,
+    /([\w-]{0,40}(?:password|passwd|secret|token|api[_-]?key|authorization|cookie|code))(["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;&)}]+)/gi,
     '$1$2[secret]',
   ],
   // Addresses: of a person, and what comes after ? or # in a link. A name before @ in a link is a password.

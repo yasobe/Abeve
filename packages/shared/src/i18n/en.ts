@@ -18,6 +18,7 @@ export const en: Record<keyof typeof he, string> = {
   'problem.too_many_attempts': 'Too many attempts. Try again in a few minutes.',
   'problem.offline': 'No connection to the server. Check your internet and try again.',
   'problem.unknown': 'Something went wrong. Try again.',
+  'problem.has_role': 'An admin account cannot be deleted here. The role has to be removed first.',
   'problem.blocked': 'This account is blocked, so you cannot sign in to it.',
   'problem.email': 'This is not a valid email address.',
 
@@ -85,7 +86,7 @@ export const en: Record<keyof typeof he, string> = {
   'settings.privacy': 'Privacy',
   'settings.usage': 'Help improve the app',
   'settings.usageNote':
-    'Only while this is on, we count which screens are opened. Without your name, email or what you type. You can turn it off at any time.',
+    'Only while this is on, we count which screens are opened and when an Item is created, with a random number for this device. Without your name, email or what you type. You can turn it off at any time, and the number is deleted.',
   'settings.account': 'My account',
   'settings.export': 'Download my data',
   'settings.signOutEverywhere': 'Sign out of all devices',
@@ -169,7 +170,7 @@ export const en: Record<keyof typeof he, string> = {
   'log.from': 'From',
   'log.until': 'Until',
   'log.empty': 'There are no such entries.',
-  'log.system': 'The system',
+  'log.system': 'The system or a deleted account',
   'log.note': 'Entries cannot be edited or deleted. Dates are in UTC.',
   'log.target': 'On: {target}',
   'log.changed': 'From {from} to {to}',

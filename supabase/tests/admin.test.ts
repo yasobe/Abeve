@@ -230,8 +230,21 @@ describe('the log', () => {
     expect(JSON.stringify(rows)).not.toContain('bob@test');
   });
 
-  it('says what a setting was and what it became', async () => {
-    await db.exec(`insert into app_settings (key, value) values ('test_limit', '1')`);
+  it('says that a setting changed, without its value if not everyone may see it', async () => {
+    await db.exec(`insert into app_settings (key, value) values ('test_hidden', '1')`);
+    await actAs(db, ADMIN, (tx) =>
+      tx.exec(`update app_settings set value = '2' where key = 'test_hidden'`),
+    );
+    expect(await logged()).toEqual([
+      expect.objectContaining({ target_id: 'test_hidden', details: {} }),
+    ]);
+    await db.exec(`delete from app_settings where key = 'test_hidden'`);
+  });
+
+  it('says what a public setting was and what it became', async () => {
+    await db.exec(
+      `insert into app_settings (key, value, is_public) values ('test_limit', '1', true)`,
+    );
     await actAs(db, ADMIN, (tx) =>
       tx.exec(`update app_settings set value = '2' where key = 'test_limit'`),
     );

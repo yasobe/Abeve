@@ -56,7 +56,8 @@ A business rule is written once in `packages/shared` and used by both apps.
 - A table with personal data has the "session is open" policy and is part of `export_my_data()`.
 - A new screen calls `expectAccessible` with a name in `e2e`, in both languages. It checks and takes the picture.
 - Problems and usage go through `packages/shared/src/telemetry`, which removes personal data. No `console.error` in the apps.
-- Every admin action is a database function that starts with `private.require_admin()` and writes to the log.
+- An admin action is a database function that starts with `private.require_admin()` and writes to the log.
+  Switches and settings are the exception: a policy with `private.is_admin()`, and a trigger that writes to the log.
 - Work that may fail or repeat is a job: `enqueueJob` with a key built from what happened. Every handler must be safe to run twice.
 - `EXPO_PUBLIC_*` and `NEXT_PUBLIC_*` values are visible to everyone. Never put a secret in them.
 - Check versions, limits and prices in official documentation. Never state them from memory.

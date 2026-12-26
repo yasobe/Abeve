@@ -15,7 +15,10 @@ const SETTING = 'e2e_setting';
 const SWITCH = 'send_usage_to_posthog';
 const JOB = '50000000-0000-4000-8000-000000000001';
 
+const ALLOW_JOBS = 'grant execute on function public.admin_list_jobs to authenticated';
+
 async function removeTestRows() {
+  await asOwner(ALLOW_JOBS);
   await asOwner('delete from public.app_settings where key = $1', [SETTING]);
   await asOwner('delete from private.jobs where id = $1', [JOB]);
   await asOwner('update public.feature_flags set enabled = false where key = $1', [SWITCH]);
@@ -26,7 +29,10 @@ async function removeTestRows() {
 }
 test.beforeEach(async () => {
   await removeTestRows();
-  await asOwner('insert into public.app_settings (key, value) values ($1, $2)', [SETTING, '10']);
+  await asOwner('insert into public.app_settings (key, value, is_public) values ($1, $2, true)', [
+    SETTING,
+    '10',
+  ]);
   await asOwner(
     `insert into private.jobs (id, kind, payload, idempotency_key, status, attempts, last_error, finished_at)
      values ($1, 'test.again', '{}', 'e2e-dashboard', 'dead', 5, 'HTTP 500', now())`,
@@ -153,13 +159,16 @@ for (const locale of ['he', 'en'] as const) {
     const say = (hebrew: string, english: string) => (locale === 'he' ? hebrew : english);
     await context.addCookies([{ name: 'locale', value: locale, url: baseURL ?? '' }]);
     const email = newEmail();
-    const askForCode = async (count: number) => {
+    // Created first, because a second code to the same address has to wait. Their mail is in Hebrew.
+    const blocked = newEmail();
+    await signInByApi(blocked);
+    const askForCode = async (count: number, address = email, mailLocale: 'he' | 'en' = locale) => {
       await page.goto('/sign-in');
-      await page.getByLabel(say('כתובת מייל', 'Email address')).fill(email);
+      await page.getByLabel(say('כתובת מייל', 'Email address')).fill(address);
       await button(page, say('שליחת קוד', 'Send code')).click();
       const field = page.getByLabel(say('הקוד מהמייל', 'The code from your email'));
       await expect(field).toBeVisible();
-      return { field, code: await codeFrom(email, count, locale) };
+      return { field, code: await codeFrom(address, count, mailLocale) };
     };
 
     await page.goto('/sign-in');
@@ -192,13 +201,33 @@ for (const locale of ['he', 'en'] as const) {
     ).toBeVisible();
     await expectAccessible(page, { name: 'web-two-step-active' });
 
+    // A page of the dashboard that fails, and works again.
+    await asOwner('select private.grant_admin($1)', [email]);
+    await asOwner('revoke execute on function public.admin_list_jobs from authenticated');
+    await page.goto('/dashboard/jobs');
+    await expect(page.getByRole('alert').filter({ visible: true }).first()).toBeVisible();
+    await expectAccessible(page, { name: 'dashboard-error', desktop: true });
+    await asOwner(ALLOW_JOBS);
+    await button(page, say('ניסיון נוסף', 'Try again')).click();
+    await expect(page.getByLabel(say('מצב', 'Status'))).toBeVisible();
+
+    // On the next visit the second step is asked for.
+    await context.clearCookies({ name: /^sb-/ });
+    const second = await askForCode(2);
+    await second.field.fill(second.code);
+    await button(page, say('כניסה', 'Sign in')).click();
+    await expect(
+      page.getByLabel(say('הקוד מאפליקציית האימות', 'The code from the authenticator app')),
+    ).toBeVisible();
+    await expectAccessible(page, { name: 'web-two-step-code' });
+
     // Someone who was blocked is told so, and only after they proved that the mailbox is theirs.
     await asOwner(
       `update auth.users set banned_until = now() + interval '1 day' where email = $1`,
-      [email],
+      [blocked],
     );
     await context.clearCookies({ name: /^sb-/ });
-    const again = await askForCode(2);
+    const again = await askForCode(2, blocked, 'he');
     await again.field.fill(again.code);
     await button(page, say('כניסה', 'Sign in')).click();
     await expect(page.getByRole('alert').filter({ hasText: say('חסום', 'blocked') })).toBeVisible();

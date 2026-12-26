@@ -63,3 +63,18 @@ it('forgets the device when the person leaves', async () => {
     expect(forget).toHaveBeenCalledTimes(1);
   });
 });
+
+it('keeps a refusal that could not be saved, and saves it when the internet is back', async () => {
+  const settings = createMemoryUserSettings();
+  await settings.update({ usageConsent: true });
+  const update = jest.spyOn(settings, 'update').mockRejectedValue(new Error('offline'));
+  const apply = jest.fn();
+  const consent = createUsageConsent(settings, apply);
+  await expect(consent.change(false)).rejects.toThrow('offline');
+  // Still offline. The old "yes" of the account must not start the measuring again.
+  await expect(consent.read()).rejects.toThrow('offline');
+  update.mockRestore();
+  await consent.read();
+  expect(apply.mock.calls).toEqual([[false], [false]]);
+  expect((await settings.get()).usageConsent).toBe(false);
+});

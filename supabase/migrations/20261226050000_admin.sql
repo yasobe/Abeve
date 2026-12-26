@@ -95,6 +95,12 @@ begin
 end;
 $$;
 
+-- An admin sees people through the two functions above, which write to the log. Reading the table itself
+-- would leave no line.
+drop policy "user reads own profile, admin reads all" on public.profiles;
+create policy "user reads own profile" on public.profiles
+  for select to authenticated using (user_id = (select auth.uid()));
+
 -- Blocks or releases an account. The reason comes from a short list and is not free text, so nobody writes
 -- personal details into a log that stays.
 -- Answers: done, unchanged (someone else already did it), missing, self, admin.
@@ -182,7 +188,27 @@ begin
 end;
 $$;
 
--- A setting is about the system, so the log also says what it was and what it became.
+-- As before, but not for someone with a role. The log forgets who acted when that account is deleted, so
+-- an admin could erase their name from everything they did. Any open session is refused, also with one
+-- step. The owner of the database removes the role first: private.revoke_admin.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.has_open_session() then
+    raise exception 'not signed in' using errcode = '28000';
+  end if;
+  if exists (select 1 from public.user_roles r where r.user_id = auth.uid()) then
+    raise exception 'an account with a role is not deleted' using errcode = '42501';
+  end if;
+  delete from auth.audit_log_entries where payload ->> 'actor_id' = auth.uid()::text;
+  -- Everything else that belongs to the person is removed with this row.
+  delete from auth.users where id = auth.uid();
+  insert into public.audit_log (action) values ('account.deleted');
+end;
+$$;
+
+-- A public setting is known to everyone, so the log also says what it was and what it became. The value of
+-- another setting is left out, because people read their own lines without the second step.
 alter table public.app_settings
   add constraint app_settings_value_size check (char_length(value::text) <= 2000);
 
@@ -201,8 +227,10 @@ begin
     case tg_table_name
       when 'user_roles' then jsonb_build_object('role', changed -> 'role')
       when 'feature_flags' then jsonb_build_object('enabled', changed -> 'enabled')
-      when 'app_settings' then
-        jsonb_build_object('from', to_jsonb(old) -> 'value', 'to', changed -> 'value')
+      when 'app_settings' then case when (changed ->> 'is_public')::boolean
+        then jsonb_build_object('from', to_jsonb(old) -> 'value', 'to', changed -> 'value')
+        else '{}'
+      end
       else '{}'
     end
   );
@@ -280,6 +308,46 @@ begin
     last_error = left(error, 500)
   where id = job_id and lease = job_lease and status = 'running';
   return found;
+end;
+$$;
+
+-- As before, but the jobs are picked once. With `where id in (select ... limit ... skip locked)` Postgres may
+-- run the inner query again for every row. Then a worker takes many jobs and does only the first, and the
+-- others wait until their lock is over.
+create or replace function public.claim_jobs(batch int)
+returns table (id uuid, kind text, payload jsonb, user_id uuid, attempt int, lease uuid)
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
+begin
+  -- A schedule that was missed for a while runs once, not once for every time that was missed.
+  with due as (
+    update private.job_schedules s set next_run_at = now() + s.every
+    where s.next_run_at <= now()
+    returning s.kind, s.next_run_at
+  )
+  insert into private.jobs (kind, idempotency_key)
+  select due.kind, format('schedule:%s:%s', due.kind, due.next_run_at) from due
+  on conflict (idempotency_key) do nothing;
+
+  -- The worker stopped in the middle, again and again. Something in the job itself stops it.
+  update private.jobs j
+  set status = 'dead', finished_at = now(), lease = null, last_error = 'The worker stopped in the middle'
+  where j.status = 'running' and j.locked_until <= now() and j.attempts >= j.max_attempts;
+
+  return query
+  with picked as materialized (
+    select w.id from private.jobs w
+    where (w.status = 'queued' and w.run_at <= now())
+      or (w.status = 'running' and w.locked_until <= now())
+    order by w.run_at
+    limit least(greatest(batch, 1), 100)
+    for update skip locked
+  )
+  update private.jobs j
+  set status = 'running', attempts = j.attempts + 1, lease = gen_random_uuid(),
+    locked_until = now() + interval '5 minutes'
+  from picked where j.id = picked.id
+  returning j.id, j.kind, j.payload, j.user_id, j.attempts, j.lease;
 end;
 $$;
 

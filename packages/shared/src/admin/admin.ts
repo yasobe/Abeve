@@ -160,16 +160,17 @@ const first = (value: unknown): unknown => (Array.isArray(value) ? (value as unk
 const read = <T>(schema: z.ZodType<T>, value: unknown): T | null =>
   schema.safeParse(first(value)).data ?? null;
 
-type Query = Record<string, string | string[] | undefined>;
+/** What comes after ? in an address. */
+export type PageQuery = Record<string, string | string[] | undefined>;
 const MAX_PAGE = 100_000;
 
-export const readPage = (query: Query): number =>
+export const readPage = (query: PageQuery): number =>
   read(z.coerce.number().int().min(1).max(MAX_PAGE), query['page']) ?? 1;
-export const readSearch = (query: Query): string =>
+export const readSearch = (query: PageQuery): string =>
   (read(z.string(), query['search']) ?? '').trim().slice(0, 200);
-export const readJobStatus = (query: Query): JobStatus | null =>
+export const readJobStatus = (query: PageQuery): JobStatus | null =>
   read(z.enum(JOB_STATUSES), query['status']);
-export const readLogFilter = (query: Query): LogFilter => ({
+export const readLogFilter = (query: PageQuery): LogFilter => ({
   kind: read(logKindSchema, query['kind']),
   from: read(daySchema, query['from']),
   until: read(daySchema, query['until']),

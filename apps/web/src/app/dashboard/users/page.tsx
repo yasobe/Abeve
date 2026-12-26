@@ -1,4 +1,4 @@
-import { formatDate, readPage, readSearch } from '@repo/shared';
+import { formatDate, readPage, readSearch, type PageQuery } from '@repo/shared';
 import { Button, EmptyState } from '@repo/ui';
 import Link from 'next/link';
 import { Frame } from '@/dashboard/frame';
@@ -10,7 +10,7 @@ import { getLocale, getTranslate } from '@/server/locale';
 export const generateMetadata = () => adminTitle('dashboard.users');
 export const dynamic = 'force-dynamic';
 
-export default async function UsersPage({ searchParams }: PageProps<'/dashboard/users'>) {
+export default async function UsersPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
   const { admin } = await requireAdmin();
   const query = await searchParams;
   const [search, page] = [readSearch(query), readPage(query)];

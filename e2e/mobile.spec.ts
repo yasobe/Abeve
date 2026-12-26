@@ -149,7 +149,13 @@ for (const language of ['עברית', 'English']) {
     if (!isHebrew) await button(page, language).click();
     await expect(title(page, say('ברוכים הבאים', 'Welcome'))).toBeVisible();
     await expectAccessible(page, { name: 'app-welcome' });
-    await button(page, say('דילוג', 'Skip')).click();
+    await button(page, say('הבא', 'Next')).click();
+    await expect(title(page, say('איך זה עובד', 'How it works'))).toBeVisible();
+    await expectAccessible(page, { name: 'app-welcome-2' });
+    await button(page, say('הבא', 'Next')).click();
+    await expect(title(page, say('אפשר להתחיל', 'Ready to start'))).toBeVisible();
+    await expectAccessible(page, { name: 'app-welcome-3' });
+    await button(page, say('התחלה', 'Start')).click();
     await expect(page.getByText('Item ראשון')).toBeVisible();
     await expectAccessible(page, { name: 'app-items' });
 

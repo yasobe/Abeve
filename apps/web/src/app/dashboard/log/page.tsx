@@ -1,4 +1,4 @@
-import { formatTime, LOG_KINDS, readLogFilter, type LogKind } from '@repo/shared';
+import { formatTime, LOG_KINDS, readLogFilter, type LogKind, type PageQuery } from '@repo/shared';
 import { Button, EmptyState } from '@repo/ui';
 import Link from 'next/link';
 import { DateField, Select } from '@/dashboard/fields';
@@ -11,7 +11,7 @@ import { getLocale, getTranslate } from '@/server/locale';
 export const generateMetadata = () => adminTitle('dashboard.log');
 export const dynamic = 'force-dynamic';
 
-export default async function LogPage({ searchParams }: PageProps<'/dashboard/log'>) {
+export default async function LogPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
   const { admin } = await requireAdmin();
   const filter = readLogFilter(await searchParams);
   const { kind, from, until, page } = filter;

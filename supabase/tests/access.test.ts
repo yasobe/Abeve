@@ -8,7 +8,7 @@ let db: TestDatabase;
 /** Tables where each row belongs to one person, and the column that says who. */
 const PRIVATE_TABLES: Record<string, { owner: string; adminReads: boolean }> = {
   items: { owner: 'owner_id', adminReads: false },
-  profiles: { owner: 'user_id', adminReads: true },
+  profiles: { owner: 'user_id', adminReads: false },
   user_settings: { owner: 'user_id', adminReads: false },
   user_roles: { owner: 'user_id', adminReads: true },
   devices: { owner: 'user_id', adminReads: false },

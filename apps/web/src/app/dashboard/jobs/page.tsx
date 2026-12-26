@@ -1,4 +1,11 @@
-import { formatTime, JOB_STATUSES, readJobStatus, readPage, scrubText } from '@repo/shared';
+import {
+  formatTime,
+  JOB_STATUSES,
+  readJobStatus,
+  readPage,
+  scrubText,
+  type PageQuery,
+} from '@repo/shared';
 import { Button, EmptyState } from '@repo/ui';
 import { ConfirmAction } from '@/dashboard/confirm-action';
 import { Select } from '@/dashboard/fields';
@@ -11,7 +18,7 @@ import { retryJob } from '../actions';
 export const generateMetadata = () => adminTitle('dashboard.jobs');
 export const dynamic = 'force-dynamic';
 
-export default async function JobsPage({ searchParams }: PageProps<'/dashboard/jobs'>) {
+export default async function JobsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
   const { admin } = await requireAdmin();
   const query = await searchParams;
   const [status, page] = [readJobStatus(query), readPage(query)];
