@@ -146,6 +146,9 @@ test('an admin does everything, and the same requests are refused to everyone el
       const answer = await context.request.get(path);
       expect(answer.status(), path).toBe(404);
       expect(await answer.text()).not.toMatch(/דשבורד|מצב הפרויקט|שיעורים/);
+      // What the site asks for when a link is pressed.
+      const data = await context.request.get(path, { headers: { RSC: '1' } });
+      expect(await data.text(), path).not.toMatch(/דשבורד|מצב הפרויקט|שיעורים|להחליט מה המוצר/);
     }
     for (const { url, headers, body } of actions) {
       const answer = await context.request.post(url, {

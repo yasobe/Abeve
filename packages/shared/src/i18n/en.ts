@@ -354,7 +354,7 @@ export const en: Record<keyof typeof he, string> = {
   'stages.notStarted': 'The work has not started, so there is nothing to check and no lesson.',
   'tasks.title': 'My tasks',
   'tasks.local':
-    'Your marks and notes are kept only in this browser. They do not tell Claude. When you finish a task, write its number to Claude.',
+    'Your marks and notes are kept only in this browser. They do not tell Claude. When you finish a task, write its number to Claude. Do not put a password or a private detail in a note: it stays here after you sign out.',
   'tasks.show': 'What to show',
   'tasks.showOpen': 'All open',
   'tasks.showReady': 'Can be done now',

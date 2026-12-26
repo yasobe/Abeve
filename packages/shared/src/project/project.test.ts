@@ -232,6 +232,13 @@ describe('a document that is not built as expected stops the build', () => {
       'unsafe',
     ],
     [
+      'a link that changes the site without saying so',
+      'STATUS.md',
+      '**הבא בתור:** ',
+      '**הבא בתור:** [x](//a.b/c) ',
+      'unsafe',
+    ],
+    [
       'a link without encryption',
       'STATUS.md',
       '**הבא בתור:** ',

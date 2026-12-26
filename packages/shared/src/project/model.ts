@@ -55,6 +55,7 @@ export const stageSchema = z
     work: z
       .object({
         lesson: textSchema,
+        source: sourceSchema,
         built: filledSchema,
         checked: filledSchema,
         unchecked: filledSchema,

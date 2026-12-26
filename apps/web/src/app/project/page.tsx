@@ -64,6 +64,7 @@ export default async function ProjectPage() {
                 <Words of={current.goal} />
               </p>
             </Hebrew>
+            {current.work && <SourceLine of={current.work.source} />}
           </>
         ) : (
           <p>{t('project.allDone')}</p>

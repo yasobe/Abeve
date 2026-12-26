@@ -37,6 +37,7 @@ async function StageRow({ stage }: { stage: Stage }) {
       <p>
         <StageTag state={state} />
       </p>
+      <p className="quiet">{t('stages.goal')}</p>
       <Hebrew>
         <p>
           <Words of={goal} />
@@ -62,6 +63,7 @@ async function StageRow({ stage }: { stage: Stage }) {
           <Hebrew>
             <Blocks of={work.unchecked} />
           </Hebrew>
+          <SourceLine of={work.source} />
         </details>
       ) : (
         <p className="quiet">{t('stages.notStarted')}</p>

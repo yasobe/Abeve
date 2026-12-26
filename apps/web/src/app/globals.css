@@ -136,7 +136,8 @@ body:has(main.wide) header {
   scroll-margin-block-start: 16px;
 }
 
-.lines > li:target {
+.lines > li:target,
+.lines > li.asked {
   padding-inline-start: 12px;
   border-inline-start: 4px solid var(--accent);
 }

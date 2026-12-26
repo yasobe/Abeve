@@ -192,6 +192,13 @@ describe('with a session', () => {
     }
   });
 
+  it('no title tells someone who is not an admin that the page exists', async () => {
+    fetchSpy.mockImplementation(() => Promise.resolve(answer(false)));
+    for (const [name, load] of PAGE_LIST) {
+      expect(await (await load()).title(), name).toEqual({});
+    }
+  });
+
   it('opens for an admin', async () => {
     fetchSpy.mockResolvedValueOnce(answer(true)).mockResolvedValueOnce(answer([]));
     const { open } = await PAGES.home();

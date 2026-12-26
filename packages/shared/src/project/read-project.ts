@@ -43,7 +43,9 @@ const QUESTIONS = 'שלוש שאלות הבנה';
 export function documentOf(path: string, href: string): string | null {
   if (/^[a-z]+:/i.test(href)) return null;
   const base = 'https://docs.invalid/';
-  return new URL(href, base + path).href.slice(base.length).replace(/#.*$/, '');
+  const address = new URL(href, base + path).href;
+  // `//example.com` looks like a path, and leads to another site.
+  return address.startsWith(base) ? address.slice(base.length).replace(/#.*$/, '') : null;
 }
 
 const lessonOf = (path: string) => /^learn\/(?:systems\/)?([\w-]+)\.md$/.exec(path)?.[1];
@@ -222,6 +224,7 @@ function readStages(status: OpenDocument, lessons: readonly ReadLesson[]) {
       work: lesson
         ? {
             lesson: lesson.slug,
+            source: lesson.source,
             built: part('מה נבנה'),
             checked: part('מה נבדק'),
             unchecked: part('מה לא נבדק'),

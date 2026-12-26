@@ -59,8 +59,14 @@ test('the first screen says what waits, where we are and what is next', async ({
   const progress = page.getByRole('progressbar');
   await expect(progress).toHaveAttribute('value', String(merged.length));
   await expect(progress).toHaveAttribute('max', String(stages.length));
+  const [, next = 'no next step'] =
+    /^\*\*הבא בתור:\*\* ([^.(]+)/m.exec(document('STATUS.md')) ?? [];
   await expect(page.getByRole('heading', { name: 'הצעד הבא' })).toBeVisible();
-  await expect(region(page, 'מה חסום').getByRole('listitem')).not.toHaveCount(0);
+  await expect(region(page, 'איפה אנחנו')).toContainText(next.trim());
+  const blocked = /^## מה חסום[^\n]*\n([\s\S]*?)(?=^## )/m.exec(document('STATUS.md'))?.[1] ?? '';
+  // Without the two lines of the header.
+  const rows = blocked.split('\n').filter((line) => line.startsWith('|')).length - 2;
+  await expect(region(page, 'מה חסום').getByRole('listitem')).toHaveCount(rows);
   // The date is the one in the document.
   const [, date = ''] = /^עודכן: \d{4}-\d{2}-(\d{2})$/m.exec(document('STATUS.md')) ?? [];
   await expect(page.getByText(`מקור: ${put('docs/STATUS.md')}`).first()).toContainText(
@@ -87,6 +93,8 @@ test('every stage is there, with what was checked and where to read more', async
     }
     await stage.getByText('מה נבנה ומה נבדק').click();
     await expect(stage.getByRole('heading', { name: 'מה לא נבדק' })).toBeVisible();
+    const file = `docs/learn/${number.padStart(2, '0')}.md`;
+    await expect(stage.getByText(`מקור: ${put(file)}`)).toBeVisible();
     const lesson = await stage.getByRole('link', { name: 'לשיעור' }).getAttribute('href');
     expect((await request.get(lesson ?? '')).status(), lesson ?? '').toBe(200);
   }
@@ -111,12 +119,34 @@ test('every link inside the site leads to a page, and to a place in it', async (
   }
   expect(seen.size).toBeGreaterThan(25);
 
-  await page.goto('/project');
-  const anchors = await page
-    .locator('a[href*="#task-"]')
-    .evaluateAll((links) => links.map((link) => link.getAttribute('href')?.split('#')[1] ?? ''));
+  // Also tasks that are done, which the list does not show at first.
+  const anchors = new Set<string>();
+  for (const path of ['/project', '/project/control', '/project/tasks']) {
+    await page.goto(path);
+    const links = await page
+      .locator('a[href*="#task-"]')
+      .evaluateAll((all) => all.map((link) => link.getAttribute('href') ?? ''));
+    for (const link of links) anchors.add(link);
+  }
+  for (const link of anchors) {
+    await page.goto('/');
+    await page.goto(link);
+    await expect(page.locator(`#${link.split('#')[1] ?? ''}`), link).toBeInViewport();
+  }
+});
+
+test('a link to a task that is done shows it, until the filter is changed', async ({ page }) => {
   await page.goto('/project/tasks');
-  for (const id of new Set(anchors)) await expect(page.locator(`#${id}`)).toHaveCount(1);
+  await expect(task(page, '1')).toHaveCount(0);
+  await task(page, '10').getByText('צעדים, פרטים והערה').click();
+  await task(page, '10')
+    .getByRole('link', { name: `משימה ${put(1)}` })
+    .first()
+    .click();
+  await expect(task(page, '1')).toBeInViewport();
+  await expect(task(page, '1')).toContainText('בוצעה');
+  await page.getByLabel('מה להציג').selectOption({ label: 'אפשר לעשות עכשיו' });
+  await expect(task(page, '1')).toHaveCount(0);
 });
 
 test('a task says why, how and what it opens, and the list can be filtered', async ({ page }) => {
@@ -179,7 +209,7 @@ test('says so when the browser refuses to keep a mark, and starts again from bro
   page,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('project.tasks', '{"23":{"done":"yes"}}');
+    localStorage.setItem('project.tasks', '{"23":{"done":"yes"},"10":{"done":true,"note":""}}');
     localStorage.setItem('learn.finished', 'not json');
   });
   await page.goto('/learn');
@@ -187,6 +217,7 @@ test('says so when the browser refuses to keep a mark, and starts again from bro
   await page.goto('/project/tasks');
   const first = task(page, '23');
   await expect(first.getByRole('button', { name: 'עשיתי' })).toBeVisible();
+  await expect(task(page, '10')).toContainText('סימנת שעשית');
   await page.evaluate(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException('full', 'QuotaExceededError');
@@ -213,6 +244,9 @@ test('the control screen says what is known, and never hides what is not', async
   }
   // What nobody checked has a word of its own.
   await expect(region(page, 'בדיקות').getByText('לא נבדק').first()).toBeVisible();
+  await expect(
+    region(page, 'שירותים').getByRole('listitem').filter({ hasText: 'התראות על פרצות' }),
+  ).toContainText('לא ידוע');
   await expect(page.getByText(/^מקור: .docs\/.+ עודכן: .\d/)).toHaveCount(5);
 });
 

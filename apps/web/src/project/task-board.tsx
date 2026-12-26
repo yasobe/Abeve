@@ -3,7 +3,7 @@
 import type { PlainMessageKey } from '@repo/shared';
 import type { Task } from '@repo/shared/project';
 import { Button, EmptyState, Field, Message } from '@repo/ui';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Select } from '@/dashboard/fields';
 import { useTranslate } from '@/language';
 import { saveMark, useMarks } from './device-storage';
@@ -25,13 +25,41 @@ export interface TaskEntry extends Pick<Task, 'number' | 'group' | 'state' | 'ip
   details: ReactNode;
 }
 
+const subscribeToAddress = (listener: () => void) => {
+  window.addEventListener('hashchange', listener);
+  return () => {
+    window.removeEventListener('hashchange', listener);
+  };
+};
+
+/** The task that a link leads to, and a way to forget it. */
+function useAskedTask(): [string, () => void] {
+  const hash = useSyncExternalStore(
+    subscribeToAddress,
+    () => location.hash,
+    () => '',
+  );
+  const forget = () => {
+    history.replaceState(history.state, '', location.pathname);
+  };
+  return [hash.replace(/^#task-/, ''), forget];
+}
+
 export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
   const t = useTranslate();
   const markOf = useMarks();
   const [show, setShow] = useState<Show>('open');
   const [phone, setPhone] = useState('');
 
+  const [asked, forgetAsked] = useAskedTask();
+  // It was not on the page when the browser looked for it.
+  useEffect(() => {
+    if (asked !== '') document.getElementById(`task-${asked}`)?.scrollIntoView();
+  }, [asked]);
+
   const fits = ({ number, state, iphone, isReady }: TaskEntry) => {
+    // A link leads to a task also when the filter hides it, for example one that is done.
+    if (String(number) === asked) return true;
     if (phone !== '' && iphone !== 'yes') return false;
     if (show === 'done') return state === 'done';
     if (state === 'done') return false;
@@ -48,6 +76,7 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
         <Select
           label={t('tasks.show')}
           onChange={(value) => {
+            forgetAsked();
             if (isShow(value)) setShow(value);
           }}
           options={Object.entries(SHOW).map(([value, name]) => ({ value, label: t(name) }))}
@@ -55,7 +84,10 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
         />
         <Select
           label={t('tasks.phone')}
-          onChange={setPhone}
+          onChange={(value) => {
+            forgetAsked();
+            setPhone(value);
+          }}
           options={[
             { value: '', label: t('tasks.phoneAll') },
             { value: 'yes', label: t('tasks.phoneOnly') },
@@ -86,7 +118,12 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
             {shown
               .filter((entry) => entry.group === group)
               .map((entry) => (
-                <TaskRow entry={entry} key={entry.number} mark={markOf(entry.number)} />
+                <TaskRow
+                  entry={entry}
+                  isAsked={String(entry.number) === asked}
+                  key={entry.number}
+                  mark={markOf(entry.number)}
+                />
               ))}
           </ul>
         </section>
@@ -97,9 +134,11 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
 
 function TaskRow({
   entry: { number, heading, details, state },
+  isAsked,
   mark,
 }: {
   entry: TaskEntry;
+  isAsked: boolean;
   mark: { done: boolean; note: string };
 }) {
   const t = useTranslate();
@@ -108,7 +147,7 @@ function TaskRow({
     setSaved(saveMark(number, change));
   };
   return (
-    <li id={`task-${number}`}>
+    <li className={isAsked ? 'asked' : undefined} id={`task-${number}`}>
       {heading}
       {state !== 'done' && mark.done && (
         <p>

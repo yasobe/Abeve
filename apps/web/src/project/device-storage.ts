@@ -60,7 +60,8 @@ function createStored<Value>(key: string, schema: z.ZodType<Value>, empty: Value
 
 const marks = createStored<Record<string, Mark>>(
   'project.tasks',
-  z.record(z.string(), markSchema),
+  // One broken mark does not lose the others.
+  z.record(z.string(), markSchema.catch(NO_MARK)),
   {},
 );
 const finished = createStored<readonly string[]>('learn.finished', z.array(z.string()), []);

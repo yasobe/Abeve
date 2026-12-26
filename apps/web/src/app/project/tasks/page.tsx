@@ -48,6 +48,7 @@ async function TaskHeading({
       <p>
         <TaskTag state={state} /> <IphoneTag answer={iphone} />
       </p>
+      <p className="quiet">{t('tasks.why')}</p>
       <Hebrew>
         <p>
           <Words of={why} />
