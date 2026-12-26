@@ -132,6 +132,10 @@ describe('deleting an account', () => {
       carol.sessionId,
       carol.userId,
     ]);
+    // The real local database may hold entries of other accounts.
+    const before = await db.query<{ last: number }>(
+      'select coalesce(max(id), 0)::int as last from audit_log',
+    );
     await remove(carol);
     expect([await exists(carol), await exists(ALICE), await exists(BOB)]).toEqual([
       false,
@@ -139,7 +143,9 @@ describe('deleting an account', () => {
       true,
     ]);
     const { rows } = await db.query(
-      `select actor_id, target_id, details from audit_log where action = 'account.deleted'`,
+      `select actor_id, target_id, details from audit_log
+       where action = 'account.deleted' and id > $1`,
+      [before.rows[0]?.last],
     );
     expect(rows).toEqual([{ actor_id: null, target_id: null, details: {} }]);
   });

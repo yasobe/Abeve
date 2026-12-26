@@ -197,12 +197,12 @@ describe.each(Object.entries(PRIVATE_TABLES))('%s', (table, { owner, adminReads 
     ['blocked', `banned_until = now() + interval '1 day'`],
     ['deleted', 'deleted_at = now()'],
   ])('closes at once for a person who was %s', async (_name, change) => {
-    await db.query(`update auth.users set ${change} where id = $1`, [ALICE.userId]);
-    expect(await attempt(ALICE, `select 1 from ${table}`)).toBe(0);
+    await db.query(`update auth.users set ${change} where id = $1`, [BOB.userId]);
+    expect(await attempt(BOB, `select 1 from ${table}`)).toBe(0);
     await db.query('update auth.users set banned_until = null, deleted_at = null where id = $1', [
-      ALICE.userId,
+      BOB.userId,
     ]);
-    expect(await attempt(ALICE, `select 1 from ${table}`)).toBe(1);
+    expect(await attempt(BOB, `select 1 from ${table}`)).toBe(1);
   });
 
   it('is closed to a visitor', async () => {
@@ -226,11 +226,13 @@ describe.each(Object.entries(PRIVATE_TABLES))('%s', (table, { owner, adminReads 
       const sql = `update ${table} set ${column} = ${column} where ${owner} = $1`;
       expect([0, 'refused'], `update ${column}`).toContain(await attempt(ADMIN, sql, [BOB.userId]));
     }
-    // An admin may have one row of their own.
+    // Without a condition, only the rows of the admin themselves may be reached.
+    const own = await db.query(`select 1 from ${table} where ${owner} = $1`, [ADMIN.userId]);
+    const allowed = [0, own.rows.length, 'refused'];
     for (const [column, result] of Object.entries(await changeEverything(ADMIN, table, owner))) {
-      expect([0, 1, 'refused'], `update every ${column}`).toContain(result);
+      expect(allowed, `update every ${column}`).toContain(result);
     }
-    expect([0, 1, 'refused']).toContain(await attempt(ADMIN, `delete from ${table}`));
+    expect(allowed).toContain(await attempt(ADMIN, `delete from ${table}`));
     expect(await attempt(ADMIN, `insert into ${table} (${owner}) values ($1)`, [BOB.userId])).toBe(
       'refused',
     );

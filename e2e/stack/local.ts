@@ -8,7 +8,9 @@ function setting(name: string): string {
   if (!value) throw new Error(`${name} is missing. Run these tests with: pnpm check:stack`);
   return value;
 }
-const API_URL = setting('STACK_API_URL');
+export const API_URL = setting('STACK_API_URL');
+/** The same sign-in server, with limits by network address. See scripts/check-stack.mjs. */
+export const LIMITED_SIGN_IN_URL = setting('STACK_LIMITED_SIGN_IN_URL');
 const API_KEY = setting('STACK_PUBLISHABLE_KEY');
 const MAIL_URL = setting('STACK_MAIL_URL');
 

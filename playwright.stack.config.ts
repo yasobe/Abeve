@@ -10,7 +10,6 @@ const APP_URL = 'http://localhost:3201';
 export default defineConfig({
   testDir: './e2e/stack',
   forbidOnly: Boolean(process.env['CI']),
-  // The sign-in server counts attempts, so tests do not run side by side.
   workers: 1,
   timeout: 60_000,
   use: {
@@ -20,13 +19,6 @@ export default defineConfig({
   projects: [
     { name: 'app', testMatch: 'app-*.spec.ts', use: { baseURL: APP_URL } },
     { name: 'website', testMatch: 'web-*.spec.ts', use: { baseURL: WEB_URL } },
-    // Uses up all the attempts, so it comes last.
-    {
-      name: 'attempts',
-      testMatch: 'attempts.spec.ts',
-      dependencies: ['app', 'website'],
-      use: { baseURL: APP_URL },
-    },
   ],
   webServer: [
     {

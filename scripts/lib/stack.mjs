@@ -1,7 +1,8 @@
 // The real Supabase, on this computer only. Needs Docker. Data stays between runs.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '../..');
@@ -43,7 +44,8 @@ function settingsHash() {
 
 /** Starts Supabase if needed, applies new migrations, and returns its local addresses and keys. */
 export function startStack() {
-  const marker = join(root, 'supabase/.temp/stack-settings');
+  // Outside the repository, because every copy of it on this computer uses the same Supabase.
+  const marker = join(tmpdir(), 'supabase-foundation-settings');
   const settings = settingsHash();
   if (!existsSync(marker) || readFileSync(marker, 'utf8') !== settings) {
     // Keeps the data. Only the settings are read again.
@@ -51,7 +53,6 @@ export function startStack() {
   }
   supabase('start', '-x', UNUSED);
   supabase('migration', 'up');
-  mkdirSync(join(root, 'supabase/.temp'), { recursive: true });
   writeFileSync(marker, settings);
 
   const status = JSON.parse(supabase('status', '--output', 'json'));

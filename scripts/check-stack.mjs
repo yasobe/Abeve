@@ -8,7 +8,7 @@ if (!hasDocker()) {
   process.exit(1);
 }
 const stack = startStack();
-await restartSignIn();
+const limitedSignInUrl = await startLimitedSignIn();
 
 // Public values of the copy on this computer. They are the same everywhere and open nothing else.
 const env = {
@@ -18,6 +18,7 @@ const env = {
   STACK_API_URL: stack.apiUrl,
   STACK_PUBLISHABLE_KEY: stack.publishableKey,
   STACK_MAIL_URL: stack.mailUrl,
+  STACK_LIMITED_SIGN_IN_URL: limitedSignInUrl,
   NEXT_PUBLIC_APP_ENV: 'development',
   NEXT_PUBLIC_SUPABASE_URL: stack.apiUrl,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
@@ -53,16 +54,32 @@ for (const [name, ...args] of STEPS) {
   }
 }
 
-/** The sign-in server counts attempts in memory, and one of the tests uses them all up. */
-async function restartSignIn() {
-  spawnSync('docker', ['restart', 'supabase_auth_foundation'], { stdio: 'ignore' });
-  for (let i = 0; i < 60; i++) {
-    const answer = await fetch(`${stack.apiUrl}/auth/v1/health`, {
-      headers: { apikey: stack.publishableKey },
-    }).catch(() => null);
-    if (answer?.ok) return;
-    await new Promise((resolve) => setTimeout(resolve, 500));
+/**
+ * Supabase limits attempts by network address only when it knows which header holds the address. In
+ * the cloud it does. The local version does not say it, so nothing is limited. This starts a second
+ * sign-in server with the same version and settings, plus that header, and tests use it for the limits.
+ */
+async function startLimitedSignIn() {
+  const name = 'foundation_sign_in_limits';
+  const docker = (...args) => spawnSync('docker', args, { encoding: 'utf8' });
+  const [original] = JSON.parse(docker('inspect', 'supabase_auth_foundation').stdout);
+  // Always a new one, because it counts attempts in memory.
+  docker('rm', '--force', name);
+  const { status, stderr } = docker(
+    ...['run', '--detach', '--rm', '--name', name, '--network', original.HostConfig.NetworkMode],
+    ...['--publish', '127.0.0.1:54390:9999'],
+    ...original.Config.Env.flatMap((value) => ['--env', value]),
+    ...['--env', 'GOTRUE_RATE_LIMIT_HEADER=X-Forwarded-For'],
+    ...[original.Config.Image, ...original.Config.Cmd],
+  );
+  const url = 'http://127.0.0.1:54390';
+  if (status === 0) {
+    process.on('exit', () => docker('rm', '--force', name));
+    for (let i = 0; i < 60; i++) {
+      if ((await fetch(`${url}/health`).catch(() => null))?.ok) return url;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
   }
-  console.error('The sign-in server did not start');
+  console.error(`The sign-in server for the limits did not start\n${stderr}`);
   process.exit(1);
 }
