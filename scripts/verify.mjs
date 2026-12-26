@@ -36,6 +36,7 @@ const GROUPS = {
   ],
   build: [
     ['Builds (web, iOS, Android)', 'build'],
+    ['Size of the app', 'check:size'],
     ...(env.PLAYWRIGHT_CHROMIUM_PATH
       ? []
       : [['Test browser', 'exec', 'playwright', 'install', 'chromium']]),

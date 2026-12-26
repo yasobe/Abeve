@@ -143,6 +143,8 @@ test('usage is measured only after a yes, and a no takes it back', async ({ page
 
 for (const language of ['עברית', 'English']) {
   test(`every screen can be used by everyone, ${language}`, async ({ page }) => {
+    // Many screens, each in two colors.
+    test.slow();
     const isHebrew = language === 'עברית';
     const say = (hebrew: string, english: string) => (isHebrew ? hebrew : english);
     await page.goto('/');
@@ -183,7 +185,7 @@ for (const language of ['עברית', 'English']) {
     await expectAccessible(page, { name: 'app-sign-in-code' });
 
     // Before sign-in too, because the stores ask for it.
-    await button(page, say('כתובת אחרת', 'Other address')).click();
+    await button(page, say('כתובת אחרת', 'Use another address')).click();
     for (const [name, picture] of [
       [say('מדיניות פרטיות', 'Privacy policy'), 'app-privacy'],
       [say('תנאי שימוש', 'Terms of use'), 'app-terms'],

@@ -153,10 +153,19 @@ test('nobody stores more than the limit, also with many uploads at once and with
   expect((await upload(other, path, PNG, 'image/png')).status).toBeGreaterThanOrEqual(400);
   expect(await asOwner('select 1 from storage.objects where name = $1', [path])).toEqual([]);
   expect((await upload(other, path, PNG.subarray(0, 10), 'image/png')).status).toBe(200);
-  // The rows above have no content, so there is nothing to check in them.
+  // The rows above have no content, so there is nothing to check in them, and they must not stay.
   await asOwner(`delete from private.jobs where kind = 'files.check' and user_id = any ($1)`, [
     [user.id, other.id],
   ]);
+  for (const { token } of [user, other]) {
+    await callApi('/rest/v1/rpc/delete_my_account', { method: 'POST', token });
+  }
+  await runJobs();
+  expect(
+    await asOwner(`select 1 from storage.objects where split_part(name, '/', 1) = any ($1)`, [
+      [user.id, other.id],
+    ]),
+  ).toEqual([]);
 });
 
 test('a signed upload link does not go around the checks', async () => {
