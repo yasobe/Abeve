@@ -25,7 +25,7 @@ export const accountExportSchema = z.looseObject({
 });
 export type AccountExport = z.infer<typeof accountExportSchema>;
 
-export type AuthProblem = 'wrong_code' | 'too_many_attempts' | 'offline' | 'unknown';
+export type AuthProblem = 'wrong_code' | 'too_many_attempts' | 'blocked' | 'offline' | 'unknown';
 
 /** The screens translate `problem` to a sentence. */
 export class AuthProblemError extends Error {

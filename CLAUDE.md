@@ -6,16 +6,17 @@ If `docs/PLAN.md` exists, read it before planning anything.
 
 ## Commands
 
-| Command            | What it does                                                     |
-| ------------------ | ---------------------------------------------------------------- |
-| `pnpm dev`         | Website on :3000, app on :8081                                   |
-| `pnpm verify`      | Every check. Must pass before a pull request                     |
-| `pnpm check:quick` | Secrets, migrations, format, lint, types. Runs before you finish |
-| `pnpm format`      | Fixes formatting                                                 |
-| `pnpm db:check`    | Checks that migrations that already ran were not changed         |
-| `pnpm check:stack` | Checks against the real Supabase on this computer. Needs Docker  |
-| `pnpm db:types`    | Writes the TypeScript types of the database, after a migration   |
-| `pnpm db:reset`    | Empties the local database and loads the sample data             |
+| Command            | What it does                                                        |
+| ------------------ | ------------------------------------------------------------------- |
+| `pnpm dev`         | Website on :3000, app on :8081                                      |
+| `pnpm verify`      | Every check. Must pass before a pull request                        |
+| `pnpm check:quick` | Secrets, migrations, format, lint, types. Runs before you finish    |
+| `pnpm format`      | Fixes formatting                                                    |
+| `pnpm db:check`    | Checks that migrations that already ran were not changed            |
+| `pnpm check:stack` | Checks against the real Supabase on this computer. Needs Docker     |
+| `pnpm db:types`    | Writes the TypeScript types of the database, after a migration      |
+| `pnpm db:reset`    | Empties the local database and loads the sample data                |
+| `pnpm screens 09`  | Takes a picture of every screen into `e2e/screens/09`. Needs Docker |
 
 CI runs the same groups on every pull request: `pnpm verify quality`, `types`, `tests`, `build`, `stack`.
 Without Docker, `pnpm verify` skips `stack` and says so in its last lines.
@@ -53,6 +54,9 @@ A business rule is written once in `packages/shared` and used by both apps.
   A new table fails `supabase/tests/access.test.ts` until it is listed there.
 - Admin rights come only from `private.is_admin()`. Never check the role in an app and trust it.
 - A table with personal data has the "session is open" policy and is part of `export_my_data()`.
+- A new screen calls `expectAccessible` with a name in `e2e`, in both languages. It checks and takes the picture.
+- Problems and usage go through `packages/shared/src/telemetry`, which removes personal data. No `console.error` in the apps.
+- Every admin action is a database function that starts with `private.require_admin()` and writes to the log.
 - Work that may fail or repeat is a job: `enqueueJob` with a key built from what happened. Every handler must be safe to run twice.
 - `EXPO_PUBLIC_*` and `NEXT_PUBLIC_*` values are visible to everyone. Never put a secret in them.
 - Check versions, limits and prices in official documentation. Never state them from memory.

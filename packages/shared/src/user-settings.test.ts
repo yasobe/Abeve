@@ -21,15 +21,17 @@ function clientReturning(status: number, body: unknown) {
   });
   return { settings: createSupabaseUserSettings(client), requests };
 }
-const ROW = { locale: 'en', push_enabled: false, email_enabled: true };
+const ROW = { locale: 'en', push_enabled: false, email_enabled: true, usage_consent: false };
 
 it('reads and changes only what was asked', async () => {
   const { settings, requests } = clientReturning(200, ROW);
-  const expected = { locale: 'en', pushEnabled: false, emailEnabled: true };
+  const expected = { locale: 'en', pushEnabled: false, emailEnabled: true, usageConsent: false };
   expect(await settings.get()).toEqual(expected);
   expect(await settings.update({ pushEnabled: false })).toEqual(expected);
   expect(requests[1]?.method).toBe('PATCH');
   expect(await requests[1]?.json()).toEqual({ push_enabled: false });
+  await settings.update({ usageConsent: true });
+  expect(await requests[2]?.json()).toEqual({ usage_consent: true });
 });
 
 it.each([
@@ -44,5 +46,10 @@ it.each([
 it('keeps changes in memory without a server', async () => {
   const settings = createMemoryUserSettings();
   await settings.update({ emailEnabled: false });
-  expect(await settings.get()).toEqual({ locale: 'he', pushEnabled: true, emailEnabled: false });
+  expect(await settings.get()).toEqual({
+    locale: 'he',
+    pushEnabled: true,
+    emailEnabled: false,
+    usageConsent: false,
+  });
 });

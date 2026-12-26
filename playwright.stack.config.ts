@@ -14,6 +14,8 @@ export default defineConfig({
   timeout: 60_000,
   use: {
     ...devices['Pixel 7'],
+    // Smaller pictures, and still sharp on a phone. See e2e/accessibility.ts.
+    ...(process.env['SCREENS_FOLDER'] !== undefined && { deviceScaleFactor: 2 }),
     launchOptions: executablePath ? { executablePath } : {},
   },
   projects: [

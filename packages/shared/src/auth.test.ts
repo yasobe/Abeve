@@ -167,6 +167,7 @@ describe('supabase', () => {
 
   it.each([
     [403, 'otp_expired', 'wrong_code'],
+    [403, 'user_banned', 'blocked'],
     [429, 'over_request_rate_limit', 'too_many_attempts'],
     [429, 'over_email_send_rate_limit', 'too_many_attempts'],
     [500, 'unexpected_failure', 'unknown'],

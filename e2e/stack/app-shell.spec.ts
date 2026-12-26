@@ -108,3 +108,33 @@ test('a list that failed loads by itself when the internet comes back', async ({
   await context.setOffline(false);
   await expect(page.getByText('הגיע אחר כך')).toBeVisible();
 });
+
+test('the decision about usage is kept with the account, and can be taken back', async ({
+  page,
+}) => {
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    if (!['localhost', '127.0.0.1'].includes(new URL(request.url()).hostname)) {
+      outside.push(request.url());
+    }
+  });
+  await openApp(page);
+  await signIn(page, newEmail(), 1);
+  const { id } = await sessionOf(page);
+  const consent = page.getByRole('switch', { name: 'עזרה בשיפור האפליקציה' });
+  const saved = () =>
+    asOwner('select usage_consent from public.user_settings where user_id = $1', [id]);
+
+  await openSettings(page);
+  await expect(consent).not.toBeChecked();
+  expect(await saved()).toEqual([{ usage_consent: false }]);
+  await consent.click();
+  await expect(consent).toBeChecked();
+  expect(await saved()).toEqual([{ usage_consent: true }]);
+  await page.reload();
+  await expect(consent).toBeChecked();
+  await consent.click();
+  await expect(consent).not.toBeChecked();
+  expect(await saved()).toEqual([{ usage_consent: false }]);
+  expect(outside).toEqual([]);
+});

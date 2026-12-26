@@ -1,4 +1,9 @@
-import type { AuthService, NotificationService, SignedInUser } from '@repo/shared';
+import {
+  reportProblem,
+  type AuthService,
+  type NotificationService,
+  type SignedInUser,
+} from '@repo/shared';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 interface Session {
@@ -36,12 +41,12 @@ export function SessionProvider({
     // Another device may have signed this one out.
     const check = () => {
       auth.checkSession().catch((error: unknown) => {
-        console.error('Checking the session failed', error);
+        reportProblem('Checking the session failed', error);
       });
     };
     const stopListening = auth.onChange(show);
     auth.currentUser().then(show, (error: unknown) => {
-      console.error('Reading the session failed', error);
+      reportProblem('Reading the session failed', error);
       show(null);
     });
     check();
@@ -61,7 +66,7 @@ export function SessionProvider({
   useEffect(() => {
     if (userId === undefined) return;
     notifications?.register({ ask: false }).catch((error: unknown) => {
-      console.error('Registering for notifications failed', error);
+      reportProblem('Registering for notifications failed', error);
     });
   }, [notifications, userId]);
 

@@ -1,4 +1,4 @@
-import { parsePreferences, type Preferences } from '@repo/shared';
+import { parsePreferences, reportProblem, type Preferences } from '@repo/shared';
 import type { TextStorage } from './chunked-storage';
 import { storage } from './storage';
 
@@ -25,7 +25,7 @@ export function createPreferencesStore(device: TextStorage): PreferencesStore {
     get: () => current,
     load: async () => {
       const stored = await device.getItem(KEY).catch((error: unknown) => {
-        console.error('Reading the preferences failed', error);
+        reportProblem('Reading the preferences failed', error);
         return null;
       });
       if (current === null) show(parsePreferences(stored));
@@ -34,7 +34,7 @@ export function createPreferencesStore(device: TextStorage): PreferencesStore {
       const next = { ...(current ?? parsePreferences(null)), ...changes };
       // Saved before it is shown, because a new direction starts the app again.
       device.setItem(KEY, JSON.stringify(next)).catch((error: unknown) => {
-        console.error('Saving the preferences failed', error);
+        reportProblem('Saving the preferences failed', error);
       });
       show(next);
     },

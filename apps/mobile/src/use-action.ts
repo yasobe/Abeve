@@ -1,4 +1,4 @@
-import { AuthProblemError, type PlainMessageKey } from '@repo/shared';
+import { AuthProblemError, reportProblem, type PlainMessageKey } from '@repo/shared';
 import { useState } from 'react';
 import { useConnection } from './connection';
 
@@ -15,7 +15,7 @@ export function useAction() {
       await action();
     } catch (error) {
       const kind = error instanceof AuthProblemError ? error.problem : 'unknown';
-      if (kind === 'unknown') console.error('An action failed', error);
+      if (kind === 'unknown') reportProblem('An action failed', error);
       setProblem(kind === 'unknown' && !isOnline ? 'problem.offline' : `problem.${kind}`);
     } finally {
       setIsBusy(false);

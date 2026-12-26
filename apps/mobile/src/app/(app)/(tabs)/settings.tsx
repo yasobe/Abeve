@@ -1,5 +1,5 @@
 import { saveTextFile } from '@/lib/platform';
-import { services } from '@/lib/services';
+import { services, usageConsent } from '@/lib/services';
 import { storage } from '@/lib/storage';
 import { useSession } from '@/session';
 import { SettingsScreen } from '@/settings-screen';
@@ -15,6 +15,7 @@ export default function SettingsRoute() {
       saveTextFile={saveTextFile}
       settings={services.settings}
       storage={storage}
+      usageConsent={usageConsent}
       user={user}
     />
   );

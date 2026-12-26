@@ -47,6 +47,11 @@ export default tseslint.config(
     rules: { 'no-restricted-syntax': noTextInScreens },
   },
   {
+    // A problem goes through reportProblem of packages/shared, which removes personal data.
+    files: ['apps/*/src/**/*.{ts,tsx}', 'packages/server/src/**/*.ts'],
+    rules: { 'no-console': ['error', { allow: ['warn'] }] },
+  },
+  {
     files: ['**/*.{js,mjs,cjs}'],
     languageOptions: { globals: globals.node },
   },

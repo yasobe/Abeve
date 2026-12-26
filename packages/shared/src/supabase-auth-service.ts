@@ -21,6 +21,7 @@ function problemOf(error: unknown): AuthProblem {
   const status = isAuthError(error) ? error.status : undefined;
   const code = isAuthError(error) ? error.code : undefined;
   if (status === 429) return 'too_many_attempts';
+  if (code === 'user_banned') return 'blocked';
   if (code === 'otp_expired' || code === 'invalid_credentials') return 'wrong_code';
   const isOffline =
     (isAuthError(error) && error.name === 'AuthRetryableFetchError' && !status) ||

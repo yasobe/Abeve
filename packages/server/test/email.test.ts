@@ -1,4 +1,4 @@
-import { ADMIN, ALICE, BOB, type TestDatabase } from '@repo/db/testing';
+import { actAs, ADMIN, ALICE, BOB, type TestDatabase } from '@repo/db/testing';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmailHandler, createResendSender, type EmailSender } from '../src/email';
 import { renderEmail } from '../src/email-templates';
@@ -81,6 +81,40 @@ describe('a mail', () => {
     expect(sent).toHaveLength(times);
     expect(new Set(sent.map(({ key }) => key)).size).toBe(1);
     expect((await jobsIn(db))[0]?.status).toBe(status);
+  });
+
+  it('is not repeated after a day, when the provider already forgot its key', async () => {
+    await add();
+    const { sender, sent } = fakeSender([new Error('no answer')], true);
+    await run(sender);
+    await db.exec(`update private.deliveries set created_at = now() - interval '24 hours'`);
+    await skipWaiting(db);
+    await run(sender);
+    expect(sent).toHaveLength(1);
+    expect((await jobsIn(db))[0]?.status).toBe('dead');
+  });
+
+  it.each([
+    ['was sent, is not sent again', [], 1],
+    ['got no answer, is not sent again', [new Error('no answer')], 1],
+    ['was refused, is not sent again', [{ state: 'refused', reason: 'HTTP 422' } as const], 1],
+    ['was not sent, is sent once', [{ state: 'failed', reason: 'HTTP 503' } as const], 2],
+  ])('that %s, when an admin tries the job again', async (_name, results, times) => {
+    await add();
+    const { sender, sent } = fakeSender(results);
+    await run(sender);
+    // As if it used all its attempts, or the worker stopped right after sending.
+    await db.exec(`update private.jobs set status = 'dead', payload = '{"template": "welcome"}'`);
+    const { rows } = await db.query<{ id: string }>('select id from private.jobs');
+    const retry = () =>
+      actAs(db, ADMIN, (tx) =>
+        tx.query('select public.admin_retry_job($1) as done', [rows[0]?.id]),
+      );
+    expect((await retry()).rows).toEqual([{ done: true }]);
+    expect((await retry()).rows).toEqual([{ done: false }]);
+    await run(sender);
+    await run(sender);
+    expect(sent).toHaveLength(times);
   });
 
   it('is not sent to someone who turned mail off, except a security notice', async () => {

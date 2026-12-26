@@ -2,9 +2,11 @@ import { directionOf, LOCALE_NAMES, LOCALES } from '@repo/shared';
 import { Button, themeCss } from '@repo/ui';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import '@/env';
+import { telemetryConfig } from '@/env';
 import { LanguageProvider } from '@/language';
+import { ProblemReports } from '@/problem-reports';
 import { getLocale, getTranslate } from '@/server/locale';
+import { loadSwitches } from '@/server/telemetry';
 import { chooseLocale } from './language-actions';
 import './globals.css';
 
@@ -15,6 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
+  // Without an address nothing can be sent, so there is nothing to ask.
+  const switches =
+    telemetryConfig.sentry === null ? { problems: false, usage: false } : await loadSwitches();
   return (
     <html lang={locale} dir={directionOf(locale)}>
       <body>
@@ -30,6 +35,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             ))}
           </form>
         </header>
+        <ProblemReports switches={switches} />
         <LanguageProvider locale={locale}>{children}</LanguageProvider>
       </body>
     </html>

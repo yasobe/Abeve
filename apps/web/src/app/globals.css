@@ -23,6 +23,8 @@ header {
 
 main {
   padding-block: 8px 24px;
+  /* An address has no spaces, and must not make the page wider than the screen. */
+  overflow-wrap: anywhere;
 }
 
 h1 {
@@ -44,6 +46,78 @@ form {
   justify-items: start;
 }
 
-code {
-  overflow-wrap: anywhere;
+/* Two buttons that touch are easy to miss with a finger. */
+button + form,
+form + form {
+  margin-block-start: 8px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+[aria-current='page'] {
+  color: var(--text);
+  font-weight: bold;
+}
+
+/* The dashboard has many small cards, and room for them on a computer. */
+main.wide,
+body:has(main.wide) header {
+  max-width: 1100px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.card > h2,
+.card > h3,
+.card > p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.quiet {
+  color: var(--textMuted);
+  font-size: 0.875rem;
+}
+
+.filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: end;
+  margin-block: 16px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.facts dt {
+  color: var(--textMuted);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  margin: 0;
 }

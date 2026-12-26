@@ -43,7 +43,7 @@ export function ConfirmDialog({
         border: `1px solid ${cssColors.controlBorder}`,
         borderRadius: radius,
         color: cssColors.text,
-        maxWidth: '26rem',
+        maxWidth: `min(26rem, calc(100% - ${2 * spacing.medium}px))`,
         padding: spacing.large,
       }}
     >
