@@ -14,7 +14,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit && pnpm -r --parallel run typecheck",
-    "test": "pnpm -r run test",
+    "test": "pnpm -r --workspace-concurrency=1 run test",
     "build": "pnpm -r run build",
     "e2e": "playwright test",
     "check:quick": "pnpm check:repo && pnpm format:check && pnpm lint && pnpm typecheck",
