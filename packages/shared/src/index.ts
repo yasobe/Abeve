@@ -10,3 +10,20 @@ export { createSupabaseItemRepository } from './supabase-item-repository';
 export { createMemoryAuthService, LOCAL_SIGN_IN_CODE } from './memory-auth-service';
 export { createSupabaseAuthService, type SignInPage } from './supabase-auth-service';
 export { createServices, type Platform, type Services } from './create-services';
+export {
+  checkFile,
+  createSupabaseFileStore,
+  detectFileType,
+  FILE_BUCKET,
+  FileProblemError,
+  MAX_FILE_BYTES,
+  type FileProblem,
+  type FileStore,
+  type FileType,
+} from './files';
+export {
+  createNotificationService,
+  type NotificationService,
+  type PushAccess,
+  type PushPlatform,
+} from './notifications';

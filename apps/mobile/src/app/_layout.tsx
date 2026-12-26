@@ -26,7 +26,12 @@ function Screens() {
 
 export default function RootLayout() {
   return (
-    <SessionProvider auth={services.auth} onAppActive={onAppActive} setActive={services.setActive}>
+    <SessionProvider
+      auth={services.auth}
+      onAppActive={onAppActive}
+      notifications={services.notifications}
+      setActive={services.setActive}
+    >
       <StatusBar style="dark" />
       <Screens />
     </SessionProvider>

@@ -17,6 +17,7 @@ const CALLABLE: Record<string, readonly string[]> = {
     'public.delete_my_account',
     'public.export_my_data',
     'public.is_admin',
+    'public.register_device',
   ],
 };
 

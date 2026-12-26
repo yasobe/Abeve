@@ -3,6 +3,7 @@ import {
   createMemoryAuthService,
   LOCAL_SIGN_IN_CODE,
   type AuthService,
+  type NotificationService,
   type PublicFlags,
 } from '@repo/shared';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -85,10 +86,16 @@ describe('sign-in', () => {
 });
 
 describe('account', () => {
-  const show = async (auth: AuthService) => {
+  const show = async (auth: AuthService, notifications: NotificationService | null = null) => {
     const saveTextFile = jest.fn<Promise<void>, [string, string]>().mockResolvedValue();
     await render(
-      <AccountScreen auth={auth} email={EMAIL} onBack={jest.fn()} saveTextFile={saveTextFile} />,
+      <AccountScreen
+        auth={auth}
+        email={EMAIL}
+        notifications={notifications}
+        onBack={jest.fn()}
+        saveTextFile={saveTextFile}
+      />,
     );
     return saveTextFile;
   };
@@ -114,6 +121,25 @@ describe('account', () => {
     });
   });
 
+  it.each([
+    ['on', /ההתראות פועלות/],
+    ['blocked', /ההתראות חסומות/],
+    ['unavailable', /עוד לא מחוברות/],
+  ] as const)('asks to turn notifications on, and says they are %s', async (status, sentence) => {
+    const register = jest
+      .fn<Promise<typeof status>, [{ ask: boolean }]>()
+      .mockResolvedValue(status);
+    await show(createMemoryAuthService({ signedInAs: EMAIL }), { register });
+    await press('הפעלת התראות');
+    expect(await screen.findByText(sentence)).toBeTruthy();
+    expect(register).toHaveBeenCalledWith({ ask: true });
+  });
+
+  it('does not offer notifications where they do not exist', async () => {
+    await show(createMemoryAuthService({ signedInAs: EMAIL }));
+    expect(screen.queryByText('הפעלת התראות')).toBeNull();
+  });
+
   it('says so when signing out failed', async () => {
     const auth = createMemoryAuthService({ signedInAs: EMAIL });
     auth.signOutEverywhere = () => Promise.reject(new AuthProblemError('offline'));
@@ -135,6 +161,7 @@ describe('session', () => {
     const auth = createMemoryAuthService({ signedInAs: EMAIL });
     const checkSession = jest.spyOn(auth, 'checkSession');
     const setActive = jest.fn();
+    const register = jest.fn<Promise<'on'>, [{ ask: boolean }]>().mockResolvedValue('on');
     let comeBack: (isActive: boolean) => void = () => undefined;
     await render(
       <SessionProvider
@@ -143,6 +170,7 @@ describe('session', () => {
           comeBack = run;
           return () => undefined;
         }}
+        notifications={{ register }}
         setActive={setActive}
       >
         <Who />
@@ -156,5 +184,7 @@ describe('session', () => {
     expect(setActive.mock.calls).toEqual([[false], [true]]);
     await auth.signOut();
     expect(await screen.findByText('nobody')).toBeTruthy();
+    // Once for this sign-in, and without asking a question.
+    expect(register.mock.calls).toEqual([[{ ask: false }]]);
   });
 });

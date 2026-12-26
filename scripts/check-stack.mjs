@@ -1,5 +1,6 @@
 // pnpm check:stack: the checks that need the real Supabase, running on this computer with Docker.
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { preinstalledBrowser } from './lib/browser.mjs';
 import { hasDocker, startStack } from './lib/stack.mjs';
 
@@ -25,6 +26,13 @@ const env = {
   EXPO_PUBLIC_APP_ENV: 'development',
   EXPO_PUBLIC_SUPABASE_URL: stack.apiUrl,
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
+  // Only for the server. e2e/stack/web-secrets.spec.ts checks that no visitor receives them.
+  SUPABASE_SECRET_KEY: stack.localSecretKey,
+  CRON_SECRET: randomBytes(32).toString('hex'),
+  WEBHOOK_SECRET_EXAMPLE: `whsec_${randomBytes(32).toString('base64')}`,
+  EMAIL_PROVIDER: 'local',
+  PUSH_PROVIDER: 'local',
+  LOCAL_MAIL_URL: stack.mailUrl,
   NEXT_TELEMETRY_DISABLED: '1',
   EXPO_NO_TELEMETRY: '1',
 };
@@ -38,7 +46,14 @@ const STEPS = [
   ...(env.PLAYWRIGHT_CHROMIUM_PATH
     ? []
     : [['Test browser', 'exec', 'playwright', 'install', 'chromium']]),
-  ['Accounts from start to end', 'exec', 'playwright', 'test', '-c', 'playwright.stack.config.ts'],
+  [
+    'Accounts and background work from start to end',
+    'exec',
+    'playwright',
+    'test',
+    '-c',
+    'playwright.stack.config.ts',
+  ],
 ];
 
 for (const [name, ...args] of STEPS) {

@@ -82,8 +82,12 @@ describe('export', () => {
          and connamespace = 'public'::regnamespace
          and has_any_column_privilege('authenticated', conrelid, 'SELECT')`,
     );
-    const { account, ...tables } = (await exportOf(ALICE)) ?? {};
+    // Files are in the storage, not in a table of ours. See background.test.ts.
+    const data = await exportOf(ALICE);
+    if (!data) throw new Error('No export');
+    const { account, files, ...tables } = data;
     expect(account).toMatchObject({ id: ALICE.userId });
+    expect(files).toEqual([]);
     expect(Object.keys(tables).sort()).toEqual(
       rows.map(({ name }) => name.replace(/^public\./, '')).sort(),
     );

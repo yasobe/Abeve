@@ -1,0 +1,149 @@
+import { createHmac, randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import {
+  API_URL,
+  asOwner,
+  callApi,
+  mailCount,
+  newEmail,
+  setting,
+  signInByApi,
+  type ApiUser,
+} from './local';
+
+const SITE = 'http://localhost:3200';
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+async function runJobs(secret = setting('CRON_SECRET')) {
+  return fetch(`${SITE}/api/jobs/run`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${secret}` },
+  });
+}
+const enqueue = (kind: string, payload: object, userId: string, key: string = randomUUID()) =>
+  asOwner('select public.enqueue_job($1, $2, $3, $4)', [kind, payload, key, userId]);
+const jobsLike = (key: string) =>
+  asOwner('select status, attempts from private.jobs where idempotency_key like $1', [key]);
+
+const upload = (user: ApiUser, path: string, body: Buffer, type: string) =>
+  fetch(`${API_URL}/storage/v1/object/user-files/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: setting('STACK_PUBLISHABLE_KEY'),
+      authorization: `Bearer ${user.token}`,
+      'content-type': type,
+    },
+    body: new Uint8Array(body),
+  });
+const download = (path: string, token?: string) =>
+  fetch(`${API_URL}/storage/v1/object/${token === undefined ? 'public/' : ''}user-files/${path}`, {
+    headers: {
+      apikey: setting('STACK_PUBLISHABLE_KEY'),
+      ...(token !== undefined && { authorization: `Bearer ${token}` }),
+    },
+  });
+
+test('several workers at once send every mail exactly once', async () => {
+  const email = newEmail();
+  const user = await signInByApi(email);
+  const before = await mailCount(email);
+  for (let i = 0; i < 12; i++) await enqueue('email.send', { template: 'welcome' }, user.id);
+
+  const answers = await Promise.all([runJobs(), runJobs(), runJobs(), runJobs()]);
+  expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 200]);
+  await expect.poll(() => mailCount(email)).toBe(before + 12);
+  await runJobs();
+  expect(await mailCount(email)).toBe(before + 12);
+});
+
+test('nobody runs the jobs without the secret', async () => {
+  expect((await runJobs('wrong')).status).toBe(401);
+  expect((await fetch(`${SITE}/api/jobs/run`)).status).toBe(405);
+});
+
+test('a notification reaches a phone only while the person is signed in there', async () => {
+  const user = await signInByApi();
+  const token = randomUUID();
+  const register = {
+    method: 'POST',
+    token: user.token,
+    body: {
+      device_installation_id: randomUUID(),
+      device_platform: 'ios',
+      device_push_token: `ExponentPushToken[${token}]`,
+    },
+  };
+  expect((await callApi('/rest/v1/rpc/register_device', register)).status).toBe(204);
+  // LOCAL SUBSTITUTE: the local provider shows notifications in the mailbox.
+  const phone = `ExponentPushToken${token}@push.example.com`;
+
+  await enqueue('push.send', { title: 'Hello', body: 'First' }, user.id);
+  await runJobs();
+  await expect.poll(() => mailCount(phone)).toBe(1);
+
+  await callApi('/auth/v1/logout?scope=local', { method: 'POST', token: user.token });
+  await enqueue('push.send', { title: 'Hello', body: 'Second' }, user.id);
+  await runJobs();
+  expect(await mailCount(phone)).toBe(1);
+});
+
+test('files are limited by type, size and owner, and leave with the account', async () => {
+  const [alice, bob] = [await signInByApi(), await signInByApi()];
+  const photo = `${bob.id}/photo.png`;
+  expect((await upload(bob, photo, PNG, 'image/png')).status).toBe(200);
+
+  const refused = async (answer: Promise<Response>) => {
+    expect((await answer).status).toBeGreaterThanOrEqual(400);
+  };
+  await refused(upload(bob, `${bob.id}/page.html`, Buffer.from('<p>'), 'text/html'));
+  await refused(upload(bob, `${bob.id}/big.png`, Buffer.alloc(5 * 1024 * 1024 + 1), 'image/png'));
+  await refused(upload(bob, photo, PNG, 'image/png'));
+  await refused(upload(alice, `${bob.id}/planted.png`, PNG, 'image/png'));
+  await refused(download(photo, alice.token));
+  await refused(download(photo));
+  await callApi(`/storage/v1/object/user-files/${photo}`, { method: 'DELETE', token: alice.token });
+  expect((await download(photo, bob.token)).status).toBe(200);
+
+  // A page that says it is a picture gets in, and is removed when its content is checked.
+  const disguised = `${bob.id}/disguised.png`;
+  expect((await upload(bob, disguised, Buffer.from('<script>'), 'image/png')).status).toBe(200);
+  await runJobs();
+  await refused(download(disguised, bob.token));
+  expect((await download(photo, bob.token)).status).toBe(200);
+
+  await callApi('/rest/v1/rpc/delete_my_account', { method: 'POST', token: bob.token });
+  await runJobs();
+  expect(
+    await asOwner('select name from storage.objects where name like $1', [`${bob.id}/%`]),
+  ).toEqual([]);
+});
+
+test('a signed event is accepted once, even when it arrives five times together', async () => {
+  const id = `msg_${randomUUID()}`;
+  const send = (body: string, signedBody = body) => {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const key = Buffer.from(setting('WEBHOOK_SECRET_EXAMPLE').slice(6), 'base64');
+    const signature = createHmac('sha256', key).update(`${id}.${timestamp}.${signedBody}`);
+    return fetch(`${SITE}/api/webhooks/example`, {
+      method: 'POST',
+      headers: {
+        'webhook-id': id,
+        'webhook-timestamp': timestamp,
+        'webhook-signature': `v1,${signature.digest('base64')}`,
+      },
+      body,
+    });
+  };
+  const body = JSON.stringify({ type: 'item.created' });
+  expect((await send('{"type":"item.deleted"}', body)).status).toBe(401);
+  expect(await jobsLike(`webhook:example:${id}`)).toEqual([]);
+
+  const answers = await Promise.all(Array.from({ length: 5 }, () => send(body)));
+  expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 200, 200]);
+  const results = await Promise.all(
+    answers.map(async (answer) => ((await answer.json()) as { duplicate: boolean }).duplicate),
+  );
+  expect(results.filter((isDuplicate) => !isDuplicate)).toHaveLength(1);
+  await runJobs();
+  expect(await jobsLike(`webhook:example:${id}`)).toEqual([{ status: 'done', attempts: 1 }]);
+});

@@ -1,15 +1,29 @@
-import type { AuthService } from '@repo/shared';
+import type { AuthService, NotificationService, PushAccess } from '@repo/shared';
 import { useState } from 'react';
-import { ActionButton, Page, Paragraph, Problem, useAction } from './form';
+import { ActionButton, Notice, Page, Paragraph, Problem, useAction } from './form';
 
 interface AccountScreenProps {
   auth: AuthService;
   email: string;
+  notifications: NotificationService | null;
   saveTextFile: (name: string, text: string) => Promise<void>;
   onBack: () => void;
 }
 
-export function AccountScreen({ auth, email, saveTextFile, onBack }: AccountScreenProps) {
+const PUSH_SENTENCES: Record<PushAccess['status'], string> = {
+  on: 'ההתראות פועלות בטלפון הזה.',
+  blocked: 'ההתראות חסומות. אפשר להפעיל אותן בהגדרות של הטלפון.',
+  unavailable: 'ההתראות עוד לא מחוברות בגרסה הזאת.',
+};
+
+export function AccountScreen({
+  auth,
+  email,
+  notifications,
+  saveTextFile,
+  onBack,
+}: AccountScreenProps) {
+  const [push, setPush] = useState<PushAccess['status'] | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const { isBusy, problem, run } = useAction();
 
@@ -43,6 +57,18 @@ export function AccountScreen({ auth, email, saveTextFile, onBack }: AccountScre
       <Paragraph>{email}</Paragraph>
       {problem !== null && <Problem>{problem}</Problem>}
       <ActionButton label="חזרה" onPress={onBack} />
+      {push !== null && <Notice>{PUSH_SENTENCES[push]}</Notice>}
+      {notifications !== null && push !== 'on' && (
+        <ActionButton
+          disabled={isBusy}
+          label="הפעלת התראות"
+          onPress={() =>
+            void run(async () => {
+              setPush(await notifications.register({ ask: true }));
+            })
+          }
+        />
+      )}
       <ActionButton
         disabled={isBusy}
         label="הורדת המידע שלי"

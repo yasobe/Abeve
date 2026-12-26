@@ -13,6 +13,7 @@ export default function AccountRoute() {
     <AccountScreen
       auth={services.auth}
       email={session.user.email}
+      notifications={services.notifications}
       onBack={() => {
         router.dismissTo('/');
       }}

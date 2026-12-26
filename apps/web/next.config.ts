@@ -15,7 +15,7 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
-  transpilePackages: ['@repo/shared', '@repo/ui'],
+  transpilePackages: ['@repo/server', '@repo/shared', '@repo/ui'],
   headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),
 };
 
