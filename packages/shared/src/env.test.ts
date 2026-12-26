@@ -44,7 +44,7 @@ describe('loadConfig', () => {
 
   it.each([undefined, '', 'prod'])('rejects the environment name %j', (appEnv) => {
     expect(() => load({ appEnv })).toThrow(
-      'TEST_APP_ENV must be one of: development, staging, production',
+      'TEST_APP_ENV must be one of: development, demo, staging, production',
     );
   });
 

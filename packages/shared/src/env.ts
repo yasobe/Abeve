@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-const appEnvSchema = z.enum(['development', 'demo', 'staging', 'production']);
+export const APP_ENVS = ['development', 'demo', 'staging', 'production'] as const;
+const appEnvSchema = z.enum(APP_ENVS);
 
 /** `demo` is a test version on the internet with sample data only. It never has a server. */
 export type AppEnv = z.infer<typeof appEnvSchema>;

@@ -30,6 +30,7 @@ One package only: `pnpm --filter @repo/shared test`.
 
 - `apps/mobile`: Expo app. Screens are in `src/app` (Expo Router).
 - `apps/web`: Next.js website and dashboard. `/dashboard` answers 404 to anyone who is not an admin with two steps.
+  `/project` and `/learn` show the documents of `docs`. A document that does not fit, or contradicts another, fails the tests.
 - `packages/shared`: rules, types, environment checks and data access. No React, no platform code.
 - `packages/server`: background jobs, mail, notifications, files and webhooks. Runs only on the server, through `apps/web/src/app/api`.
 - `packages/ui`: design tokens and components. `x.tsx` is for web (`@repo/ui`), `x.native.tsx` is for mobile (`@repo/ui/native`).

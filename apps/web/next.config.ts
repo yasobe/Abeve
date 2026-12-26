@@ -19,6 +19,8 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // The project site shows the documents in `docs`. They are read as text, during the build.
+  turbopack: { rules: { '*.md': { type: 'raw' } } },
   transpilePackages: ['@repo/server', '@repo/shared', '@repo/ui'],
   headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),
 };

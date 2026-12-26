@@ -45,6 +45,43 @@ const PAGES = {
     const page = await import('../src/app/dashboard/jobs/page');
     return { open: () => page.default(props), title: page.generateMetadata };
   },
+  project: async () => {
+    const page = await import('../src/app/project/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  stages: async () => {
+    const page = await import('../src/app/project/stages/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  tasks: async () => {
+    const page = await import('../src/app/project/tasks/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  control: async () => {
+    const page = await import('../src/app/project/control/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  lessons: async () => {
+    const page = await import('../src/app/learn/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  'one lesson': async () => {
+    const page = await import('../src/app/learn/[lesson]/page');
+    const lesson = { params: Promise.resolve({ lesson: 'app' }) };
+    return { open: () => page.default(lesson), title: () => page.generateMetadata(lesson) };
+  },
+  map: async () => {
+    const page = await import('../src/app/learn/map/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  glossary: async () => {
+    const page = await import('../src/app/learn/glossary/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  practice: async () => {
+    const page = await import('../src/app/learn/practice/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
 };
 const PAGE_LIST = Object.entries(PAGES);
 
@@ -90,6 +127,11 @@ describe.each(['staging', 'production'])('without a session in %s', (appEnv) => 
     await expect(actions[name](input)).rejects.toThrow(NOT_FOUND);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+});
+
+it('every page that needs an admin is tested here', () => {
+  const pages = import.meta.glob('../src/app/{dashboard,project,learn}/**/page.tsx');
+  expect(PAGE_LIST).toHaveLength(Object.keys(pages).length);
 });
 
 it('every action that exists is tested here', async () => {
@@ -155,6 +197,18 @@ describe('with a session', () => {
     const { open } = await PAGES.home();
     await expect(open()).resolves.toBeTruthy();
     expect(requestedPath(1)).toBe('/rest/v1/items');
+  });
+
+  it('opens the project site for an admin, and asks nothing else', async () => {
+    fetchSpy.mockImplementation(() => Promise.resolve(answer(true)));
+    for (const name of ['project', 'tasks', 'one lesson'] as const) {
+      const { open, title } = await PAGES[name]();
+      await expect(open()).resolves.toBeTruthy();
+      expect(await title()).toHaveProperty('title');
+    }
+    expect(fetchSpy.mock.calls.every((_call, i) => requestedPath(i)?.endsWith('is_admin'))).toBe(
+      true,
+    );
   });
 
   it('refuses a value that does not fit, also from an admin', async () => {

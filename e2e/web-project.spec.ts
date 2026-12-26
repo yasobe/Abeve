@@ -1,0 +1,306 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expectAccessible } from './accessibility';
+
+/** The documents themselves, so the site is compared with them and not with a copy. */
+const document = (path: string) => readFileSync(join(import.meta.dirname, '../docs', path), 'utf8');
+const stages = [...document('STATUS.md').matchAll(/^\| (\d+) \| ([^|]+) \| ([^|]+) \|/gm)].map(
+  ([, number = '', name = '', state = '']) => ({ number, name, state }),
+);
+const tasks = document('HUMAN-TASKS.md')
+  .split(/^### /m)
+  .slice(1)
+  .map((text) => ({
+    number: /^\d+/.exec(text)?.[0] ?? '',
+    title: /^\d+\. (.+)$/m.exec(text)?.[1]?.replaceAll('`', '') ?? '',
+    isDone: text.includes('**מצב:** בוצעה'),
+    isPhone: text.includes('**אפשר מהאייפון:** כן'),
+  }));
+const open = tasks.filter(({ isDone }) => !isDone);
+
+const PAGES = [
+  ['/project', 'project'],
+  ['/project/stages', 'project-stages'],
+  ['/project/tasks', 'project-tasks'],
+  ['/project/control', 'project-control'],
+  ['/learn', 'learn'],
+  ['/learn/website', 'learn-lesson'],
+  ['/learn/map', 'learn-map'],
+  ['/learn/glossary', 'learn-glossary'],
+  ['/learn/practice', 'learn-practice'],
+] as const;
+
+/** A value inside a sentence has marks around it that nobody sees, and keep its direction. */
+const put = (value: number | string) => `\u2068${value}\u2069`;
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const task = (page: Page, number: string) => page.locator(`#task-${number}`);
+const region = (page: Page, name: string) =>
+  page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) });
+
+test('the first screen says what waits, where we are and what is next', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'מצב הפרויקט' }).click();
+  await expect(page.getByRole('heading', { name: 'מצב הפרויקט', level: 1 })).toBeVisible();
+
+  // What needs an action is first.
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('מחכה לך עכשיו');
+  const [first] = open;
+  await expect(region(page, 'מחכה לך עכשיו').getByRole('listitem').first()).toContainText(
+    first?.title ?? 'no task',
+  );
+  await expect(
+    page.getByRole('link', { name: `לכל המשימות. פתוחות: ${put(open.length)}` }),
+  ).toBeVisible();
+
+  const merged = stages.filter(({ state }) => state === 'מוזגה');
+  const current = stages.find(({ state }) => state !== 'מוזגה');
+  await expect(region(page, 'איפה אנחנו')).toContainText(current?.name ?? 'no stage');
+  const progress = page.getByRole('progressbar');
+  await expect(progress).toHaveAttribute('value', String(merged.length));
+  await expect(progress).toHaveAttribute('max', String(stages.length));
+  await expect(page.getByRole('heading', { name: 'הצעד הבא' })).toBeVisible();
+  await expect(region(page, 'מה חסום').getByRole('listitem')).not.toHaveCount(0);
+  // The date is the one in the document.
+  const [, date = ''] = /^עודכן: \d{4}-\d{2}-(\d{2})$/m.exec(document('STATUS.md')) ?? [];
+  await expect(page.getByText(`מקור: ${put('docs/STATUS.md')}`).first()).toContainText(
+    String(Number(date)),
+  );
+
+  // The two places for a manager say what the difference is.
+  await expect(page.getByText('את האנשים שמשתמשים באפליקציה מנהלים במקום אחר')).toBeVisible();
+  await page.getByRole('link', { name: 'דשבורד' }).click();
+  await expect(page.getByText('את התקדמות הפיתוח רואים במקום אחר')).toBeVisible();
+});
+
+test('every stage is there, with what was checked and where to read more', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/project/stages');
+  for (const { number, name, state } of stages) {
+    const stage = page.locator(`#stage-${number}`);
+    await expect(stage.getByRole('heading', { level: 2 })).toContainText(name);
+    if (state === 'מתוכננת') {
+      await expect(stage).toContainText('העבודה עוד לא התחילה');
+      continue;
+    }
+    await stage.getByText('מה נבנה ומה נבדק').click();
+    await expect(stage.getByRole('heading', { name: 'מה לא נבדק' })).toBeVisible();
+    const lesson = await stage.getByRole('link', { name: 'לשיעור' }).getAttribute('href');
+    expect((await request.get(lesson ?? '')).status(), lesson ?? '').toBe(200);
+  }
+});
+
+test('every link inside the site leads to a page, and to a place in it', async ({
+  page,
+  request,
+}) => {
+  test.slow();
+  const seen = new Set<string>();
+  const waiting = PAGES.map(([path]): string => path);
+  while (waiting.length > 0) {
+    const path = waiting.pop() ?? '';
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const answer = await request.get(path);
+    expect(answer.status(), path).toBe(200);
+    if (!/^\/(project|learn)/.test(path)) continue;
+    const links = [...(await answer.text()).matchAll(/href="(\/(?:project|learn)[^"]*)"/g)];
+    waiting.push(...links.map(([, href = '']) => href.replace(/#.*$/, '')));
+  }
+  expect(seen.size).toBeGreaterThan(25);
+
+  await page.goto('/project');
+  const anchors = await page
+    .locator('a[href*="#task-"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')?.split('#')[1] ?? ''));
+  await page.goto('/project/tasks');
+  for (const id of new Set(anchors)) await expect(page.locator(`#${id}`)).toHaveCount(1);
+});
+
+test('a task says why, how and what it opens, and the list can be filtered', async ({ page }) => {
+  await page.goto('/project/tasks');
+  const found = page.getByRole('status').filter({ hasText: 'מוצגות' });
+  await expect(found).toHaveText(`מוצגות: ${put(open.length)}`);
+
+  const first = task(page, '23');
+  await expect(first).toContainText('אפשר מהאייפון');
+  await first.getByText('צעדים, פרטים והערה').click();
+  await expect(first.getByRole('heading', { name: 'צעדים' })).toBeVisible();
+  await expect(first).toContainText('שום דבר. אפשר להתחיל.');
+  await expect(first.getByRole('link', { name: `משימה ${put(24)}` })).toBeVisible();
+  await expect(
+    task(page, '24')
+      .getByRole('link', { name: `משימה ${put(23)}` })
+      .first(),
+  ).toBeVisible();
+
+  await page.getByLabel('מאיפה').selectOption({ label: 'רק מה שאפשר מהאייפון' });
+  await expect(found).toHaveText(`מוצגות: ${put(open.filter(({ isPhone }) => isPhone).length)}`);
+  await page.getByLabel('מה להציג').selectOption({ label: 'אפשר לעשות עכשיו' });
+  await expect(task(page, '23')).toBeVisible();
+  await expect(task(page, '24')).toHaveCount(0);
+  await page.getByLabel('מה להציג').selectOption({ label: 'מחכות למשימה אחרת' });
+  await expect(task(page, '23')).toHaveCount(0);
+  await expect(task(page, '24')).toBeVisible();
+  await page.getByLabel('מה להציג').selectOption({ label: 'בוצעו' });
+  await expect(task(page, '1')).toBeVisible();
+
+  // Nothing fits, and there is a way back.
+  await page.getByLabel('מה להציג').selectOption({ label: 'סימנתי שעשיתי' });
+  await expect(page.getByText('אין משימות שמתאימות לסינון הזה.')).toBeVisible();
+  await button(page, 'כל הפתוחות').click();
+  await expect(found).toHaveText(`מוצגות: ${put(open.length)}`);
+});
+
+test('a mark and a note stay on this device', async ({ page }) => {
+  await page.goto('/project/tasks');
+  await expect(page.getByRole('note').filter({ hasText: 'הם לא מעדכנים את Claude' })).toBeVisible();
+  const first = task(page, '23');
+  await first.getByRole('button', { name: 'עשיתי' }).click();
+  await first.getByText('צעדים, פרטים והערה').click();
+  await first.getByLabel('ההערה שלי').fill('לבדוק מחר');
+
+  await page.reload();
+  await expect(first).toContainText('סימנת שעשית');
+  await expect(first).toContainText('לבדוק מחר');
+  await page.goto('/project');
+  await expect(region(page, 'מחכה לך עכשיו').getByText('סימנת שעשית')).toHaveCount(1);
+
+  await page.goto('/project/tasks');
+  await first.getByRole('button', { name: 'ביטול הסימון' }).click();
+  await page.reload();
+  await expect(first).toContainText('לבדוק מחר');
+  await expect(first).not.toContainText('סימנת שעשית');
+});
+
+test('says so when the browser refuses to keep a mark, and starts again from broken data', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('project.tasks', '{"23":{"done":"yes"}}');
+    localStorage.setItem('learn.finished', 'not json');
+  });
+  await page.goto('/learn');
+  await expect(page.getByText(`סיימת ${put(0)} מתוך`)).toBeVisible();
+  await page.goto('/project/tasks');
+  const first = task(page, '23');
+  await expect(first.getByRole('button', { name: 'עשיתי' })).toBeVisible();
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await first.getByRole('button', { name: 'עשיתי' }).click();
+  await expect(first.getByRole('alert')).toContainText('הדפדפן לא הצליח לשמור');
+  await expect(first).not.toContainText('סימנת שעשית');
+});
+
+test('the control screen says what is known, and never hides what is not', async ({ page }) => {
+  await page.goto('/project/control');
+  const services = region(page, 'שירותים').getByRole('listitem');
+  await expect(services).toHaveCount(
+    (document('SYSTEM-MAP.md').split('## שירותים')[1]?.split('\n## ')[0] ?? '')
+      .split('\n')
+      .filter((line) => line.startsWith('|')).length - 2,
+  );
+  for (const name of ['פיתוח', 'הדגמה', 'ניסוי', 'ייצור']) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  for (const name of ['ידוע ולא תוקן', 'סיכוני אבטחה פתוחים', 'מה לא נבדק באבטחה']) {
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+  }
+  // What nobody checked has a word of its own.
+  await expect(region(page, 'בדיקות').getByText('לא נבדק').first()).toBeVisible();
+  await expect(page.getByText(/^מקור: .docs\/.+ עודכן: .\d/)).toHaveCount(5);
+});
+
+test('a finished lesson is counted, also after the page is opened again', async ({ page }) => {
+  await page.goto('/learn');
+  const finished = (count: number) =>
+    `סיימת ${put(count)} מתוך ${put(21)} שיעורים. נשארו ${put(21 - count)}.`;
+  const progress = page.getByRole('status').filter({ hasText: 'סיימת' });
+  await expect(progress).toHaveText(finished(0));
+  await page.getByRole('main').getByRole('listitem').first().getByRole('link').click();
+  await expect(page.getByRole('heading', { name: 'איך להסביר ב-30 שניות' })).toBeVisible();
+
+  const question = page.locator('details').first();
+  await expect(question.getByRole('paragraph').last()).toBeHidden();
+  await question.locator('summary').click();
+  await expect(question.getByRole('paragraph').last()).toBeVisible();
+
+  await button(page, 'סיימתי את השיעור').click();
+  await expect(button(page, 'לסמן שלא סיימתי')).toBeVisible();
+  await page.goto('/learn');
+  await expect(progress).toHaveText(finished(1));
+  await page.reload();
+  await expect(progress).toHaveText(finished(1));
+});
+
+test('the map opens the lesson of a part, also from the keyboard', async ({ page }) => {
+  await page.goto('/learn/map');
+  // A screen reader hears a list of links, and not a drawing.
+  const part = page.getByRole('main').getByRole('listitem').getByRole('link').first();
+  await expect(part).toHaveAccessibleName(/\S/);
+  await part.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/learn\/[a-z-]+$/);
+  await expect(page.getByRole('heading', { name: 'מה זה', exact: true })).toBeVisible();
+
+  await page.goto('/learn/map');
+  await expect(
+    page.getByRole('heading', { name: 'הדרך של שינוי אחד, מהרעיון עד המשתמש' }),
+  ).toBeVisible();
+  expect(await page.locator('ol.numbered > li').count()).toBeGreaterThanOrEqual(5);
+});
+
+test('a word is found in the glossary, and a missing one is explained', async ({ page }) => {
+  await page.goto('/learn/glossary');
+  const search = page.getByLabel('חיפוש מילה');
+  await search.fill('ci');
+  await expect(page.getByRole('main').getByRole('listitem').first()).toContainText('CI');
+  await search.fill('אבגדה');
+  await expect(page.getByText('המילה הזאת לא במילון')).toBeVisible();
+  await button(page, 'ניקוי החיפוש').click();
+  await expect(page.getByRole('main').getByRole('listitem')).not.toHaveCount(0);
+});
+
+test('there is a script of five minutes, and questions to practise', async ({ page }) => {
+  await page.goto('/learn/practice');
+  await expect(page.getByRole('heading', { name: /^דקה \d/ })).toHaveCount(5);
+  const question = page.locator('details').first();
+  await question.locator('summary').click();
+  await expect(question.getByRole('paragraph').first()).toBeVisible();
+});
+
+test('a lesson that does not exist is not found', async ({ page }) => {
+  for (const name of ['nothing', 'toString', '99']) {
+    expect((await page.goto(`/learn/${name}`))?.status()).toBe(404);
+  }
+});
+
+for (const locale of ['he', 'en'] as const) {
+  test(`everyone can use every screen of the project site, ${locale}`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    test.setTimeout(240_000);
+    await context.addCookies([{ name: 'locale', value: locale, url: baseURL ?? '' }]);
+    for (const [path, name] of PAGES) {
+      await page.goto(path);
+      const content = page.getByText('The content is in Hebrew only.');
+      await expect(content).toHaveCount(locale === 'en' ? 1 : 0);
+      // With everything that is folded, because that is most of the text.
+      await expectAccessible(page, { name });
+      await page.locator('details').evaluateAll((all) => {
+        for (const one of all) one.setAttribute('open', '');
+      });
+      await expectAccessible(page, name === 'project-tasks' ? { name: `${name}-open` } : {});
+    }
+    await page.goto('/learn/glossary');
+    await page.getByRole('main').getByRole('textbox').fill('qqqq');
+    await expectAccessible(page, { name: 'learn-glossary-empty' });
+  });
+}

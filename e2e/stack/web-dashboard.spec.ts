@@ -127,12 +127,25 @@ test('an admin does everything, and the same requests are refused to everyone el
   await asOwner('update auth.users set banned_until = null where id = $1', [id]);
   await asOwner(`update private.jobs set status = 'dead' where id = $1`, [JOB]);
   const before = await state();
-  const paths = ['', '/users', `/users/${id}`, '/switches', '/log', '/jobs'];
+  const projectPaths = [
+    ...['', '/stages', '/tasks', '/control'].map((path) => `/project${path}`),
+    ...['', '/app', '/01', '/map', '/glossary', '/practice'].map((path) => `/learn${path}`),
+  ];
+  const paths = [
+    ...['', '/users', `/users/${id}`, '/switches', '/log', '/jobs'].map(
+      (path) => `/dashboard${path}`,
+    ),
+    ...projectPaths,
+  ];
+  // An admin with two steps reads the project site.
+  for (const path of projectPaths) {
+    expect((await page.request.get(path)).status(), path).toBe(200);
+  }
   for (const context of [guest, user, oneStep]) {
     for (const path of paths) {
-      const answer = await context.request.get(`/dashboard${path}`);
+      const answer = await context.request.get(path);
       expect(answer.status(), path).toBe(404);
-      expect(await answer.text()).not.toContain('דשבורד');
+      expect(await answer.text()).not.toMatch(/דשבורד|מצב הפרויקט|שיעורים/);
     }
     for (const { url, headers, body } of actions) {
       const answer = await context.request.post(url, {

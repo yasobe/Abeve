@@ -121,3 +121,116 @@ body:has(main.wide) header {
 .facts dd {
   margin: 0;
 }
+
+/* One thing under the other with a line between, for a screen that is read and not only looked at. */
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines > li {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--border);
+  /* The menu does not cover the task that a link leads to. */
+  scroll-margin-block-start: 16px;
+}
+
+.lines > li:target {
+  padding-inline-start: 12px;
+  border-inline-start: 4px solid var(--accent);
+}
+
+.lines h2,
+.lines h3,
+.lines p {
+  margin-block: 0 4px;
+}
+
+.lines h2,
+.lines h3 {
+  font-size: 1.125rem;
+}
+
+.numbered {
+  counter-reset: step;
+}
+
+.numbered > li {
+  counter-increment: step;
+}
+
+.numbered > li::before {
+  content: counter(step) '.';
+  margin-inline-end: 8px;
+  font-weight: bold;
+}
+
+/* One layer of the map stands on the next one. */
+.layer {
+  margin-block: 8px;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.layer .lines > li:last-child {
+  border-block-end: 0;
+}
+
+.tag {
+  display: inline-block;
+  padding-inline: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.tag[data-tone='attention'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.tag[data-tone='unknown'] {
+  border-style: dashed;
+  border-color: var(--textMuted);
+}
+
+summary {
+  min-height: 48px;
+  align-content: center;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--accent);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+/* A name with a hyphen that breaks in the middle of a Hebrew line is read in the wrong order. */
+code {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* A command is longer than a phone is wide. A part that scrolls alone is lost without a finger. */
+pre {
+  white-space: pre-wrap;
+}
