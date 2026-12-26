@@ -2,7 +2,7 @@
 -- Sign in as one of these addresses, and read the code in Mailpit: http://localhost:54324
 do $$
 begin
-  if exists (select 1 from auth.users where email is null or email not like '%example.com') then
+  if exists (select 1 from auth.users where email is null or email !~ '@([a-z0-9-]+[.])*example[.]com$') then
     raise exception 'seed.sql is for local development only, and this database has real users';
   end if;
 end;
@@ -10,11 +10,13 @@ $$;
 
 insert into auth.users (
   instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-  confirmation_token, recovery_token, email_change_token_new, email_change
+  -- The sign-in server cannot read a user when one of these is empty.
+  created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
 )
 select
   '00000000-0000-0000-0000-000000000000', id::uuid, 'authenticated', 'authenticated', email, now(),
-  '{"provider": "email", "providers": ["email"]}', jsonb_build_object('locale', locale), '', '', '', ''
+  '{"provider": "email", "providers": ["email"]}', jsonb_build_object('locale', locale),
+  now(), now(), '', '', '', ''
 from (values
   ('10000000-0000-4000-8000-000000000001', 'user-a@example.com', 'he'),
   ('10000000-0000-4000-8000-000000000002', 'user-b@example.com', 'en'),

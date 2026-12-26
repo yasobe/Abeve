@@ -92,13 +92,23 @@ describe('sample data', () => {
   const load = async () => db.exec(await readFile(new URL('../seed.sql', import.meta.url), 'utf8'));
 
   it('refuses to load next to real users', async () => {
-    await db.query(`update auth.users set email = 'someone@real.test' where id = $1`, [
-      ALICE.userId,
-    ]);
-    await expect(load()).rejects.toThrow('local development only');
+    for (const email of ['someone@real.test', 'someone@real-example.com']) {
+      await db.query('update auth.users set email = $2 where id = $1', [ALICE.userId, email]);
+      await expect(load(), email).rejects.toThrow('local development only');
+    }
     await db.query(`update auth.users set email = 'alice@test.example.com' where id = $1`, [
       ALICE.userId,
     ]);
+  });
+
+  it('fills everything that the sign-in server reads', async () => {
+    await load();
+    const { rows } = await db.query(
+      `select 1 from auth.users where id::text like '10000000-%' and (created_at is null
+         or updated_at is null or confirmation_token is null or recovery_token is null
+         or email_change_token_new is null or email_change is null)`,
+    );
+    expect(rows).toEqual([]);
   });
 
   it('loads twice without duplicates, and nobody becomes an admin by it', async () => {
@@ -106,7 +116,7 @@ describe('sample data', () => {
     await load();
     const { rows } = await db.query(
       `select email, count(items.id)::int as items from auth.users
-       left join items on owner_id = users.id where email like '%@example.com' and email not like '%test%'
+       left join items on owner_id = users.id where users.id::text like '10000000-%'
        group by email order by email`,
     );
     expect(rows).toEqual([
