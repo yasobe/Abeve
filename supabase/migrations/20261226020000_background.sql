@@ -296,7 +296,7 @@ begin
     raise exception 'not signed in' using errcode = '28000';
   end if;
   -- An admin may read more than their own rows, so every part is limited to one person.
-  return jsonb_build_object(
+  return private.my_sign_in_data() || jsonb_build_object(
     'account', jsonb_build_object('id', me, 'email', auth.jwt() ->> 'email'),
     'profiles', (select coalesce(jsonb_agg(to_jsonb(t)), '[]') from public.profiles t where t.user_id = me),
     'user_settings', (select coalesce(jsonb_agg(to_jsonb(t)), '[]') from public.user_settings t where t.user_id = me),

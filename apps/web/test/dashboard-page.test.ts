@@ -24,8 +24,10 @@ afterEach(() => {
 
 it.each(['staging', 'production'])('dashboard page is not found in %s', async (appEnv) => {
   vi.stubEnv('NEXT_PUBLIC_APP_ENV', appEnv);
-  const { default: DashboardPage } = await import('../src/app/dashboard/page');
+  const { default: DashboardPage, generateMetadata } = await import('../src/app/dashboard/page');
   await expect(DashboardPage()).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+  // A title would tell that the page exists.
+  expect(await generateMetadata()).toEqual({});
   expect(fetchSpy).not.toHaveBeenCalled();
 });
 

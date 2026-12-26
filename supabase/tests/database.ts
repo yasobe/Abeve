@@ -36,7 +36,12 @@ const SUPABASE_STUB = `
   );
   create table auth.sessions (
     id uuid primary key, user_id uuid not null references auth.users (id) on delete cascade,
-    aal auth.aal_level, not_after timestamptz, created_at timestamptz, updated_at timestamptz
+    aal auth.aal_level, not_after timestamptz, created_at timestamptz, updated_at timestamptz,
+    user_agent text, ip inet
+  );
+  create table auth.audit_log_entries (
+    instance_id uuid, id uuid primary key, payload json, created_at timestamptz,
+    ip_address varchar(64) not null default ''
   );
   create table auth.mfa_factors (
     id uuid primary key, user_id uuid not null references auth.users (id) on delete cascade,

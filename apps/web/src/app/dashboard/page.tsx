@@ -4,7 +4,10 @@ import { colors, ItemCard, radius, spacing } from '@repo/ui';
 import { config } from '@/env';
 import { getDashboardItems } from '@/server/dashboard-items';
 
-export const metadata: Metadata = { title: 'דשבורד' };
+/** The title would also tell everyone else that the page exists. */
+export async function generateMetadata(): Promise<Metadata> {
+  return (await getDashboardItems()) === null ? {} : { title: 'דשבורד' };
+}
 
 // User data must never be baked into the build.
 export const dynamic = 'force-dynamic';
