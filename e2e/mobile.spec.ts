@@ -1,33 +1,145 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from './accessibility';
 
-test('the app starts and shows items', async ({ page }) => {
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true });
+const title = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
+
+async function openAndSkip(page: Page) {
+  await page.goto('/');
+  await button(page, 'דילוג').click();
+  await expect(title(page, 'Items')).toBeVisible();
+}
+
+test('first visit: skip the introduction, change the language, and sign out', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const html = page.locator('html');
 
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(html).toHaveAttribute('dir', 'rtl');
+  await expect(title(page, 'ברוכים הבאים')).toBeVisible();
+  await expect(page.getByText(/טקסט זמני/)).toBeVisible();
+  await button(page, 'דילוג').click();
   await expect(page.getByText('Item ראשון')).toBeVisible();
   await expect(page.getByText(/נתונים זמניים/)).toBeVisible();
+
+  // Hebrew: the first tab is on the right.
+  const xOf = async (name: string) => (await tab(page, name).boundingBox())?.x ?? 0;
+  expect(await xOf('Items')).toBeGreaterThan(await xOf('הגדרות'));
+  await tab(page, 'הגדרות').click();
+  // The navigation stays on the display also when the screen is long.
+  await expect(button(page, 'מחיקת החשבון')).not.toBeInViewport();
+  await expect(tab(page, 'הגדרות')).toBeInViewport({ ratio: 1 });
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(title(page, 'Settings')).toBeVisible();
+  await expect(html).toHaveAttribute('dir', 'ltr');
+  await expect(html).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Settings');
+  expect(await xOf('Items')).toBeLessThan(await xOf('Settings'));
+
+  // The introduction does not come back, and the language stays.
+  await page.goto('/');
+  await expect(title(page, 'Items')).toBeVisible();
+  await expect(html).toHaveAttribute('dir', 'ltr');
+  await tab(page, 'Settings').click();
+  await button(page, 'Sign out').click();
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(tab(page, 'Items')).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/sign-in');
   expect(errors).toEqual([]);
 });
 
 test('a person signs out, signs in with a code, and deletes the account', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'החשבון שלי' }).click();
+  await openAndSkip(page);
+  await tab(page, 'הגדרות').click();
   await expect(page.getByText('sample@example.com')).toBeVisible();
-  await page.getByRole('button', { name: 'יציאה', exact: true }).click();
+  await button(page, 'יציאה').click();
 
   await page.getByLabel('כתובת מייל').fill('someone@example.com');
-  await page.getByRole('button', { name: 'שליחת קוד' }).click();
+  await button(page, 'שליחת קוד').click();
   // LOCAL SUBSTITUTE: without a server no mail is sent, and the screen shows the code.
   await expect(page.getByText(/אין עדיין שרת/)).toContainText('12345678');
   await page.getByLabel('הקוד', { exact: true }).fill('12345678');
-  await page.getByRole('button', { name: 'כניסה', exact: true }).click();
+  await button(page, 'כניסה').click();
   await expect(page.getByText('Item ראשון')).toBeVisible();
 
-  await page.getByRole('button', { name: 'החשבון שלי' }).click();
+  await tab(page, 'הגדרות').click();
   await expect(page.getByText('someone@example.com')).toBeVisible();
-  await page.getByRole('button', { name: 'מחיקת החשבון' }).click();
-  await page.getByRole('button', { name: 'כן, למחוק לתמיד' }).click();
+  await button(page, 'מחיקת החשבון').click();
+  await button(page, 'כן, למחוק לתמיד').click();
   await expect(page.getByLabel('כתובת מייל')).toBeVisible();
 });
+
+test('the display can be dark on a light computer, and stays that way', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openAndSkip(page);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 249)');
+  await tab(page, 'הגדרות').click();
+  await page.getByRole('radio', { name: 'כהה' }).click();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 29)');
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'כהה' })).toBeChecked();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 29)');
+});
+
+test('without internet the app says so, and keeps what was typed', async ({ page, context }) => {
+  await openAndSkip(page);
+  await button(page, 'Item חדש').click();
+  await expect(page.getByLabel('שם', { exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await expect(page.getByText(/אין חיבור לאינטרנט/)).toBeVisible();
+  await page.getByLabel('שם', { exact: true }).fill('עוד לא גמרתי');
+  await context.setOffline(false);
+  await expect(page.getByText(/אין חיבור לאינטרנט/)).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByLabel('שם', { exact: true })).toHaveValue('עוד לא גמרתי');
+  await button(page, 'שמירה').click();
+  await expect(title(page, 'Items')).toBeVisible();
+  await expect(page.getByText('עוד לא גמרתי')).toBeVisible();
+  await button(page, 'Item חדש').click();
+  await expect(page.getByLabel('שם', { exact: true })).toHaveValue('');
+});
+
+for (const language of ['עברית', 'English']) {
+  test(`every screen can be used by everyone, ${language}`, async ({ page }) => {
+    const isHebrew = language === 'עברית';
+    const say = (hebrew: string, english: string) => (isHebrew ? hebrew : english);
+    await page.goto('/');
+    if (!isHebrew) await button(page, language).click();
+    await expect(title(page, say('ברוכים הבאים', 'Welcome'))).toBeVisible();
+    await expectAccessible(page);
+    await button(page, say('דילוג', 'Skip')).click();
+    await expect(page.getByText('Item ראשון')).toBeVisible();
+    await expectAccessible(page);
+
+    await button(page, say('Item חדש', 'New item')).click();
+    await button(page, say('שמירה', 'Save')).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expectAccessible(page);
+    await button(page, say('חזרה', 'Back')).click();
+
+    await tab(page, say('הגדרות', 'Settings')).click();
+    await expect(page.getByRole('switch').first()).toBeVisible();
+    await expectAccessible(page);
+    await button(page, say('מחיקת החשבון', 'Delete account')).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectAccessible(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await button(page, say('יציאה', 'Sign out')).click();
+    await expect(page.getByLabel(say('כתובת מייל', 'Email address'))).toBeVisible();
+    await expectAccessible(page);
+    await page.getByLabel(say('כתובת מייל', 'Email address')).fill('someone@example.com');
+    await button(page, say('שליחת קוד', 'Send code')).click();
+    await expect(page.getByLabel(say('הקוד', 'Code'), { exact: true })).toBeVisible();
+    await expectAccessible(page);
+
+    // The local server has no page for a wrong address. test/navigation.test.tsx opens a real one.
+    await page.goto('/+not-found');
+    await expect(title(page, say('הדף לא נמצא', 'Page not found'))).toBeVisible();
+    await expectAccessible(page);
+  });
+}

@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { openApp } from './app';
 import { API_URL, callApi, codeFrom, LIMITED_SIGN_IN_URL, newEmail } from './local';
 
 /** What `rate_limit` in supabase/config.jsonc allows from one network address in five minutes. */
@@ -27,7 +28,7 @@ test('guessing codes is stopped, and the app says why', async ({ page }) => {
       headers: { ...route.request().headers(), 'x-forwarded-for': attacker },
     }),
   );
-  await page.goto('/');
+  await openApp(page);
   await page.getByLabel('כתובת מייל').fill(email);
   await page.getByRole('button', { name: 'שליחת קוד' }).click();
   const code = await codeFrom(email);

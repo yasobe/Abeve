@@ -95,7 +95,7 @@
 **מתי:** אחרי משימה 12, בכל פרויקט (ניסוי וייצור).
 
 1. **Authentication**, ואז **Sign In / Providers**, ואז **Email**: ודא ש-**Confirm email** פעיל. ב-**Email OTP expiration** כתוב `600`, ובאורך הקוד `8`.
-2. **Authentication**, ואז **Emails**, ואז **Templates**: פתח את **Confirm sign up**, והדבק את התוכן של `supabase/templates/sign-in-code.html`. בנושא כתוב `קוד הכניסה שלך`. עשה אותו דבר ב-**Magic link or OTP**. שתי התבניות חייבות להיות זהות, כדי שהמייל לא יגלה אם יש כבר חשבון.
+2. **Authentication**, ואז **Emails**, ואז **Templates**: פתח את **Confirm sign up**, והדבק את התוכן של `supabase/templates/sign-in-code.html`. לנושא העתק את השורה `subject` מ-`supabase/config.jsonc`, כדי שיהיה בשפה של המשתמש. עשה אותו דבר ב-**Magic link or OTP**. שתי התבניות חייבות להיות זהות, כדי שהמייל לא יגלה אם יש כבר חשבון.
 3. **Authentication**, ואז **Rate Limits**: ודא שאימות קודים מוגבל ל-30 בחמש דקות.
 4. **Authentication**, ואז **URL Configuration**: ב-**Site URL** כתוב את כתובת האתר.
 5. **Authentication**, ואז **Multi-Factor**: ודא שאפליקציית אימות (TOTP) פעילה.
@@ -190,6 +190,18 @@
 
 1. הירשם ב-[expo.dev/signup](https://expo.dev/signup).
 2. בטלפון, התקן את **Expo Go** מהחנות.
+
+### 18. לבדוק את האפליקציה בטלפון אמיתי
+
+**למה רק אתה:** צריך טלפון ביד. קורא מסך, מקלדת והחלפת כיוון לא נבדקים בדפדפן.
+**בינתיים:** בדיקות אוטומטיות בדפדפן, ובדיקות של הרכיבים בלי מכשיר.
+**מתי:** אחרי משימה 5. צריך מחשב וטלפון באותה רשת אלחוטית.
+
+1. במחשב, הרץ `pnpm install` ואז `pnpm --filter @repo/mobile dev`. מופיע קוד לסריקה.
+2. סרוק אותו: באייפון עם המצלמה, באנדרואיד מתוך **Expo Go**.
+3. אם Expo Go כותב שהגרסה לא נתמכת, עצור ואמור ל-Claude. תצטרך קובץ התקנה (משימה 6).
+4. עבור על [רשימת הבדיקה](accessibility-checklist.md), שורה אחרי שורה.
+5. כתוב ל-Claude מה לא עבד, ובאיזה טלפון.
 
 ### 6. להחליט על חנויות האפליקציות
 

@@ -30,12 +30,16 @@ flowchart TB
 | אתר ודשבורד | `apps/web` |
 | חוקים, סוגים וגישה לנתונים | `packages/shared` |
 | כניסה וחשבון, החוקים | `packages/shared/src/auth.ts` |
-| מסכי כניסה וחשבון | `apps/mobile/src/app`, `apps/web/src/app/sign-in`, `apps/web/src/app/two-step` |
+| מסכי האפליקציה | `apps/mobile/src/app`. מה שבתוך `(app)` פתוח רק למחובר |
+| מסכי כניסה באתר | `apps/web/src/app/sign-in`, `apps/web/src/app/two-step` |
 | תבנית המייל עם הקוד | `supabase/templates` |
 | בדיקות מקצה לקצה מול Supabase מקומי | `e2e/stack` |
 | משימות, מיילים, התראות, קבצים ואירועים | `packages/server` |
 | הכתובות של שירותי הרקע | `apps/web/src/app/api` |
-| רכיבי מסך | `packages/ui` |
+| רכיבי מסך | `packages/ui`. האתר מייבא `@repo/ui`, האפליקציה `@repo/ui/native` |
+| כל הטקסטים, בשתי שפות | `packages/shared/src/i18n` |
+| לאן חוזרים אחרי כניסה | `packages/shared/src/return-path.ts`. מסך חדש נוסף לרשימה שם |
+| רשימת נגישות לטלפון | [accessibility-checklist.md](accessibility-checklist.md) |
 | מיגרציות, נתוני דוגמה ובדיקות הרשאה | `supabase` |
 | בדיקות ב-GitHub | `.github/workflows/ci.yml` |
 
@@ -76,12 +80,25 @@ flowchart LR
 - מנהל חדש מקבל על זה מייל.
 - פעם ביום נמחקות משימות ישנות.
 
+## מה נשמר במכשיר
+
+| מה | מתי נמחק |
+|---|---|
+| הכניסה לחשבון | ביציאה |
+| שפה, תצוגה, ואם הפתיחה הוצגה | נשאר |
+| טיוטה של Item, לכל משתמש בנפרד | בשמירה, ביציאה ובמחיקת החשבון |
+
+בטלפון זה באחסון המאובטח, ובדפדפן באחסון של הדפדפן. האתר שומר רק את השפה, בעוגייה `locale`.
+
+השפה שנבחרה במכשיר נשלחת גם לחשבון, כדי שהמיילים יגיעו באותה שפה.
+
 ## תחליפים מקומיים
 
 | התחליף | במקום מה |
 |---|---|
 | נתונים בזיכרון (`memory-item-repository.ts`) | שרת, כשלא הוגדר Supabase |
 | משתמש לדוגמה וקוד קבוע (`memory-auth-service.ts`) | שרת כניסה ומייל, כשלא הוגדר Supabase |
+| טקסט זמני במסכי הפתיחה | תוכן של המוצר |
 | Mailpit | שליחת מיילים והתראות אמיתית |
 | מסד בזיכרון (`supabase/tests/database.ts`) | Supabase, בבדיקות המהירות |
 | Supabase ב-Docker (`pnpm check:stack`) | פרויקט Supabase בענן |

@@ -5,7 +5,12 @@ const fetchSpy = vi.fn<typeof fetch>();
 
 let jar: { name: string; value: string }[] = [];
 vi.mock('next/headers', () => ({
-  cookies: () => Promise.resolve({ getAll: () => jar, set: () => undefined }),
+  cookies: () =>
+    Promise.resolve({
+      get: (name: string) => jar.find((cookie) => cookie.name === name),
+      getAll: () => jar,
+      set: () => undefined,
+    }),
 }));
 
 beforeEach(() => {

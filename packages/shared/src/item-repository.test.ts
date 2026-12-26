@@ -55,6 +55,40 @@ describe('memory repository', () => {
   );
 });
 
+describe('saving again after a lost answer', () => {
+  it('keeps one item in memory', async () => {
+    const repository = createMemoryItemRepository();
+    await repository.create({ id: ROW.id, title: 'a' });
+    await repository.create({ id: ROW.id, title: 'a' });
+    expect((await repository.list()).map(({ id, title }) => ({ id, title }))).toEqual([
+      { id: ROW.id, title: 'a' },
+    ]);
+  });
+
+  it('returns the row that the first attempt created', async () => {
+    const methods: string[] = [];
+    const client = createClient<Database>('https://example.supabase.co', 'sb_publishable_example', {
+      auth: { persistSession: false },
+      global: {
+        fetch: (input, init) => {
+          const { method, url } = new Request(input, init);
+          methods.push(`${method} ${new URL(url).searchParams.get('id') ?? ''}`);
+          const isInsert = method === 'POST';
+          return Promise.resolve(
+            new Response(JSON.stringify(isInsert ? { code: '23505' } : ROW), {
+              status: isInsert ? 409 : 200,
+              headers: { 'content-type': 'application/json' },
+            }),
+          );
+        },
+      },
+    });
+    const item = await createSupabaseItemRepository(client).create({ id: ROW.id, title: 'Item' });
+    expect(item.id).toBe(ROW.id);
+    expect(methods).toEqual(['POST ', `GET eq.${ROW.id}`]);
+  });
+});
+
 describe('supabase repository', () => {
   it('maps rows to items', async () => {
     const { client, requests } = clientReturning(200, [ROW]);

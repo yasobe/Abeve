@@ -1,30 +1,33 @@
-import type { Platform } from '@repo/shared';
+import {
+  createTranslate,
+  DEFAULT_LOCALE,
+  directionOf,
+  type Locale,
+  type Platform,
+  type ThemeChoice,
+} from '@repo/shared';
+import { reloadAppAsync } from 'expo';
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 import { File, Paths } from 'expo-file-system';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
+import * as Network from 'expo-network';
 import * as SecureStore from 'expo-secure-store';
 import * as Sharing from 'expo-sharing';
+import * as SystemUI from 'expo-system-ui';
 import * as WebBrowser from 'expo-web-browser';
-import { AppState, Platform as Phone } from 'react-native';
-import { createChunkedStorage } from './chunked-storage';
-
-// Never copied to another phone, not even in a backup.
-const options: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
-};
+import { Appearance, AppState, I18nManager, Platform as Phone } from 'react-native';
+import { alignDirection } from './direction';
+import { preferences } from './preferences-store';
+import { secureStorage, secureStoreOptions as options, storage } from './storage.native';
 
 const INSTALLATION_KEY = 'installation-id';
 
 export const platform: Platform = {
   returnsToPage: false,
   returnTo: Linking.createURL('sign-in'),
-  sessionStorage: createChunkedStorage({
-    getItemAsync: (key) => SecureStore.getItemAsync(key, options),
-    setItemAsync: (key, value) => SecureStore.setItemAsync(key, value, options),
-    deleteItemAsync: (key) => SecureStore.deleteItemAsync(key, options),
-  }),
+  sessionStorage: secureStorage,
   openSignInPage: async (url, returnTo) => {
     const result = await WebBrowser.openAuthSessionAsync(url, returnTo);
     return result.type === 'success' ? result.url : null;
@@ -38,7 +41,10 @@ export const platform: Platform = {
       // Android shows nothing without a channel.
       if (Phone.OS === 'android') {
         await Notifications.setNotificationChannelAsync('default', {
-          name: 'כללי',
+          // Shown in the settings of the phone.
+          name: createTranslate(preferences.get()?.locale ?? DEFAULT_LOCALE)(
+            'settings.push.channel',
+          ),
           importance: Notifications.AndroidImportance.DEFAULT,
         });
       }
@@ -77,4 +83,44 @@ export function onAppActive(run: (isActive: boolean) => void): () => void {
   return () => {
     subscription.remove();
   };
+}
+
+/** Reports the connection now, and every time it changes. Returns a function that stops it. */
+export function onConnectionChange(run: (isOnline: boolean) => void): () => void {
+  const report = ({ isConnected, isInternetReachable }: Network.NetworkState) => {
+    // When the phone does not know, the app tries.
+    run(isConnected !== false && isInternetReachable !== false);
+  };
+  const subscription = Network.addNetworkStateListener(report);
+  Network.getNetworkStateAsync().then(report, (error: unknown) => {
+    console.error('Reading the network state failed', error);
+  });
+  return () => {
+    subscription.remove();
+  };
+}
+
+/** The direction of a phone app is read once at startup, so changing it starts the app again. */
+export function applyLocale(locale: Locale): void {
+  alignDirection({
+    direction: directionOf(locale),
+    current: I18nManager.getConstants().isRTL ? 'rtl' : 'ltr',
+    storage,
+    set: (isRtl) => {
+      // Both: an English app stays left to right on a Hebrew phone too.
+      I18nManager.allowRTL(isRtl);
+      I18nManager.forceRTL(isRtl);
+    },
+    reload: () => reloadAppAsync('The direction of the language changed'),
+  }).catch((error: unknown) => {
+    console.error('Changing the direction failed', error);
+  });
+}
+
+/** Keyboards and windows of the phone follow the choice as well. */
+export function applyTheme(choice: ThemeChoice, background: string): void {
+  Appearance.setColorScheme(choice === 'system' ? 'auto' : choice);
+  SystemUI.setBackgroundColorAsync(background).catch((error: unknown) => {
+    console.error('Changing the background failed', error);
+  });
 }

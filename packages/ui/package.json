@@ -4,10 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": {
-      "react-native": "./src/index.native.ts",
-      "default": "./src/index.ts"
-    }
+    ".": "./src/index.ts",
+    "./native": "./src/index.native.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -5,12 +5,17 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "foundation",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "web": {
       "output": "static"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "sitemap": false
+        }
+      ],
       [
         "expo-secure-store",
         {

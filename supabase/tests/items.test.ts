@@ -59,6 +59,28 @@ describe('items', () => {
     ).rejects.toThrow('permission denied');
   });
 
+  it('are saved once when the app sends the same id again', async () => {
+    const id = '44444444-4444-4444-8444-444444444444';
+    const insert = (tx: Queries) =>
+      tx.query('insert into items (id, title) values ($1, $2)', [id, 'of Alice']);
+    await asAlice(insert);
+    await expect(asAlice(insert)).rejects.toThrow('duplicate key');
+    expect((await asAlice((tx) => tx.query('select id from items'))).rows).toEqual([{ id }]);
+  });
+
+  it('cannot be taken over with the id of someone else', async () => {
+    const { rows } = await db.query<{ id: string }>('select id from items');
+    const id = rows[0]?.id;
+    await expect(
+      asAlice((tx) => tx.query(`insert into items (id, title) values ($1, 'x')`, [id])),
+    ).rejects.toThrow('duplicate key');
+    const changed = await asAlice((tx) =>
+      tx.query(`update items set title = 'x' where id = $1`, [id]),
+    );
+    expect(changed.affected).toBe(0);
+    expect((await db.query('select title from items')).rows).toEqual([{ title: 'of Bob' }]);
+  });
+
   it('are closed to visitors who did not sign in', async () => {
     await expect(actAs(db, people.GUEST, (tx) => tx.query('select * from items'))).rejects.toThrow(
       'permission denied',

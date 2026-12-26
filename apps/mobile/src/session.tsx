@@ -1,9 +1,13 @@
 import type { AuthService, NotificationService, SignedInUser } from '@repo/shared';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
-type Session = { status: 'loading' } | { status: 'ready'; user: SignedInUser | null };
+interface Session {
+  status: 'loading' | 'ready';
+  /** `null` for a guest, and while loading. */
+  user: SignedInUser | null;
+}
 
-const SessionContext = createContext<Session>({ status: 'loading' });
+const SessionContext = createContext<Session>({ status: 'loading', user: null });
 export const useSession = () => use(SessionContext);
 
 interface SessionProviderProps {
@@ -22,7 +26,7 @@ export function SessionProvider({
   notifications,
   children,
 }: SessionProviderProps) {
-  const [session, setSession] = useState<Session>({ status: 'loading' });
+  const [session, setSession] = useState<Session>({ status: 'loading', user: null });
 
   useEffect(() => {
     let isOpen = true;
@@ -53,7 +57,7 @@ export function SessionProvider({
   }, [auth, onAppActive, setActive]);
 
   // Notifications belong to one session, so a phone that already allowed them says so after every sign-in.
-  const userId = session.status === 'ready' ? session.user?.id : undefined;
+  const userId = session.user?.id;
   useEffect(() => {
     if (userId === undefined) return;
     notifications?.register({ ask: false }).catch((error: unknown) => {

@@ -2,8 +2,17 @@ export * from './auth';
 export type { Database } from './database.types';
 export { loadConfig, type AppConfig, type AppEnv, type RawEnv } from './env';
 export { createFeatureFlags, type FeatureFlags, type PublicFlags } from './feature-flags';
-export { itemSchema, newItemSchema, type Item, type NewItem } from './item';
+export * from './drafts';
+export * from './i18n';
+export { ITEM_TITLE_MAX, itemSchema, newItemSchema, type Item, type NewItem } from './item';
 export type { ItemRepository } from './item-repository';
+export * from './preferences';
+export * from './return-path';
+export {
+  createMemoryUserSettings,
+  type UserSettings,
+  type UserSettingsRepository,
+} from './user-settings';
 export { createItemRepository } from './create-item-repository';
 export { createMemoryItemRepository } from './memory-item-repository';
 export { createSupabaseItemRepository } from './supabase-item-repository';

@@ -4,36 +4,46 @@
 
 body {
   margin: 0;
+  background: var(--background);
+  color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
 
+header,
 main {
   max-width: 720px;
   margin-inline: auto;
-  padding: 24px 16px;
+  padding-inline: 16px;
 }
 
-ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+header {
+  padding-block-start: 16px;
+}
+
+main {
+  padding-block: 8px 24px;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+a {
+  /* Large enough for a finger. */
+  display: inline-block;
+  min-width: 48px;
+  min-height: 48px;
+  align-content: center;
+  color: var(--accent);
 }
 
 form {
   display: grid;
   gap: 8px;
   justify-items: start;
-  margin-block: 16px;
 }
 
-input,
-button {
-  min-height: 44px;
-  padding-inline: 16px;
-  border: 1px solid #546173;
-  border-radius: 12px;
-  font: inherit;
+code {
+  overflow-wrap: anywhere;
 }

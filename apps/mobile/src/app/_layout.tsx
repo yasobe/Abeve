@@ -1,39 +1,65 @@
-import { Stack } from 'expo-router';
+import { directionOf } from '@repo/shared';
+import { Loading, spacing, useTheme } from '@repo/ui/native';
+import { LocaleProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 // Imported first on purpose: a bad environment stops the app at startup.
 import '@/lib/env';
-import { onAppActive } from '@/lib/platform';
+import { useAccountLocale } from '@/account-locale';
+import { ConnectionProvider, OfflineBanner } from '@/connection';
+import { applyLocale, applyTheme, onAppActive, onConnectionChange } from '@/lib/platform';
+import { preferences } from '@/lib/preferences-store';
 import { services } from '@/lib/services';
+import { PreferencesProvider, usePreferences } from '@/preferences';
 import { SessionProvider, useSession } from '@/session';
 
 function Screens() {
   const session = useSession();
-  if (session.status === 'loading') return <ActivityIndicator accessibilityLabel="טוען" />;
-  const isSignedIn = session.user !== null;
+  const { t, locale } = usePreferences();
+  const { colors, direction, scheme } = useTheme();
+  useAccountLocale(services.settings, session.user?.id ?? null);
+
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={isSignedIn}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="account" />
-      </Stack.Protected>
-      <Stack.Protected guard={!isSignedIn}>
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-    </Stack>
+    <LocaleProvider direction={directionOf(locale)}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <SafeAreaView style={[styles.app, { backgroundColor: colors.background, direction }]}>
+        <View style={styles.banner}>
+          <OfflineBanner />
+        </View>
+        {session.status === 'loading' ? (
+          <Loading label={t('status.loading')} />
+        ) : (
+          <Stack
+            screenOptions={{
+              contentStyle: { backgroundColor: colors.background },
+              headerShown: false,
+            }}
+          />
+        )}
+      </SafeAreaView>
+    </LocaleProvider>
   );
 }
 
 export default function RootLayout() {
   return (
-    <SessionProvider
-      auth={services.auth}
-      onAppActive={onAppActive}
-      notifications={services.notifications}
-      setActive={services.setActive}
-    >
-      <StatusBar style="dark" />
-      <Screens />
-    </SessionProvider>
+    <PreferencesProvider applyLocale={applyLocale} applyTheme={applyTheme} store={preferences}>
+      <ConnectionProvider onConnectionChange={onConnectionChange}>
+        <SessionProvider
+          auth={services.auth}
+          notifications={services.notifications}
+          onAppActive={onAppActive}
+          setActive={services.setActive}
+        >
+          <Screens />
+        </SessionProvider>
+      </ConnectionProvider>
+    </PreferencesProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  app: { flex: 1 },
+  banner: { paddingHorizontal: spacing.medium },
+});
