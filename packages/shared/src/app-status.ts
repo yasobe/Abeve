@@ -27,7 +27,8 @@ export function isOlder(version: string, minimum: string): boolean {
   const parts = version.split('.').map(Number);
   // The first part that is different decides: 1.10.0 is newer than 1.9.0.
   const different = parts.findIndex((part, i) => part !== wanted[i]);
-  return different !== -1 && (parts[different] ?? 0) < (wanted[different] ?? 0);
+  // Nothing is different in the same version, and then this compares 0 with 0.
+  return (parts[different] ?? 0) < (wanted[different] ?? 0);
 }
 
 /** Maintenance first: there is no point in updating while nothing works. */

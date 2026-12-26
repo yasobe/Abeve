@@ -34,3 +34,7 @@ supabase/.temp/
 supabase/.branches/
 .vercel/
 .DS_Store
+
+# Mutation tests
+.stryker-tmp/
+reports/

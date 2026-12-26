@@ -1,8 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthProblemError, emailSchema, signInCodeSchema, type AuthService } from './auth';
+import {
+  accountExportSchema,
+  AuthProblemError,
+  emailSchema,
+  signInCodeSchema,
+  type AuthService,
+} from './auth';
 import type { Database } from './database.types';
-import { createFeatureFlags } from './feature-flags';
+import { createFeatureFlags, loadTelemetrySwitches } from './feature-flags';
 import { createMemoryAuthService, LOCAL_SIGN_IN_CODE } from './memory-auth-service';
 import { createSupabaseAuthService } from './supabase-auth-service';
 
@@ -98,15 +104,16 @@ describe('local substitute', () => {
 
 /** A real client whose network layer answers from a list, by path. */
 function clientWith(answers: Record<string, { status: number; body: unknown }>) {
-  const requests: { path: string; body: unknown }[] = [];
+  const requests: { path: string; query: Record<string, string>; body: unknown }[] = [];
   const client = createClient<Database>('https://example.supabase.co', 'sb_publishable_example', {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
       fetch: async (input, init) => {
         const request = new Request(input, init);
-        const path = new URL(request.url).pathname;
+        const { pathname: path, searchParams } = new URL(request.url);
         const text = await request.text();
-        requests.push({ path, body: text === '' ? null : JSON.parse(text) });
+        const query = Object.fromEntries(searchParams);
+        requests.push({ path, query, body: text === '' ? null : JSON.parse(text) });
         const answer = answers[path];
         if (!answer) throw new TypeError('Failed to fetch');
         return new Response(JSON.stringify(answer.body), {
@@ -249,6 +256,39 @@ describe('switches', () => {
       sign_in_apple: false,
     });
   });
+  it('are on only when the server says so, and only these are asked for', async () => {
+    const body = [
+      ...[
+        { key: 'sign_in_google', enabled: false },
+        { key: 'sign_in_apple', enabled: true },
+      ],
+      ...[{ key: 'send_problems_to_sentry', enabled: true }],
+      ...[{ key: 'send_usage_to_posthog', enabled: false }],
+    ];
+    const { client, requests } = clientWith({ [PATH]: { status: 200, body } });
+    expect(await createFeatureFlags(client).load()).toEqual({
+      ...{ sign_in_google: false, sign_in_apple: true },
+    });
+    expect(await loadTelemetrySwitches(client)).toEqual({ problems: true, usage: false });
+    expect(requests.map(({ query }) => query)).toEqual([
+      { select: 'key,enabled', key: 'in.(sign_in_google,sign_in_apple)' },
+      { select: 'key,enabled', key: 'in.(send_problems_to_sentry,send_usage_to_posthog)' },
+    ]);
+    const other = [{ key: 'send_usage_to_posthog', enabled: true }];
+    const second = clientWith({ [PATH]: { status: 200, body: other } }).client;
+    expect(await loadTelemetrySwitches(second)).toEqual({ problems: false, usage: true });
+  });
+  it('are off without a server, and that is not a problem', async () => {
+    const log = vi.spyOn(console, 'error');
+    expect(await loadTelemetrySwitches(null)).toEqual({ problems: false, usage: false });
+    expect(log).not.toHaveBeenCalled();
+  });
+  it('that could not be read are written to the log with the reason', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+    await createFeatureFlags(clientWith({ [PATH]: { status: 500, body: {} } }).client).load();
+    const reason: unknown = log.mock.lastCall?.[1];
+    expect(reason).toMatchObject({ message: 'Could not load the switches' });
+  });
   it.each([
     ['the server fails', { [PATH]: { status: 500, body: {} } }],
     ['the answer makes no sense', { [PATH]: { status: 200, body: [{ key: 1 }] } }],
@@ -259,5 +299,15 @@ describe('switches', () => {
       sign_in_google: false,
       sign_in_apple: false,
     });
+  });
+});
+
+it('an export without the account, and a problem without its name, are not accepted', () => {
+  const account = { id: USER.id, email: USER.email };
+  expect(accountExportSchema.parse({ account, items: [] })).toEqual({ account, items: [] });
+  expect(accountExportSchema.safeParse({}).success).toBe(false);
+  expect(accountExportSchema.safeParse({ account: {} }).success).toBe(false);
+  expect(new AuthProblemError('blocked')).toMatchObject({
+    ...{ name: 'AuthProblemError', message: 'Sign-in problem: blocked' },
   });
 });

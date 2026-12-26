@@ -54,7 +54,7 @@ async function measure(page: Page, path: string) {
 
 for (const path of ['/', '/privacy', '/dashboard/users']) {
   test(`${path} is light, and fast on a slow phone`, async ({ browser, baseURL }) => {
-    const runs = [];
+    const runs: Awaited<ReturnType<typeof measure>>[] = [];
     // The middle one of three, because one slow moment of this computer says nothing about the page.
     for (let i = 0; i < 3; i++) {
       const page = await browser.newPage({ ...(baseURL !== undefined && { baseURL }) });

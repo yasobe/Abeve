@@ -5,6 +5,7 @@ import {
   checkFile,
   checkRoom,
   createSupabaseFileStore,
+  FILE_BUCKET,
   detectFileType,
   fileProblemKey,
   MAX_FILE_BYTES,
@@ -31,6 +32,7 @@ describe('a file', () => {
     ['a web page', text('<html></html>')],
     ['a picture that can hold code', text('<svg onload="alert(1)"/>')],
     ['a sound file, which starts like webp', text('RIFF1234WAVEfmt ')],
+    ['webp without the start', text('XXXX1234WEBPVP8 ')],
     ['nothing', new Uint8Array()],
   ])('is refused when it is %s', (_name, bytes) => {
     expect(checkFile(bytes)).toBe('type_not_allowed');
@@ -110,5 +112,82 @@ describe('the room of a person', () => {
       problem: 'storage_full',
     });
     await expect(store([{ files: 0, bytes: 0 }], refused).add(PNG)).rejects.toThrow('upload');
+  });
+});
+
+describe('what is sent to the server', () => {
+  /** Every answer is this one. `asked` is what reached the server. */
+  function connect({ data = null, error = null }: { data?: unknown; error?: Error | null }) {
+    const asked: unknown[] = [];
+    const reply =
+      (name: string) =>
+      (...args: unknown[]) => {
+        asked.push([name, ...args]);
+        return Promise.resolve({ data, error });
+      };
+    const session = { current: { user: { id: 'me' } } as { user: { id: string } } | null };
+    const client = {
+      auth: { getSession: () => Promise.resolve({ data: { session: session.current } }) },
+      rpc: (name: string) => {
+        asked.push(name);
+        return Promise.resolve({ data: { files: 0, bytes: 0 }, error: null });
+      },
+      storage: {
+        from: (bucket: string) => {
+          asked.push(bucket);
+          return {
+            ...{ upload: reply('upload'), list: reply('list') },
+            ...{ download: reply('download'), remove: reply('remove') },
+          };
+        },
+      },
+    };
+    const files = createSupabaseFileStore(client as unknown as SupabaseClient<Database>);
+    return { files, asked, session, client };
+  }
+
+  it('is always in the folder of the person, and with the type of the content', async () => {
+    expect(FILE_BUCKET).toBe('user-files');
+    const { files, asked } = connect({ data: 'content' });
+    const name = await files.add(PNG);
+    expect(await files.read(name)).toBe('content');
+    await files.remove(name);
+    expect(asked).toEqual([
+      FILE_BUCKET,
+      'my_file_use',
+      ['upload', `me/${name}`, PNG, { contentType: 'image/png' }],
+      ['download', `me/${name}`],
+      ['remove', [`me/${name}`]],
+    ]);
+  });
+
+  it('is nothing when the file is not accepted', async () => {
+    const { files, asked } = connect({});
+    await expect(files.add(text('<html>'))).rejects.toMatchObject({ problem: 'type_not_allowed' });
+    expect(asked).toEqual([FILE_BUCKET]);
+  });
+
+  it('is nothing when nobody is signed in', async () => {
+    const { files, asked, session } = connect({});
+    session.current = null;
+    for (const act of [files.list(), files.read('a'), files.remove('a')]) {
+      await expect(act).rejects.toThrow('Not signed in');
+    }
+    expect(asked).toEqual([FILE_BUCKET]);
+  });
+
+  it('fails clearly when the server refuses', async () => {
+    const { files, client } = connect({ data: [], error: new Error('refused') });
+    await expect(files.list()).rejects.toThrow('list');
+    await expect(files.read('a')).rejects.toThrow('read');
+    await expect(files.remove('a')).rejects.toThrow('remove');
+    const use = vi.spyOn(client, 'rpc');
+    const failed = { data: { files: 0, bytes: 0 }, error: new Error('refused') };
+    use.mockResolvedValueOnce(failed as never);
+    await expect(files.add(PNG)).rejects.toThrow('how much is stored');
+    // Room before the upload, a refusal, and then no answer about the room.
+    use.mockResolvedValueOnce({ data: { files: 0, bytes: 0 }, error: null });
+    use.mockResolvedValueOnce(failed as never);
+    await expect(files.add(PNG)).rejects.toThrow('upload');
   });
 });

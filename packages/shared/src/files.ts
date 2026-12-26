@@ -88,10 +88,9 @@ export function createSupabaseFileStore(client: SupabaseClient<Database>): FileS
   return {
     add: async (bytes) => {
       const problem = checkFile(bytes);
-      const type = detectFileType(bytes);
-      if (problem !== null || type === null) {
-        throw new FileProblemError(problem ?? 'type_not_allowed');
-      }
+      if (problem !== null) throw new FileProblemError(problem);
+      // Never null here: checkFile refuses a type that is not known.
+      const type = detectFileType(bytes) as FileType;
       const full = await roomFor(bytes.byteLength);
       if (full !== null) throw new FileProblemError(full);
       // The name that the person gave stays with them. It may hold private details.

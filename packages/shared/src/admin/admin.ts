@@ -193,10 +193,10 @@ export function parseSetting(
   try {
     value = JSON.parse(typed);
   } catch {
-    return null;
+    // It stays undefined, which is never the kind of a setting.
   }
-  const kind = (one: unknown) => (Array.isArray(one) ? 'list' : one === null ? 'null' : typeof one);
-  if (value === null || kind(value) !== kind(current) || typed.length > 1000) return null;
+  const kind = (one: unknown) => `${typeof one} ${Array.isArray(one)} ${one === null}`;
+  if (kind(value) !== kind(current) || typed.length > 1000) return null;
   return settingValueSchema.parse(value) ?? null;
 }
 /** The text of a setting, for the field. */

@@ -18,6 +18,7 @@ export type Preferences = z.infer<typeof preferencesSchema>;
 export function parsePreferences(stored: string | null): Preferences {
   let value: unknown = {};
   try {
+    // Stryker disable next-line StringLiteral: a text that is not JSON leaves the same empty value
     value = JSON.parse(stored ?? '{}');
   } catch {
     // Damaged storage must never keep someone out of the app.

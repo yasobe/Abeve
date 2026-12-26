@@ -2,7 +2,8 @@ import type { PlainMessageKey } from './i18n';
 
 /**
  * DRAFTS. Written from what the system really stores, and not checked by a lawyer. The app and the website
- * show the same text. supabase/tests/privacy.test.ts fails when a table is added and nothing is said here.
+ * show the same text. What is kept in each table is in docs/store-privacy.md, and a test fails when a table
+ * is missing there. Change both together.
  */
 interface LegalPage {
   title: PlainMessageKey;
