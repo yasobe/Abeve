@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from './database.types';
 import type { AppConfig } from './env';
 import type { Item } from './item';
 import type { ItemRepository } from './item-repository';
@@ -22,6 +23,6 @@ export function createItemRepository(config: AppConfig): ItemRepository {
   if (config.supabase === null) return createMemoryItemRepository(SAMPLE_ITEMS);
   const { url, publishableKey } = config.supabase;
   // Sign-in is not built yet, so there is no session to keep.
-  const client = createClient(url, publishableKey, { auth: { persistSession: false } });
+  const client = createClient<Database>(url, publishableKey, { auth: { persistSession: false } });
   return createSupabaseItemRepository(client);
 }

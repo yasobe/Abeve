@@ -65,6 +65,17 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm verify build
 
+  stack:
+    name: Local Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm verify stack
+
   vulnerabilities:
     name: Vulnerabilities
     runs-on: ubuntu-latest
@@ -98,7 +109,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [quality, types, tests, build, vulnerabilities, codeql]
+    needs: [quality, types, tests, build, stack, vulnerabilities, codeql]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

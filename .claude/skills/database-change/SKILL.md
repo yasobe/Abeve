@@ -26,18 +26,24 @@ Use `20261225000000_create_items.sql` as the example. Every new table needs:
 4. Limits in the database itself (`not null`, `check`, foreign keys), matching the zod rules in `packages/shared`.
 5. An index on every column that a policy or a common query filters by.
 
+`service_role` also gets nothing by itself. Grant it exactly what the server code needs.
+
 A `security definer` function is a last resort. It needs `set search_path = ''` and its own permission check.
+Postgres lets everyone call a new function, so close it: `revoke all on function ... from public, anon, authenticated`.
+Helpers go in the `private` schema, which the API does not serve.
 
 ## 3. Test it
 
+Add the table to one of the lists in `supabase/tests/access.test.ts`. The build fails until you do, and
+the four kinds of people (visitor, user A, user B, admin) are then tested on it.
 In `supabase/tests`, prove what is **refused**, not only what works:
 
 - a visitor cannot read or write;
 - a user cannot read, change or delete another user's row, or create a row in their name;
 - invalid data is refused.
 
-Run `pnpm --filter @repo/db test`. If Docker is available, also run `pnpm --filter @repo/db exec supabase start` and try it through the real API.
-Then update the type and both repositories in `packages/shared`.
+Run `pnpm --filter @repo/db test`. If Docker is available, run `pnpm db:types` and `pnpm check:stack`, which repeats the tests on the real Supabase.
+Then update both repositories in `packages/shared`.
 
 ## 4. After it ran
 
