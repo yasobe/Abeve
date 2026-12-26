@@ -54,6 +54,30 @@ async function attempt(person: Person, sql: string, params: unknown[] = []) {
   }
 }
 
+/**
+ * Changes every row it can reach to a fixed value, one column at a time, and returns the results.
+ * A change that reads no column is checked by the update policy alone. With a condition, the read
+ * policy hides the rows of others first, and an open update policy is not noticed.
+ */
+async function changeEverything(person: Person, table: string, owner: string) {
+  const results: Record<string, number | string> = {};
+  const { rows } = await db.query<{ name: string; type: string }>(
+    `select attname as name, format_type(atttypid, atttypmod) as type from pg_attribute
+     where attrelid = $1::regclass and attnum > 0 and not attisdropped and attidentity = ''`,
+    [`public.${table}`],
+  );
+  for (const { name, type } of rows) {
+    const sample = await db.query<{ value: string | null }>(
+      `select ${name}::text as value from ${table} where ${owner} = $1`,
+      [ALICE.userId],
+    );
+    results[name] = await attempt(person, `update ${table} set ${name} = $1::text::${type}`, [
+      sample.rows[0]?.value ?? null,
+    ]);
+  }
+  return results;
+}
+
 async function columnsOf(table: string) {
   const { rows } = await db.query<{ name: string }>(
     `select attname as name from pg_attribute
@@ -77,6 +101,7 @@ describe('the rules', () => {
       'public.leak: a view ignores',
     ],
     ['create policy open on public.items for select using (true)', 'public.items "open": a policy'],
+    ['grant usage on sequence public.audit_log_id_seq to anon', 'audit_log_id_seq anon: visitors'],
     ['grant truncate on public.items to anon', 'public.items anon TRUNCATE'],
     [
       `create table public.notes (user_id uuid references auth.users (id));
@@ -129,7 +154,9 @@ describe.each(Object.entries(PRIVATE_TABLES))('%s', (table, { owner, adminReads 
       1,
     );
     expect(
-      await attempt(ALICE, `select 1 from ${table} where ${owner} <> $1`, [ALICE.userId]),
+      await attempt(ALICE, `select 1 from ${table} where ${owner} is distinct from $1`, [
+        ALICE.userId,
+      ]),
     ).toBe(0);
   });
 
@@ -142,6 +169,9 @@ describe.each(Object.entries(PRIVATE_TABLES))('%s', (table, { owner, adminReads 
       expect([0, 'refused'], `update ${column}`).toContain(await attempt(ALICE, sql, [BOB.userId]));
     }
     // Without a condition: only the database decides which rows are reached.
+    for (const [column, result] of Object.entries(await changeEverything(ALICE, table, owner))) {
+      expect([0, 1, 'refused'], `update every ${column}`).toContain(result);
+    }
     expect([0, 1, 'refused']).toContain(await attempt(ALICE, `delete from ${table}`));
     expect(await attempt(ALICE, `insert into ${table} (${owner}) values ($1)`, [BOB.userId])).toBe(
       'refused',
@@ -161,6 +191,18 @@ describe.each(Object.entries(PRIVATE_TABLES))('%s', (table, { owner, adminReads 
       expect([0, 'refused']).toContain(await attempt(person, `delete from ${table}`));
     }
     expect(await rowsOfBob()).toEqual(before);
+  });
+
+  it.each([
+    ['blocked', `banned_until = now() + interval '1 day'`],
+    ['deleted', 'deleted_at = now()'],
+  ])('closes at once for a person who was %s', async (_name, change) => {
+    await db.query(`update auth.users set ${change} where id = $1`, [ALICE.userId]);
+    expect(await attempt(ALICE, `select 1 from ${table}`)).toBe(0);
+    await db.query('update auth.users set banned_until = null, deleted_at = null where id = $1', [
+      ALICE.userId,
+    ]);
+    expect(await attempt(ALICE, `select 1 from ${table}`)).toBe(1);
   });
 
   it('is closed to a visitor', async () => {
@@ -184,8 +226,13 @@ describe.each(Object.entries(PRIVATE_TABLES))('%s', (table, { owner, adminReads 
       const sql = `update ${table} set ${column} = ${column} where ${owner} = $1`;
       expect([0, 'refused'], `update ${column}`).toContain(await attempt(ADMIN, sql, [BOB.userId]));
     }
-    expect([0, 'refused']).toContain(
-      await attempt(ADMIN, `delete from ${table} where ${owner} = $1`, [BOB.userId]),
+    // An admin may have one row of their own.
+    for (const [column, result] of Object.entries(await changeEverything(ADMIN, table, owner))) {
+      expect([0, 1, 'refused'], `update every ${column}`).toContain(result);
+    }
+    expect([0, 1, 'refused']).toContain(await attempt(ADMIN, `delete from ${table}`));
+    expect(await attempt(ADMIN, `insert into ${table} (${owner}) values ($1)`, [BOB.userId])).toBe(
+      'refused',
     );
     expect(await rowsOfBob()).toEqual(before);
   });
@@ -225,15 +272,15 @@ describe('admin', () => {
       )
     ).rows[0]?.yes;
 
-  /** Changes something about the admin, looks, and puts it back. */
-  async function isAdminAfter(change: string) {
+  /** Changes something about a person, looks, and puts it back. */
+  async function isAdminAfter(change: string, person: Person = ADMIN) {
     const undo = new Error('undo');
     let result: boolean | undefined;
     await db
       .transaction(async (tx) => {
-        await tx.query(change, [ADMIN.userId]);
+        await tx.query(change, [person.userId]);
         await tx.query(`select set_config('request.jwt.claims', $1, true)`, [
-          JSON.stringify({ sub: ADMIN.userId, session_id: ADMIN.sessionId }),
+          JSON.stringify({ sub: person.userId, session_id: person.sessionId, aal: person.aal }),
         ]);
         await tx.exec('set local role authenticated');
         result = (await tx.query<{ yes: boolean }>('select private.is_admin() as yes')).rows[0]
@@ -262,8 +309,20 @@ describe('admin', () => {
     expect(await attempt(GUEST, 'select public.is_admin()')).toBe('refused');
   });
 
-  it('cannot use the session of someone else', async () => {
-    expect(await isAdmin({ userId: ALICE.userId, sessionId: ADMIN.sessionId })).toBe(false);
+  it('cannot use the session of someone else, even with the role and a second step', async () => {
+    const addSecondStep = `
+      insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
+      values ($1, $1, 'totp', 'verified', now() - interval '1 day', now())`;
+    const alice: Person = { ...ALICE, aal: 'aal2' };
+    const twoSteps = `with factor as (${addSecondStep}) update auth.sessions set aal = 'aal2' where user_id = $1`;
+    expect(await isAdminAfter(twoSteps, alice)).toBe(true);
+    expect(await isAdminAfter(twoSteps, { ...alice, sessionId: ADMIN.sessionId })).toBe(false);
+  });
+
+  it('needs a token of that session, from after the second step', async () => {
+    expect(await isAdmin({ ...ADMIN, aal: 'aal1' })).toBe(false);
+    expect(await isAdmin({ userId: ADMIN.userId, aal: 'aal2' })).toBe(false);
+    expect(await isAdmin({ ...ADMIN, sessionId: ALICE.sessionId })).toBe(false);
   });
 
   it.each([
@@ -275,6 +334,19 @@ describe('admin', () => {
     ],
     ['the session has one step only', `update auth.sessions set aal = 'aal1' where user_id = $1`],
     ['the second step is removed', 'delete from auth.mfa_factors where user_id = $1'],
+    [
+      'the second step was never confirmed',
+      `update auth.mfa_factors set status = 'unverified' where user_id = $1`,
+    ],
+    [
+      'the second step belongs to someone else',
+      `update auth.mfa_factors set user_id = '${ALICE.userId}' where user_id = $1`,
+    ],
+    [
+      'the person is blocked',
+      `update auth.users set banned_until = now() + interval '1 day' where id = $1`,
+    ],
+    ['the person is deleted', 'update auth.users set deleted_at = now() where id = $1'],
     [
       'the second step was added after the role, maybe by someone who took over the mailbox',
       `update auth.mfa_factors set created_at = now() + interval '1 minute' where user_id = $1`,
@@ -290,5 +362,21 @@ describe('admin', () => {
       ]),
     ).toBe('refused');
     expect(await attempt(ALICE, `update user_roles set role = 'admin'`)).toBe('refused');
+  });
+});
+
+describe('the audit log', () => {
+  it('is written by the database only, so nobody can add a false entry', async () => {
+    for (const person of [ALICE, ADMIN]) {
+      const sql = `insert into audit_log (actor_id, action) values ($1, 'forged')`;
+      expect(await attempt(person, sql, [person.userId])).toBe('refused');
+    }
+  });
+
+  it('hides entries of accounts that were deleted from everyone but an admin', async () => {
+    await db.query(`insert into audit_log (actor_id, action) values (null, 'of_nobody')`);
+    const sql = `select 1 from audit_log where action = 'of_nobody'`;
+    expect(await attempt(ALICE, sql)).toBe(0);
+    expect(await attempt(ADMIN, sql)).toBe(1);
   });
 });

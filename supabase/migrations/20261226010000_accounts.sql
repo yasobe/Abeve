@@ -3,13 +3,15 @@
 -- Signing out works at once ---------------------------------------------------------------------------
 
 -- An access token stays valid until it expires, up to an hour after signing out. So private tables also
--- check that the session behind the token is still open.
+-- check that the session behind the token is still open, and that the person was not blocked or deleted.
 create function private.has_open_session() returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
-    select 1 from auth.sessions s
+    select 1 from auth.sessions s join auth.users u on u.id = s.user_id
     where s.id = (select (auth.jwt() ->> 'session_id')::uuid)
       and s.user_id = (select auth.uid())
+      and u.deleted_at is null
+      and (u.banned_until is null or u.banned_until <= now())
       and (s.not_after is null or s.not_after > now())
   );
 $$;

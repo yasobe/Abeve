@@ -55,6 +55,15 @@ export async function findAccessProblems(db: Queries): Promise<string[]> {
      order by 1`,
   );
   await add(
+    'visitors or users can change the numbering of a table',
+    `select format('%s.%s %s', n.nspname, c.relname, r.role) as name
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace,
+       (values ('anon'), ('authenticated')) r (role)
+     where c.relkind = 'S' and n.nspname !~ ${MANAGED_SCHEMAS}
+       and has_sequence_privilege(r.role, c.oid, 'USAGE, UPDATE')
+     order by 1`,
+  );
+  await add(
     'a policy must name the role it is for',
     `select format('%s.%s "%s"', schemaname, tablename, policyname) as name
      from pg_policies where schemaname !~ ${MANAGED_SCHEMAS} and 'public' = any (roles::text[])

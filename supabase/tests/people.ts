@@ -5,7 +5,7 @@ export const GUEST: Person = { userId: null };
 export const ALICE = person('a');
 export const BOB = person('b');
 /** Has the admin role and signed in with a second step. */
-export const ADMIN = person('d');
+export const ADMIN = { ...person('d'), aal: 'aal2' as const };
 
 function person(letter: string) {
   const id = (block: string) =>

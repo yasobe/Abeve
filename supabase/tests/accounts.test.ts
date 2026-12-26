@@ -240,10 +240,10 @@ describe('sample data', () => {
   const load = async () => db.exec(await readFile(new URL('../seed.sql', import.meta.url), 'utf8'));
 
   it('refuses to load next to real users', async () => {
-    await db.query(`update auth.users set email = 'someone@real.test' where id = $1`, [
-      ALICE.userId,
-    ]);
-    await expect(load()).rejects.toThrow('local development only');
+    for (const email of ['someone@real.test', 'someone@real-example.com']) {
+      await db.query('update auth.users set email = $2 where id = $1', [ALICE.userId, email]);
+      await expect(load(), email).rejects.toThrow('local development only');
+    }
     await db.query(`update auth.users set email = 'alice@test.example.com' where id = $1`, [
       ALICE.userId,
     ]);

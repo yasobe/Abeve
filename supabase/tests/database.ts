@@ -25,7 +25,7 @@ const SUPABASE_STUB = `
     encrypted_password text, email_confirmed_at timestamptz, last_sign_in_at timestamptz,
     confirmation_token text, recovery_token text, email_change_token_new text, email_change text,
     raw_app_meta_data jsonb, raw_user_meta_data jsonb,
-    created_at timestamptz, updated_at timestamptz
+    banned_until timestamptz, deleted_at timestamptz, created_at timestamptz, updated_at timestamptz
   );
   create table auth.identities (
     id uuid primary key default gen_random_uuid(), provider_id text not null,
@@ -50,6 +50,7 @@ const SUPABASE_STUB = `
   grant usage on schema auth, public to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;
+  alter default privileges in schema public grant all on sequences to anon, authenticated;
 `;
 
 export interface QueryResult<Row> {
@@ -150,17 +151,19 @@ export interface Person {
   /** `null` is a visitor who did not sign in. */
   userId: string | null;
   sessionId?: string;
+  /** How many steps of sign-in the token passed. */
+  aal?: 'aal1' | 'aal2';
 }
 
 /** Runs queries the way the Supabase API does: as an API role, with the claims of one user. */
 export function actAs<T>(
   db: TestDatabase,
-  { userId, sessionId }: Person,
+  { userId, sessionId, aal = 'aal1' }: Person,
   run: (tx: Queries) => Promise<T>,
 ): Promise<T> {
   const role = userId === null ? 'anon' : 'authenticated';
   return db.transaction(async (tx) => {
-    const claims = userId === null ? { role } : { role, sub: userId, session_id: sessionId };
+    const claims = userId === null ? { role } : { role, sub: userId, session_id: sessionId, aal };
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
     await tx.exec(`set local role ${role}`);
     return run(tx);

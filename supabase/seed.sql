@@ -2,7 +2,7 @@
 -- Sign in as one of these addresses, and read the code in Mailpit: http://localhost:54324
 do $$
 begin
-  if exists (select 1 from auth.users where email is null or email not like '%example.com') then
+  if exists (select 1 from auth.users where email is null or email !~ '@([a-z0-9-]+[.])*example[.]com$') then
     raise exception 'seed.sql is for local development only, and this database has real users';
   end if;
 end;
