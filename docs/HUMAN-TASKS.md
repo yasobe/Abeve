@@ -240,7 +240,7 @@
 
 **Sentry, לתקלות:**
 
-1. ב-[sentry.io](https://sentry.io) הירשם ובחר אזור אחסון **European Union** [חיפוש].
+1. ב-[sentry.io](https://sentry.io) הירשם ובחר אזור אחסון **European Union**. אי אפשר לשנות אחר כך ([מקור](https://docs.sentry.io/organization/data-storage-location/)).
 2. צור שני פרויקטים: אחד React Native ואחד Next.js. אין צורך להתקין שום דבר ממה שהאתר מציע.
 3. בכל פרויקט, בהגדרות **Security & Privacy**, הפעל **Prevent Storing of IP Addresses** [חיפוש].
 4. בכל פרויקט, תחת **Client Keys (DSN)**, העתק את ה-DSN. הוא לא סוד: הוא רק מאפשר לשלוח.
@@ -264,9 +264,9 @@
 
 ## מומלץ
 
-### 9. לאשר לסביבה של Claude גישה לאתרי התיעוד
+### 9. לאשר לסביבה של Claude גישה לעוד אתרי תיעוד
 
 **למה רק אתה:** הגדרת רשת של הסביבה.
-**בינתיים:** הנתונים נבדקו דרך מקורות רשמיים אחרים. מה שסומן [חיפוש] במסמכי ההחלטות לא נקרא מהדף עצמו.
+**בינתיים:** רוב האתרים כבר פתוחים, ורוב הנתונים אומתו בדף הרשמי. מה שנשאר מסומן [חיפוש].
 
-בהגדרות הסביבה ב-Claude, ב-Network access, הוסף: `docs.expo.dev`, `expo.dev`, `supabase.com`, `nextjs.org`, `vercel.com`, `resend.com`, `sentry.io`, `docs.sentry.io`, `posthog.com`, `firebase.google.com`, `docs.github.com`.
+בהגדרות הסביבה ב-Claude, ב-Network access, הוסף: `support.google.com`, `play.google.com`, `web.dev`, `postmarkapp.com`, `aws.amazon.com`, `maestro.dev`.

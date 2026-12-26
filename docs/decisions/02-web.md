@@ -16,17 +16,17 @@
 
 | תוכנית | מחיר | מה חשוב | מקור (2026-12-25) |
 |---|---|---|---|
-| Hobby | 0 | **לשימוש אישי או לא מסחרי בלבד** | [Terms](https://vercel.com/legal/terms) [חיפוש] |
-| Hobby | 0 | 100GB תעבורה בחודש. חריגה עלולה להשהות את האתר | [Pricing](https://vercel.com/docs/pricing), [Fair use](https://vercel.com/docs/limits/fair-use-guidelines) [חיפוש] |
-| Pro | 20 לחודש | מושב מפתח אחד ו-20 דולר קרדיט שימוש | [Pro plan](https://vercel.com/docs/plans/pro-plan) [חיפוש] |
+| Hobby | 0 | **לשימוש אישי או לא מסחרי בלבד** | [Terms](https://vercel.com/legal/terms) [מקור 26.12] |
+| Hobby | 0 | 100GB תעבורה בחודש. חריגה עלולה להשהות את האתר | [Pricing](https://vercel.com/docs/pricing), [Fair use](https://vercel.com/docs/limits/fair-use-guidelines) [מקור 26.12] |
+| Pro | 20 לחודש | מושב מפתח אחד ו-20 דולר קרדיט שימוש | [Pro plan](https://vercel.com/docs/plans/pro-plan) [מקור 26.12] |
 
-ב-Pro מוגדר כברירת מחדל תקציב שימוש נוסף של 200 דולר ([Pro plan](https://vercel.com/docs/plans/pro-plan) [חיפוש]). אם משדרגים, מורידים אותו ביום הראשון.
+ב-Pro מוגדרת כברירת מחדל **התראה** כשהשימוש הנוסף מגיע ל-200 דולר. התראה לא עוצרת את החיוב ([Pro plan](https://vercel.com/docs/plans/pro-plan) [מקור 26.12]). אם משדרגים, מורידים את הסכום ביום הראשון, ומגדירים שם גם עצירה אוטומטית.
 
 **המשמעות:** ברגע שהמוצר מרוויח כסף, צריך Pro.
 
 ## סביבות
 
-ל-Vercel יש `development`, ‏`preview` ו-`production` ([תיעוד](https://vercel.com/docs/deployments/environments) [מקור]). ‏`preview` ישמש אותנו כסביבת הניסוי. סביבה מותאמת בשם `staging` היא תכונה של תוכניות בתשלום ([Pricing](https://vercel.com/pricing) [חיפוש], לא אומת איזו תוכנית).
+ל-Vercel יש `development`, ‏`preview` ו-`production` ([תיעוד](https://vercel.com/docs/deployments/environments) [מקור]). ‏`preview` ישמש אותנו כסביבת הניסוי. סביבה מותאמת בשם `staging` היא תכונה של Pro (סביבה אחת) ושל Enterprise ([Pricing](https://vercel.com/pricing) [מקור 26.12]).
 
 ## חלופות
 

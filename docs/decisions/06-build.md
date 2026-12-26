@@ -1,6 +1,6 @@
 # 06. בנייה והפצה: EAS
 
-**בחירה:** ‏EAS Build. ‏Expo שינתה את השם ל-Expo Build, אבל הפקודה `eas` והקובץ `eas.json` נשארו ([Pricing](https://expo.dev/pricing) [חיפוש]).
+**בחירה:** ‏EAS Build. ‏Expo שינתה את השם ל-Expo Build, אבל הפקודה `eas` והקובץ `eas.json` נשארו ([Pricing](https://expo.dev/pricing) [מקור 26.12]).
 
 **למה:** בונה אפליקציית אייפון בענן, בלי Mac. שומר את החתימות ומפריד בין פיתוח, ניסוי וייצור.
 
@@ -8,9 +8,9 @@
 
 | תוכנית | מחיר לחודש | מה כלול | מקור (2026-12-25) |
 |---|---|---|---|
-| Free | 0 | 15 בניות Android ו-15 בניות iOS, תור איטי | [Pricing](https://expo.dev/pricing) [חיפוש] |
+| Free | 0 | 15 בניות Android ו-15 בניות iOS, תור איטי | [Pricing](https://expo.dev/pricing) [מקור 26.12] |
 | Starter | 19 | 45 דולר קרדיט לבניות | [Plans](https://docs.expo.dev/billing/plans/) [מקור] |
-| Production | 199 | 225 דולר קרדיט | [Pricing](https://expo.dev/pricing) [חיפוש] |
+| Production | 199 | 225 דולר קרדיט | [Pricing](https://expo.dev/pricing) [מקור 26.12] |
 
 בתוכנית החינמית **אי אפשר לחרוג ולהתחייב בטעות** ([Plans](https://docs.expo.dev/billing/plans/) [מקור]). בתשלום, בנייה עולה 1 עד 4 דולר לפי סוג השרת ([Usage pricing](https://docs.expo.dev/billing/usage-based-pricing/) [מקור]).
 
@@ -18,7 +18,7 @@
 
 | חנות | מחיר | הערה | מקור (2026-12-25) |
 |---|---|---|---|
-| Apple | 99 לשנה | חובה ל-TestFlight ול-App Store | [Enroll](https://developer.apple.com/programs/enroll/) [חיפוש], [השוואת חברויות](https://developer.apple.com/support/compare-memberships/) [מקור] |
+| Apple | 99 לשנה | חובה ל-TestFlight ול-App Store | [Enroll](https://developer.apple.com/programs/enroll/) [מקור 26.12], [השוואת חברויות](https://developer.apple.com/support/compare-memberships/) [מקור] |
 | Google Play | 25, פעם אחת | חשבון אישי חדש: 12 בודקים במשך 14 יום רצופים לפני פרסום | [הרשמה](https://support.google.com/googleplay/android-developer/answer/6112435), [בודקים](https://support.google.com/googleplay/android-developer/answer/14151465) [חיפוש] |
 
 ## מה אפשר בלי לשלם
