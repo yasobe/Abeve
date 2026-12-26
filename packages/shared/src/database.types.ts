@@ -284,6 +284,7 @@ export type Database = {
       finish_job: { Args: { job_id: string; job_lease: string }; Returns: boolean };
       forget_push_token: { Args: { gone_token: string }; Returns: undefined };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_file_use: { Args: Record<PropertyKey, never>; Returns: Json };
       open_deliveries: {
         Args: { for_job: string };
         Returns: {

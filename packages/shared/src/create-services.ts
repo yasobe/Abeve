@@ -1,5 +1,6 @@
 import { createClient, type SupportedStorage } from '@supabase/supabase-js';
 import type { AuthService } from './auth';
+import { loadAppStatus, type AppStatus } from './app-status';
 import { createItemRepository } from './create-item-repository';
 import type { Database } from './database.types';
 import type { AppConfig } from './env';
@@ -26,6 +27,8 @@ export interface Services {
   settings: UserSettingsRepository;
   flags: FeatureFlags;
   loadTelemetrySwitches: () => Promise<TelemetrySwitches>;
+  /** Fails without an answer. */
+  loadAppStatus: () => Promise<AppStatus>;
   /** `null` without a server. */
   files: FileStore | null;
   /** `null` without a server, and in a browser. */
@@ -51,6 +54,7 @@ export function createServices(config: AppConfig, platform: Platform): Services 
       settings: createMemoryUserSettings(),
       flags: createFeatureFlags(null),
       loadTelemetrySwitches: () => loadTelemetrySwitches(null),
+      loadAppStatus: () => loadAppStatus(null),
       files: null,
       notifications: null,
       setActive: () => undefined,
@@ -70,6 +74,7 @@ export function createServices(config: AppConfig, platform: Platform): Services 
     settings: createSupabaseUserSettings(client),
     flags: createFeatureFlags(client),
     loadTelemetrySwitches: () => loadTelemetrySwitches(client),
+    loadAppStatus: () => loadAppStatus(client),
     files: createSupabaseFileStore(client),
     notifications: platform.push ? createNotificationService(client, platform.push) : null,
     setActive: (isActive) => {

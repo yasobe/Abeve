@@ -68,7 +68,13 @@ describe('rules', () => {
     [{ a: 1 }, 'null', null],
     ['a', 'x'.repeat(1001), null],
   ])('keeps the kind of a setting: %j, typed %j', (current, typed, expected) => {
-    expect(parseSetting(current, typed)).toEqual(expected);
+    expect(parseSetting({ key: 'sample', value: current }, typed)).toEqual(expected);
+  });
+
+  it('keeps the format of a setting that every phone follows', () => {
+    const version = { key: 'minimum_app_version', value: '0.0.0' };
+    expect(parseSetting(version, '1.2.0')).toBe('1.2.0');
+    expect(parseSetting(version, 'soon')).toBeNull();
   });
 });
 

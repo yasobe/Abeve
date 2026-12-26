@@ -1,4 +1,5 @@
 import { inOrder, type TextStorage } from './chunked-storage';
+import { removeGuestDrafts } from './guest-drafts';
 
 /** Preferences and drafts, when the app runs in a browser. storage.native.ts is the phone. */
 export const storage: TextStorage = inOrder({
@@ -13,3 +14,8 @@ export const storage: TextStorage = inOrder({
     window.localStorage.removeItem(key);
   },
 });
+
+/** Called when nobody is signed in. */
+export const forgetDraftsOfGuests = (): void => {
+  removeGuestDrafts(window.localStorage);
+};

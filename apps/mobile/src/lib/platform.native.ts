@@ -3,6 +3,7 @@ import {
   DEFAULT_LOCALE,
   directionOf,
   reportProblem,
+  type AppStatus,
   type Locale,
   type Platform,
   type ThemeChoice,
@@ -133,4 +134,16 @@ export function onUncaughtError(run: (error: unknown) => void): void {
     run(error);
     previous(error, isFatal);
   });
+}
+
+/** Not a version when it is missing, and then the app is never too old. */
+export const appVersion = Constants.expoConfig?.version ?? '';
+
+/** Opens the page of the app in the store of this phone. */
+export function updaterFor(urls: AppStatus['storeUrls']): (() => Promise<void>) | null {
+  const url = Phone.OS === 'ios' ? urls.ios : urls.android;
+  if (url === '') return null;
+  return async () => {
+    await Linking.openURL(url);
+  };
 }

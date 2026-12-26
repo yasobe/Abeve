@@ -17,7 +17,8 @@ const PRIVATE_TABLES: Record<string, { owner: string; adminReads: boolean }> = {
 /** Tables about the system. Each row says if everyone may read it. Only an admin changes them. */
 const SYSTEM_TABLES = {
   feature_flags: { change: 'enabled = not enabled' },
-  app_settings: { change: `value = '"changed"'` },
+  // Empty, because it is the only value that fits every setting. See app_settings_known_format.
+  app_settings: { change: `value = '""'` },
 };
 
 beforeAll(async () => {

@@ -136,5 +136,21 @@ test('the decision about usage is kept with the account, and can be taken back',
   await consent.click();
   await expect(consent).not.toBeChecked();
   expect(await saved()).toEqual([{ usage_consent: false }]);
+
+  // A "no" without a connection, and the app is closed before it could be saved.
+  await consent.click();
+  await expect(consent).toBeChecked();
+  const device = () => page.evaluate(() => localStorage.getItem('usage-device'));
+  await page.route('**/rest/v1/**', (route) => route.abort());
+  await consent.click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'הגדרות', exact: true })).toBeVisible();
+  expect(await saved()).toEqual([{ usage_consent: true }]);
+  expect(await device()).toBeNull();
+  await page.unroute('**/rest/v1/**');
+  await page.reload();
+  await expect.poll(saved).toEqual([{ usage_consent: false }]);
+  expect(await device()).toBeNull();
   expect(outside).toEqual([]);
 });

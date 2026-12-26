@@ -1,7 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
-import { checkFile, createSupabaseFileStore, detectFileType, MAX_FILE_BYTES } from './files';
+import {
+  checkFile,
+  checkRoom,
+  createSupabaseFileStore,
+  detectFileType,
+  fileProblemKey,
+  MAX_FILE_BYTES,
+  MAX_FILES,
+  MAX_TOTAL_BYTES,
+} from './files';
+import { messages } from './i18n';
 
 const text = (value: string) => new TextEncoder().encode(value);
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -51,5 +61,54 @@ describe('the files of a person', () => {
     };
     const store = createSupabaseFileStore(client as unknown as SupabaseClient<Database>);
     expect(await store.list()).toEqual(files.map(({ name }) => name));
+  });
+});
+
+describe('the room of a person', () => {
+  const room = { files: MAX_FILES - 1, bytes: MAX_TOTAL_BYTES - 10 };
+
+  it('ends at the last file and at the last byte', () => {
+    expect(checkRoom(room, 10)).toBeNull();
+    expect(checkRoom(room, 11)).toBe('storage_full');
+    expect(checkRoom({ ...room, files: MAX_FILES }, 1)).toBe('too_many_files');
+  });
+
+  it('is written in the texts as it is', () => {
+    for (const texts of Object.values(messages)) {
+      expect(texts[fileProblemKey('too_many_files')]).toContain(`${MAX_FILES}`);
+      expect(texts[fileProblemKey('storage_full')]).toContain(`${MAX_TOTAL_BYTES / 1024 ** 2}`);
+      expect(texts[fileProblemKey('too_large')]).toContain(`${MAX_FILE_BYTES / 1024 ** 2}`);
+      expect(texts['terms.content.limits']).toMatch(/100.*5.*100/);
+    }
+  });
+
+  /** A server where this much is stored, before the upload and after it. */
+  function store(uses: { files: number; bytes: number }[], uploadError: Error | null = null) {
+    const upload = vi.fn(() => Promise.resolve({ error: uploadError }));
+    const client = {
+      auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: 'me' } } } }) },
+      rpc: () => Promise.resolve({ data: uses.length > 1 ? uses.shift() : uses[0], error: null }),
+      storage: { from: () => ({ upload }) },
+    };
+    return {
+      upload,
+      ...createSupabaseFileStore(client as unknown as SupabaseClient<Database>),
+    };
+  }
+
+  it('is asked for before sending', async () => {
+    const { add, upload } = store([{ files: MAX_FILES, bytes: 0 }]);
+    await expect(add(PNG)).rejects.toMatchObject({ problem: 'too_many_files' });
+    expect(upload).not.toHaveBeenCalled();
+    expect(await store([{ files: 0, bytes: 0 }]).add(PNG)).toMatch(/^[0-9a-f-]{36}\.png$/);
+  });
+
+  it('explains a refusal of the server, when another device was faster', async () => {
+    const refused = new Error('refused');
+    const full = { files: 1, bytes: MAX_TOTAL_BYTES };
+    await expect(store([{ files: 0, bytes: 0 }, full], refused).add(PNG)).rejects.toMatchObject({
+      problem: 'storage_full',
+    });
+    await expect(store([{ files: 0, bytes: 0 }], refused).add(PNG)).rejects.toThrow('upload');
   });
 });

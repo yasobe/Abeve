@@ -28,7 +28,7 @@ export function useUsage(
   useEffect(() => {
     if (userId === null) return;
     const read = () => {
-      consent.read().then(
+      consent.read(userId).then(
         () => {
           setIsKnown(true);
         },

@@ -65,7 +65,7 @@ export async function setSetting(input: unknown): Promise<ActionResult> {
     async (admin, { key, seenAt, typed }) => {
       const setting = (await admin.listSettings()).find((one) => one.key === key);
       if (setting === undefined) return 'dashboard.changed';
-      const value = parseSetting(setting.value, typed);
+      const value = parseSetting(setting, typed);
       if (value === null) return 'switches.badValue';
       return (await admin.setSetting({ key, seenAt, value })) ? null : 'dashboard.changed';
     },

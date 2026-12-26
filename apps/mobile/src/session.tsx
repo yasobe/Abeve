@@ -20,6 +20,8 @@ interface SessionProviderProps {
   onAppActive: (run: (isActive: boolean) => void) => () => void;
   setActive: (isActive: boolean) => void;
   notifications: NotificationService | null;
+  /** Called whenever nobody is signed in. */
+  onGuest: () => void;
   children: ReactNode;
 }
 
@@ -29,6 +31,7 @@ export function SessionProvider({
   onAppActive,
   setActive,
   notifications,
+  onGuest,
   children,
 }: SessionProviderProps) {
   const [session, setSession] = useState<Session>({ status: 'loading', user: null });
@@ -36,7 +39,15 @@ export function SessionProvider({
   useEffect(() => {
     let isOpen = true;
     const show = (user: SignedInUser | null) => {
-      if (isOpen) setSession({ status: 'ready', user });
+      if (!isOpen) return;
+      if (user === null) {
+        try {
+          onGuest();
+        } catch (error) {
+          reportProblem('Clearing what a person left failed', error);
+        }
+      }
+      setSession({ status: 'ready', user });
     };
     // Another device may have signed this one out.
     const check = () => {
@@ -59,7 +70,7 @@ export function SessionProvider({
       stopListening();
       stopWatching();
     };
-  }, [auth, onAppActive, setActive]);
+  }, [auth, onAppActive, onGuest, setActive]);
 
   // Notifications belong to one session, so a phone that already allowed them says so after every sign-in.
   const userId = session.user?.id;

@@ -182,6 +182,20 @@ for (const language of ['עברית', 'English']) {
     await expect(page.getByLabel(say('הקוד', 'Code'), { exact: true })).toBeVisible();
     await expectAccessible(page, { name: 'app-sign-in-code' });
 
+    // Before sign-in too, because the stores ask for it.
+    await button(page, say('כתובת אחרת', 'Other address')).click();
+    for (const [name, picture] of [
+      [say('מדיניות פרטיות', 'Privacy policy'), 'app-privacy'],
+      [say('תנאי שימוש', 'Terms of use'), 'app-terms'],
+    ] as const) {
+      await button(page, name).click();
+      await expect(title(page, name)).toBeVisible();
+      await expect(page.getByText(say('טיוטה', 'Draft'))).toBeVisible();
+      await expectAccessible(page, { name: picture });
+      await button(page, say('חזרה', 'Back')).click();
+      await expect(page.getByLabel(say('כתובת מייל', 'Email address'))).toBeVisible();
+    }
+
     // The local server has no page for a wrong address. test/navigation.test.tsx opens a real one.
     await page.goto('/+not-found');
     await expect(title(page, say('הדף לא נמצא', 'Page not found'))).toBeVisible();

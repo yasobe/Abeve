@@ -1,4 +1,5 @@
 import { directionOf, type Locale, type Platform, type ThemeChoice } from '@repo/shared';
+import Constants from 'expo-constants';
 
 /** The app in a browser. platform.native.ts is the phone. */
 export const platform: Platform = {
@@ -67,3 +68,12 @@ export function onUncaughtError(run: (error: unknown) => void): void {
     run(reason);
   });
 }
+
+/** Not a version when it is missing, and then the app is never too old. */
+export const appVersion = Constants.expoConfig?.version ?? '';
+
+/** A browser gets the new version by loading the page again. */
+export const updaterFor = () => (): Promise<void> => {
+  window.location.reload();
+  return Promise.resolve();
+};

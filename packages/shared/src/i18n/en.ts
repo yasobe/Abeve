@@ -98,6 +98,108 @@ export const en: Record<keyof typeof he, string> = {
   'web.toDashboard': 'To the dashboard',
   'web.signInIntro': 'We will email you a code. No password.',
 
+  'files.too_large': 'The file is too large. Up to 5 MB for each file.',
+  'files.type_not_allowed': 'Only pictures (JPEG, PNG, WebP) and PDF files can be saved.',
+  'files.type_does_not_match': 'The content of the file does not match its type.',
+  'files.too_many_files':
+    'You already have 100 files, which is the limit. Delete one to add another.',
+  'files.storage_full':
+    'There is no room for this file. You can save up to 100 MB in total. Delete some files to add it.',
+  'gate.maintenance.title': 'Back soon',
+  'gate.maintenance.text':
+    'The service is being repaired and does not work right now. This screen will go away by itself when the repair is done. What you already saved is safe.',
+  'gate.update.title': 'Please update the app',
+  'gate.update.text':
+    'This version is old and no longer works. After the update everything will be as you left it.',
+  'gate.update.button': 'Update',
+  'gate.update.search': 'You can update in the app store of your phone.',
+  'legal.draft': 'Draft, needs a lawyer. This text is not in force yet.',
+  'legal.nav': 'Documents',
+  'legal.contact.title': 'Contact',
+  'legal.contact.text':
+    '[To complete before publishing: the name of the owner of the service and an email address for requests]',
+  'privacy.title': 'Privacy policy',
+  'privacy.who.title': 'What this is about',
+  'privacy.who.text':
+    'This page says what the service stores about you, why, and what you can do about it.',
+  'privacy.what.title': 'What is stored, and why',
+  'privacy.what.account':
+    'Your email address. You sign in with it, and codes and security messages are sent to it.',
+  'privacy.what.profile':
+    'A display name, a language and your choice of notifications, so the service talks to you the way you chose.',
+  'privacy.what.content': 'What you created: items that you wrote and files that you saved.',
+  'privacy.what.sessions':
+    'Sign-ins: when you signed in, from which network address (IP), and with what kind of browser or device. This protects your account.',
+  'privacy.what.devices':
+    'The phone on which you turned on notifications: a random number of the installation, the kind of phone, and an address for sending notifications.',
+  'privacy.what.log':
+    'A log of important actions on the account, such as a change of role or a block.',
+  'privacy.what.work':
+    'Background work, such as an email that has to be sent to you. It is deleted 30 days after it was done, or 90 days if it failed.',
+  'privacy.usage.title': 'Measuring use, and reports of problems',
+  'privacy.usage.text':
+    'Only if you agreed in the settings, we count which screens are opened and when an item is created, with a random number of the device. No name, email or anything you typed. You can turn it off at any time, and then the number is deleted from the device.',
+  'privacy.usage.problems':
+    'When something breaks, a technical report is sent. Email addresses and other personal details are removed from it first.',
+  'privacy.device.title': 'What is kept on your device',
+  'privacy.device.text':
+    'Your sign-in, display choices, and text that you typed and did not save yet. The website uses cookies only for sign-in and language. There are no advertising cookies.',
+  'privacy.not.title': 'What we do not do',
+  'privacy.not.text':
+    'Your data is not sold, is not used for advertising, and you are not tracked in other apps or websites. Location, contacts and payment details are not collected.',
+  'privacy.share.title': 'Who else sees the data',
+  'privacy.share.text':
+    'Companies that run the service for us: storage and database, website, email, notifications, reports of problems and measuring use. [To complete before publishing: the names of the chosen companies and where their servers are]',
+  'privacy.share.admin':
+    'Admins of the service can see the email, name and status of an account, to help or to stop abuse. Every such view is written in a log.',
+  'privacy.keep.title': 'How long it is kept',
+  'privacy.keep.text':
+    'As long as the account exists. When you delete the account, the data is removed from the database at once. Files are removed by background work a short time later.',
+  'privacy.keep.backup':
+    'In backups the data stays until the backup is replaced. [To complete before publishing: how many days, by the chosen plan]',
+  'privacy.rights.title': 'What you can do',
+  'privacy.rights.text':
+    'In the settings of the app you can download your data, change your choices, turn off measuring of use and delete the account.',
+  'terms.title': 'Terms of use',
+  'terms.service.title': 'The service',
+  'terms.service.text':
+    'The service lets you create items and keep them in an account. [To complete when the product is known: what the service does and what it costs]',
+  'terms.account.title': 'Your account',
+  'terms.account.text':
+    'You sign in with a code that is sent by email. Keep the access to your email safe, and do not give a sign-in code to others. [To complete: the minimum age]',
+  'terms.content.title': 'Your content',
+  'terms.content.text':
+    'What you created stays yours. The service keeps it and shows it to you, and not to other people.',
+  'terms.content.limits':
+    'You can save up to 100 files, up to 5 MB each and up to 100 MB in total. Pictures and PDF files are accepted.',
+  'terms.forbidden.title': 'What is not allowed',
+  'terms.forbidden.text':
+    'Do not harm the service or other people, try to enter the account of someone else, send spam or store illegal content.',
+  'terms.block.title': 'Blocking and ending',
+  'terms.block.text':
+    'You can delete your account at any time. An account that breaks the terms can be blocked. The data of a blocked account is not deleted until you ask.',
+  'terms.changes.title': 'Failures and changes',
+  'terms.changes.text':
+    'The service may be unavailable during a repair, and an old version of the app may stop working until it is updated. [To complete by a lawyer: liability and notice of changes]',
+  'terms.law.title': 'The law that applies',
+  'terms.law.text': '[To complete by a lawyer: country, court and the legal form]',
+  'deletion.title': 'Delete your account',
+  'deletion.app.title': 'In the app',
+  'deletion.app.text':
+    'Open the settings, choose "Delete account" and confirm. The account is deleted at once and cannot be restored.',
+  'deletion.noApp.title': 'Without the app',
+  'deletion.noApp.text':
+    'Send a request from the email address of the account. [To complete: how many days it takes]',
+  'deletion.gone.title': 'What is deleted',
+  'deletion.gone.text':
+    'The email, name, settings, items, files, devices, sign-ins and the sign-in log.',
+  'deletion.stays.title': 'What stays',
+  'deletion.stays.text':
+    'Lines in the log of actions stay without a name or an email, to know what was done in the system. Measuring of use, if you agreed to it, is not connected to your account.',
+  'deletion.part.title': 'Deleting part of the data',
+  'deletion.part.text':
+    'You can ask to delete only items or files and keep the account. Write to the same address.',
+
   'dashboard.title': 'Dashboard',
   'dashboard.nav': 'Parts of the dashboard',
   'dashboard.users': 'People',
@@ -164,7 +266,7 @@ export const en: Record<keyof typeof he, string> = {
   'switches.save': 'Change value',
   'switches.saveText': '{key} will change from {from} to {to}.',
   'switches.badValue':
-    'This value does not fit. It must be the same kind as now, up to 1000 characters.',
+    'This value does not fit. It must be the same kind as now, up to 1000 characters. A version is written like 1.2.0, and a store link must be of the App Store or Google Play.',
   'switches.updated': 'Updated: {date}',
   'log.kind': 'Kind of action',
   'log.from': 'From',

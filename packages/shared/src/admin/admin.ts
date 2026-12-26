@@ -1,3 +1,4 @@
+import { fitsSetting } from '../app-settings';
 import { z } from 'zod';
 
 /** What the dashboard shows and does. The database checks the admin on every call: see supabase/migrations. */
@@ -181,8 +182,13 @@ export const readLogFilter = (query: PageQuery): LogFilter => ({
  * The new value of a setting, as it was typed. It keeps the kind it had, because an app that expects a
  * number stops working when it gets a word. `null` if it does not fit.
  */
-export function parseSetting(current: SettingValue, typed: string): NewSettingValue | null {
-  if (typeof current === 'string') return typed.length <= 1000 ? typed : null;
+export function parseSetting(
+  { key, value: current }: { key: string; value: SettingValue },
+  typed: string,
+): NewSettingValue | null {
+  if (typeof current === 'string') {
+    return typed.length <= 1000 && fitsSetting(key, typed) ? typed : null;
+  }
   let value: unknown;
   try {
     value = JSON.parse(typed);

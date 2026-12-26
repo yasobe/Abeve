@@ -35,8 +35,8 @@ async function show({
 }: ShowOptions = {}) {
   const saveTextFile = jest.fn<Promise<void>, [string, string]>().mockResolvedValue();
   const measure = jest.fn<undefined, [boolean]>();
-  const usageConsent = createUsageConsent(settings, measure);
   const storage = fakeStorage({ [itemDraftKey(USER.id)]: 'a draft' });
+  const usageConsent = createUsageConsent(settings, storage, measure);
   function WithLocale() {
     useAccountLocale(settings, USER.id);
     return (
@@ -201,9 +201,9 @@ describe('privacy', () => {
         }),
     );
     const measure = jest.fn<undefined, [boolean]>();
-    const consent = createUsageConsent(settings, measure);
-    const reading = consent.read();
-    await consent.change(false);
+    const consent = createUsageConsent(settings, fakeStorage(), measure);
+    const reading = consent.read(USER.id);
+    await consent.change(USER.id, false);
     answer(old);
     await reading;
     expect(measure).not.toHaveBeenCalledWith(true);

@@ -143,6 +143,7 @@ describe('session', () => {
     const checkSession = jest.spyOn(auth, 'checkSession');
     const setActive = jest.fn();
     const register = jest.fn<Promise<'on'>, [{ ask: boolean }]>().mockResolvedValue('on');
+    const onGuest = jest.fn();
     let comeBack: (isActive: boolean) => void = () => undefined;
     await render(
       <SessionProvider
@@ -152,6 +153,7 @@ describe('session', () => {
           return () => undefined;
         }}
         notifications={{ register }}
+        onGuest={onGuest}
         setActive={setActive}
       >
         <Who />
@@ -163,8 +165,10 @@ describe('session', () => {
     comeBack(true);
     expect(checkSession).toHaveBeenCalledTimes(2);
     expect(setActive.mock.calls).toEqual([[false], [true]]);
+    expect(onGuest).not.toHaveBeenCalled();
     await auth.signOut();
     expect(await screen.findByText('nobody')).toBeTruthy();
+    expect(onGuest).toHaveBeenCalled();
     // Once for this sign-in, and without asking a question.
     expect(register.mock.calls).toEqual([[{ ask: false }]]);
   });

@@ -1,8 +1,8 @@
 import { createMemoryUserSettings, startTelemetry } from '@repo/shared';
 import { waitFor } from '@testing-library/react-native';
-import { createUsageConsent } from '@/lib/usage-consent';
+import { createUsageConsent, usageRefusalKey } from '@/lib/usage-consent';
 import { useUsage } from '@/use-usage';
-import { renderScreen } from './support';
+import { fakeStorage, renderScreen } from './support';
 
 const send = jest.fn<Promise<Response>, [string, RequestInit]>();
 const forget = jest.fn(() => Promise.resolve());
@@ -31,7 +31,7 @@ const screens = () =>
 async function open(isAgreed: boolean) {
   const settings = createMemoryUserSettings();
   await settings.update({ usageConsent: isAgreed });
-  const consent = createUsageConsent(settings);
+  const consent = createUsageConsent(settings, fakeStorage());
   function Screen({ userId, path }: { userId: string | null; path: string }) {
     useUsage(consent, onAppActive, userId, path);
     return null;
@@ -69,12 +69,45 @@ it('keeps a refusal that could not be saved, and saves it when the internet is b
   await settings.update({ usageConsent: true });
   const update = jest.spyOn(settings, 'update').mockRejectedValue(new Error('offline'));
   const apply = jest.fn();
-  const consent = createUsageConsent(settings, apply);
-  await expect(consent.change(false)).rejects.toThrow('offline');
+  const device = fakeStorage();
+  const consent = createUsageConsent(settings, device, apply);
+  await expect(consent.change('a', false)).rejects.toThrow('offline');
   // Still offline. The old "yes" of the account must not start the measuring again.
-  await expect(consent.read()).rejects.toThrow('offline');
+  await expect(consent.read('a')).rejects.toThrow('offline');
+  // The app was closed, and opened again without internet.
+  const opened = createUsageConsent(settings, device, apply);
+  await expect(opened.read('a')).rejects.toThrow('offline');
   update.mockRestore();
-  await consent.read();
+  await opened.read('a');
   expect(apply.mock.calls).toEqual([[false], [false]]);
   expect((await settings.get()).usageConsent).toBe(false);
+  expect(device.entries.size).toBe(0);
+});
+
+it('keeps the refusal of one person apart from the decision of another', async () => {
+  const device = fakeStorage({ [usageRefusalKey('a')]: 'yes' });
+  const settings = createMemoryUserSettings();
+  await settings.update({ usageConsent: true });
+  const apply = jest.fn();
+  await createUsageConsent(settings, device, apply).read('b');
+  expect(apply.mock.calls).toEqual([[true]]);
+  expect(device.entries.size).toBe(1);
+});
+
+it('measures nothing when the device cannot say if there is a refusal', async () => {
+  const settings = createMemoryUserSettings();
+  await settings.update({ usageConsent: true });
+  const apply = jest.fn();
+  const device = { ...fakeStorage(), getItem: () => Promise.reject(new Error('locked')) };
+  await expect(createUsageConsent(settings, device, apply).read('a')).rejects.toThrow('locked');
+  expect(apply).not.toHaveBeenCalled();
+});
+
+it('forgets the refusal after a new yes', async () => {
+  const device = fakeStorage({ [usageRefusalKey('a')]: 'yes' });
+  const settings = createMemoryUserSettings();
+  const apply = jest.fn();
+  await createUsageConsent(settings, device, apply).change('a', true);
+  expect(apply.mock.calls).toEqual([[true]]);
+  expect(device.entries.size).toBe(0);
 });
