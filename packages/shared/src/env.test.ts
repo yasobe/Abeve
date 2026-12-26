@@ -16,6 +16,17 @@ describe('loadConfig', () => {
     expect(load({ appEnv: 'development' })).toEqual({ appEnv: 'development', supabase: null });
   });
 
+  it('runs the demo without a server', () => {
+    expect(load({ appEnv: 'demo' })).toEqual({ appEnv: 'demo', supabase: null });
+  });
+
+  it.each([{ supabaseUrl: URL_OK }, { supabasePublishableKey: KEY_OK }])(
+    'refuses a demo that knows a server: %j',
+    (values) => {
+      expect(() => load({ appEnv: 'demo', ...values })).toThrow('must be empty in demo');
+    },
+  );
+
   it('treats empty values from the example file as not set', () => {
     const config = load({ appEnv: 'development', supabaseUrl: '', supabasePublishableKey: ' ' });
     expect(config.supabase).toBeNull();

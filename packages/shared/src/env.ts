@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
-const appEnvSchema = z.enum(['development', 'staging', 'production']);
+const appEnvSchema = z.enum(['development', 'demo', 'staging', 'production']);
 
+/** `demo` is a test version on the internet with sample data only. It never has a server. */
 export type AppEnv = z.infer<typeof appEnvSchema>;
 
 /** Values as read from the environment. Each app passes its own prefixed variables. */
@@ -45,8 +46,14 @@ export function loadConfig(raw: RawEnv, prefix: string): AppConfig {
   // Treat an unknown environment as the strictest one.
   const appEnv = parsed.success ? parsed.data : 'production';
 
-  // A local app may run without a server. A deployed one may not.
-  const serverRequired = appEnv !== 'development' || url !== '' || key !== '';
+  if (appEnv === 'demo') {
+    if (url !== '') problems.push(`${prefix}SUPABASE_URL must be empty in demo`);
+    if (key !== '') problems.push(`${prefix}SUPABASE_PUBLISHABLE_KEY must be empty in demo`);
+  }
+
+  // A local app may run without a server. A deployed one may not, except the demo.
+  const serverRequired =
+    appEnv !== 'demo' && (appEnv !== 'development' || url !== '' || key !== '');
   if (serverRequired) {
     const problem = url === '' ? 'is missing' : urlProblem(url, appEnv);
     if (problem !== null) problems.push(`${prefix}SUPABASE_URL ${problem}`);

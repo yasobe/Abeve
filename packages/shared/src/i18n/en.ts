@@ -22,6 +22,8 @@ export const en: Record<keyof typeof he, string> = {
   'problem.blocked': 'This account is blocked, so you cannot sign in to it.',
   'problem.email': 'This is not a valid email address.',
 
+  'demo.banner': 'Demo version. All data is temporary, and changes are not kept.',
+
   'offline.banner': 'You are offline. What you typed is saved on this phone.',
 
   'nav.label': 'Main navigation',

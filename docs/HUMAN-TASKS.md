@@ -23,6 +23,37 @@
 
 **חשוב:** בריפו חיה גם אפליקציית Tick, והאתר שלה מוגש מהתיקייה `docs/`. החבילות לא משנות את הקבצים שלה. קובצי ה-Markdown החדשים יהיו נגישים גם דרך כתובת האתר, ואין בהם מידע פרטי.
 
+### 19. להעלות גרסת ניסיון עם נתוני דוגמה
+
+**למה רק אתה:** החשבונות ב-Vercel וב-GitHub שלך, ורק אתה מאשר גישה אליהם.
+**מצב:** החשבונות מחוברים, ויש שני פרויקטים ב-Vercel: `foundation-demo-web` ו-`foundation-demo-app`.
+
+- הפרויקטים מחוברים ל**עותק** (Fork) של הריפו בחשבון שלך, כי Vercel מחבר ריפו אישי רק לבעלים שלו. העבודה עצמה נשארת בריפו המקורי.
+- העותק לא מתעדכן לבד. כדי להעלות גרסה חדשה, הענף `claude/trial-preview` צריך להגיע גם אליו, ו-Claude יבקש ממך אישור.
+- רק הענף הזה נבנה. ההדגמה לא יכולה לעלות לייצור: הבנייה שלה נעצרת שם.
+- **אל תעביר את הריפו המקורי לחשבון אחר.** הכתובות של Tick, ‏Shaar ו-Tzalul יפסיקו לעבוד, ו-GitHub לא מפנה לכתובת החדשה ([מקור](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository)).
+
+### 20. לחבר לגרסת הניסיון כניסה ונתונים אמיתיים
+
+**למה רק אתה:** פתיחת פרויקט, סיסמה ואישור להריץ שינויים במסד.
+**בינתיים:** גרסת ההדגמה ממשימה 19.
+**מתי:** רק אחרי שמשימה 19 עובדת. זה חינם, ואפשר לעשות הכול מהאייפון. המסלול הזה מחליף את משימות 3 ו-12 בלי טרמינל.
+
+1. ב-[supabase.com/dashboard](https://supabase.com/dashboard) בחר את הארגון `abeve` ולחץ **New project**. תן שם שמסתיים ב-`-staging`, בחר אזור קרוב, ושמור את הסיסמה באפליקציית הסיסמאות של האייפון. אל תיגע בפרויקט הקיים.
+2. כתוב ל-Claude "הפרויקט מוכן, אפשר להכין את החיבור". הוא מכין ענף נפרד לניסוי, ולא מריץ דבר במסד.
+3. בפרויקט החדש פתח **Project Settings**, ואז **Integrations**. תחת **GitHub Integration** לחץ **Authorize GitHub**, ואז **Authorize Supabase**.
+4. בחר את הריפו `Abeve`. ב-**Working directory** כתוב נקודה אחת: `.`
+5. הפעל **Deploy to production**, ובשם הענף כתוב את הענף ש-Claude נתן לך. **לא** `claude/tick-futures-app`. השאר את **Automatic branching** כבוי, כי הוא בתשלום. לחץ **Enable integration**.
+   המילה production כאן היא רק השם ש-Supabase נותן למסד הראשי של הפרויקט. זה עדיין פרויקט הניסוי.
+6. Claude דוחף את הענף, ו-Supabase מריץ את הקבצים מ-`supabase/migrations`. משתמשי הדוגמה לא נטענים.
+7. עשה את משימה 13 (הגדרות הכניסה). בלעדיה לא יגיע קוד במייל.
+8. ב-Vercel, בפרויקט ניסוי **נפרד** ש-Claude יוצר, פתח **Settings** ואז **Environment Variables**, והוסף ל-**Preview** בלבד את הערכים מ-[environments.md](environments.md). ב-Supabase הם מופיעים תחת **Connect**. המפתח מתחיל ב-`sb_publishable_`. **אף פעם לא** `sb_secret_`.
+9. כתוב ל-Claude "הערכים הוזנו". הוא בונה, פותח ובודק כניסה.
+
+שרת המייל המובנה של Supabase שולח רק לחברי הארגון שלך, ומעט מיילים בשעה. לניסוי שלך זה מספיק. לאנשים אחרים צריך את משימה 7.
+
+מקור, נבדק ב-2026-12-26: [חיבור GitHub של Supabase](https://supabase.com/docs/guides/deployment/branching/github-integration), [זמין בכל התוכניות](https://supabase.com/docs/guides/deployment), [שרת המייל המובנה](https://supabase.com/docs/guides/auth/auth-smtp).
+
 ## מיד אחרי המיזוג
 
 ### 10. להפעיל הגנה על הענף הראשי
