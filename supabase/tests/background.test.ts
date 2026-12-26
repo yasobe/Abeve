@@ -16,10 +16,16 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 const refused = /permission denied|row-level security|not signed in/;
-const as = (person: Person, sql: string, params: unknown[] = []) =>
+const as = (
+  person: Person,
+  sql: string,
+  params: unknown[] = [],
+  operation = 'storage.object.upload',
+) =>
   actAs(db, person, async (tx) => {
-    // The Storage API sets this. Without it the real table refuses every delete, also by the owner.
+    // The Storage API sets these. Without the first, the real table refuses every delete.
     await tx.exec(`set local storage.allow_delete_query = 'true'`);
+    await tx.query(`select set_config('storage.operation', $1, true)`, [operation]);
     return tx.query(sql, params);
   });
 
@@ -50,6 +56,7 @@ describe('the tables of the server', () => {
     `select fail_job(gen_random_uuid(), gen_random_uuid(), 'x', true)`,
     `select begin_delivery(gen_random_uuid(), 'x', true)`,
     `select end_delivery(gen_random_uuid(), 'x', 'sent')`,
+    'select open_deliveries(gen_random_uuid())',
     'select delete_old_jobs()',
     `select push_targets('${BOB.userId}')`,
     `select forget_push_token('x')`,
@@ -88,7 +95,9 @@ describe('notifications', () => {
       'update user_settings set push_enabled = false where user_id = $1',
     ],
     ['the person signed out', 'delete from auth.sessions where user_id = $1'],
+    ['the session ran out', `update auth.sessions set not_after = '2020-01-01' where user_id = $1`],
     ['the person was blocked', `update auth.users set banned_until = 'infinity' where id = $1`],
+    ['the person was deleted', 'update auth.users set deleted_at = now() where id = $1'],
   ])('stop when %s', async (_name, change) => {
     await register(BOB);
     const undo = new Error('undo');
@@ -106,6 +115,22 @@ describe('notifications', () => {
     expect(await targets(BOB)).toHaveLength(1);
   });
 
+  it('come back when the person signs in again on the same phone', async () => {
+    await register(BOB);
+    const again = { userId: BOB.userId, sessionId: '2bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' };
+    const addSession = ({ sessionId, userId }: Person) =>
+      db.query(`insert into auth.sessions (id, user_id, aal) values ($1, $2, 'aal1')`, [
+        sessionId,
+        userId,
+      ]);
+    await db.query('delete from auth.sessions where id = $1', [BOB.sessionId]);
+    expect(await targets(BOB)).toEqual([]);
+    await addSession(again);
+    await register(again);
+    expect(await targets(BOB)).toEqual([{ push_token: TOKEN }]);
+    await addSession(BOB);
+  });
+
   it('refuse a strange address, a visitor and a closed session', async () => {
     await expect(register(ALICE, 'https://example.com')).rejects.toThrow(
       'devices_push_token_check',
@@ -121,6 +146,25 @@ describe('notifications', () => {
     for (const column of ['push_token', 'session_id']) {
       await expect(as(ALICE, `update devices set ${column} = null`)).rejects.toThrow(refused);
     }
+  });
+});
+
+describe('mail', () => {
+  const address = async () =>
+    (await db.query('select email from email_target($1)', [BOB.userId])).rows;
+
+  it.each([
+    ['was blocked', `banned_until = 'infinity'`, 'banned_until = null'],
+    ['was deleted', 'deleted_at = now()', 'deleted_at = null'],
+    ['did not confirm the address', 'email_confirmed_at = null', 'email_confirmed_at = now()'],
+  ])('is not sent to a person who %s', async (_name, change, back) => {
+    const update = (what: string) =>
+      db.query(`update auth.users set ${what} where id = $1`, [BOB.userId]);
+    await update('email_confirmed_at = now()');
+    expect(await address()).toEqual([{ email: 'bob@test.example.com' }]);
+    await update(change);
+    expect(await address()).toEqual([]);
+    await update(back);
   });
 });
 
@@ -157,6 +201,61 @@ describe('files', () => {
     await expect(add(ALICE, path)).rejects.toThrow(refused);
   });
 
+  // The rules are checked when a link is made, and not when it is used, perhaps after signing out.
+  it.each([
+    'storage.object.sign_upload_url',
+    'storage.tus.upload.create',
+    'storage.s3.upload',
+    'storage.object.copy',
+    '',
+  ])('are added only by a direct upload, and not by "%s"', async (operation) => {
+    await expect(
+      as(
+        ALICE,
+        'insert into storage.objects (bucket_id, name) values ($1, $2)',
+        ['user-files', `${ALICE.userId}/link.png`],
+        operation,
+      ),
+    ).rejects.toThrow(refused);
+  });
+
+  it('are closed in every other bucket, until someone writes rules for it', async () => {
+    await db.query(`insert into storage.buckets (id, name) values ('other', 'other')`);
+    const path = `${ALICE.userId}/other.png`;
+    await db.query(`insert into storage.objects (bucket_id, name) values ('other', $1)`, [path]);
+    await expect(add(ALICE, `${ALICE.userId}/new.png`, 'other')).rejects.toThrow(refused);
+    const inOther = `from storage.objects where bucket_id = 'other'`;
+    expect((await as(ALICE, `select 1 ${inOther}`)).rows).toEqual([]);
+    // Without a condition, because a condition also needs the right to read. Alice has no other file now.
+    expect((await as(ALICE, 'delete from storage.objects')).affected).toBe(0);
+  });
+
+  it('are checked again when the content is replaced', async () => {
+    const path = `${BOB.userId}/private.png`;
+    const checks = async () =>
+      (
+        await db.query(
+          `select user_id from private.jobs where kind = 'files.check' and payload ->> 'path' = $1`,
+          [path],
+        )
+      ).rows;
+    expect(await checks()).toEqual([{ user_id: BOB.userId }]);
+    await db.query(`update storage.objects set version = 'second' where name = $1`, [path]);
+    expect(await checks()).toHaveLength(2);
+  });
+
+  it('are removed when they arrive after the account was deleted', async () => {
+    const nobody = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    await db.query(`insert into storage.objects (bucket_id, name) values ('user-files', $1)`, [
+      `${nobody}/late.png`,
+    ]);
+    const { rows } = await db.query(
+      `select kind, payload from private.jobs where payload::text like '%' || $1 || '%'`,
+      [nobody],
+    );
+    expect(rows).toEqual([{ kind: 'files.delete', payload: { folder: nobody } }]);
+  });
+
   it('cannot be changed after they were checked', async () => {
     await add(ALICE, mine);
     expect((await as(ALICE, `update storage.objects set metadata = '{}'`)).affected).toBe(0);
@@ -185,12 +284,16 @@ describe('files', () => {
     const jobs = async (kind: string) =>
       (
         await db.query(
-          `select payload from private.jobs where kind = $1 and payload::text like '%' || $2 || '%'`,
+          `select payload, max_attempts from private.jobs
+           where kind = $1 and payload::text like '%' || $2 || '%'`,
           [kind, ALICE.userId],
         )
       ).rows;
-    expect(await jobs('files.check')).toContainEqual({ payload: { path: mine } });
+    expect(await jobs('files.check')).toContainEqual({ payload: { path: mine }, max_attempts: 5 });
     await db.query('delete from auth.users where id = $1', [ALICE.userId]);
-    expect(await jobs('files.delete')).toEqual([{ payload: { folder: ALICE.userId } }]);
+    expect(await jobs('files.delete')).toEqual([
+      // About half a day of attempts. Nobody is left to notice that the files stayed.
+      { payload: { folder: ALICE.userId }, max_attempts: 20 },
+    ]);
   });
 });

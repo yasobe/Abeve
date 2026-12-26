@@ -59,8 +59,11 @@ const SUPABASE_STUB = `
   );
   create table storage.objects (
     id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id),
-    name text, metadata jsonb, created_at timestamptz default now(), unique (bucket_id, name)
+    name text, metadata jsonb, created_at timestamptz default now(), version text,
+    unique (bucket_id, name)
   );
+  create function storage.operation() returns text language sql stable as
+    $$ select current_setting('storage.operation', true) $$;
   alter table storage.objects enable row level security;
   create function storage.foldername(name text) returns text[] language sql immutable as
     $$ select (string_to_array(name, '/'))[1 : array_length(string_to_array(name, '/'), 1) - 1] $$;

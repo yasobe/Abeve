@@ -1,4 +1,4 @@
-import { ALICE, BOB, type TestDatabase } from '@repo/db/testing';
+import { ADMIN, ALICE, BOB, type TestDatabase } from '@repo/db/testing';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmailHandler, createResendSender, type EmailSender } from '../src/email';
 import { renderEmail } from '../src/email-templates';
@@ -70,9 +70,9 @@ describe('a mail', () => {
   });
 
   it.each([
-    ['sent again with the same key, when the provider ignores repeats', true, 2],
-    ['not sent again, when the provider does not', false, 1],
-  ])('whose answer was lost is %s', async (_name, ignoresRepeats, times) => {
+    ['sent again with the same key, when the provider ignores repeats', true, 2, 'done'],
+    ['not sent again, when the provider does not, and stays in the list', false, 1, 'dead'],
+  ])('whose answer was lost is %s', async (_name, ignoresRepeats, times, status) => {
     await add();
     const { sender, sent } = fakeSender([new Error('no answer')], ignoresRepeats);
     await run(sender);
@@ -80,6 +80,7 @@ describe('a mail', () => {
     await run(sender);
     expect(sent).toHaveLength(times);
     expect(new Set(sent.map(({ key }) => key)).size).toBe(1);
+    expect((await jobsIn(db))[0]?.status).toBe(status);
   });
 
   it('is not sent to someone who turned mail off, except a security notice', async () => {
@@ -111,14 +112,20 @@ describe('a mail', () => {
   });
 
   it('goes to a new admin by itself, once', async () => {
-    await db.query('update user_roles set granted_at = now() where user_id = $1', [
-      (await db.query<{ user_id: string }>('select user_id from user_roles')).rows[0]?.user_id,
-    ]);
     const { sender, sent } = fakeSender();
+    await db.query('delete from user_roles where user_id = $1', [ADMIN.userId]);
+    await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [ADMIN.userId]);
     await run(sender);
-    expect(sent.map(({ to, subject }) => [to, subject])).toEqual([
-      ['admin@test.example.com', 'קיבלת הרשאת מנהל'],
-    ]);
+    await run(sender);
+    const mail = ['admin@test.example.com', 'קיבלת הרשאת מנהל'];
+    expect(sent.map(({ to, subject }) => [to, subject])).toEqual([mail]);
+    // Giving the role again, after the second step was replaced.
+    await db.query(
+      `update user_roles set granted_at = now() + interval '1 second' where user_id = $1`,
+      [ADMIN.userId],
+    );
+    await run(sender);
+    expect(sent.map(({ to, subject }) => [to, subject])).toEqual([mail, mail]);
   });
 });
 

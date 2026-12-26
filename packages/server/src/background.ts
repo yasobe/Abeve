@@ -114,7 +114,7 @@ export function createBackground(
 
       let event: z.infer<typeof eventSchema>;
       try {
-        event = eventSchema.parse(JSON.parse(body));
+        event = eventSchema.parse(JSON.parse(body, refuseUnstorable));
       } catch {
         return answer(400, { error: 'invalid event' });
       }
@@ -127,6 +127,18 @@ export function createBackground(
       return answer(200, { received: true, duplicate: !isNew });
     },
   };
+}
+
+/** Postgres cannot keep these characters. Without this, the sender would get an error and try forever. */
+function refuseUnstorable(key: string, value: unknown): unknown {
+  for (const text of [key, value]) {
+    if (typeof text !== 'string') continue;
+    // Half of a character does not survive the way to bytes and back.
+    if (text.includes('\0') || Buffer.from(text).toString() !== text) {
+      throw new Error('The event has a character that cannot be saved');
+    }
+  }
+  return value;
 }
 
 /** Stops reading at the limit, so a huge body never fills the memory. */

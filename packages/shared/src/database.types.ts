@@ -242,7 +242,7 @@ export type Database = {
         }[];
       };
       end_delivery: {
-        Args: { for_job: string; new_state: string; to_target: string };
+        Args: { for_job: string; new_state: string; to_target: string; why?: string };
         Returns: undefined;
       };
       enqueue_job: {
@@ -263,6 +263,13 @@ export type Database = {
       finish_job: { Args: { job_id: string; job_lease: string }; Returns: boolean };
       forget_push_token: { Args: { gone_token: string }; Returns: undefined };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      open_deliveries: {
+        Args: { for_job: string };
+        Returns: {
+          reason: string;
+          state: string;
+        }[];
+      };
       push_targets: {
         Args: { for_user: string };
         Returns: {

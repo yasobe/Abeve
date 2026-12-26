@@ -118,6 +118,58 @@ test('files are limited by type, size and owner, and leave with the account', as
   ).toEqual([]);
 });
 
+test('a signed upload link does not go around the checks', async () => {
+  const user = await signInByApi();
+  const path = `${user.id}/link.png`;
+  const makeLink = (headers: Record<string, string>) =>
+    fetch(`${API_URL}/storage/v1/object/upload/sign/user-files/${path}`, {
+      method: 'POST',
+      headers: { 'x-upsert': 'true', 'content-type': 'application/json', ...headers },
+      body: '{}',
+    });
+  const asUser = {
+    apikey: setting('STACK_PUBLISHABLE_KEY'),
+    authorization: `Bearer ${user.token}`,
+  };
+  expect((await makeLink(asUser)).status).toBeGreaterThanOrEqual(400);
+  const metadata = { bucketName: 'user-files', objectName: path, contentType: 'image/png' };
+  const resumable = await fetch(`${API_URL}/storage/v1/upload/resumable`, {
+    method: 'POST',
+    headers: {
+      ...asUser,
+      'tus-resumable': '1.0.0',
+      'upload-length': String(PNG.length),
+      'upload-metadata': Object.entries(metadata)
+        .map(([key, value]) => `${key} ${Buffer.from(value).toString('base64')}`)
+        .join(','),
+    },
+  });
+  expect(resumable.status).toBe(403);
+
+  // The server itself may make a link. What arrives through it is checked every time.
+  const made = await makeLink({ apikey: setting('SUPABASE_SECRET_KEY') });
+  expect(made.status).toBe(200);
+  const { url } = (await made.json()) as { url: string };
+  const send = async (body: Buffer) => {
+    const answer = await fetch(`${API_URL}/storage/v1${url}`, {
+      method: 'PUT',
+      headers: { apikey: setting('STACK_PUBLISHABLE_KEY'), 'content-type': 'image/png' },
+      body: new Uint8Array(body),
+    });
+    expect(answer.status).toBe(200);
+    await runJobs();
+  };
+  await send(PNG);
+  expect((await download(path, user.token)).status).toBe(200);
+  await send(Buffer.from('<script>alert(1)</script>'));
+  expect((await download(path, user.token)).status).toBeGreaterThanOrEqual(400);
+
+  await callApi('/rest/v1/rpc/delete_my_account', { method: 'POST', token: user.token });
+  await runJobs();
+  await send(PNG);
+  expect(await asOwner('select name from storage.objects where name = $1', [path])).toEqual([]);
+});
+
 test('a signed event is accepted once, even when it arrives five times together', async () => {
   const id = `msg_${randomUUID()}`;
   const send = (body: string, signedBody = body) => {

@@ -103,6 +103,9 @@ describe('an event from outside', () => {
     expect((await receive(event('x'.repeat(256 * 1024 + 1))))[0]).toBe(413);
     expect((await receive(event('not json')))[0]).toBe(400);
     expect((await receive(event('{"data": 1}')))[0]).toBe(400);
+    // The database cannot store these, and the sender would try again forever.
+    expect((await receive(event('{"type": "a", "b": "\\u0000"}')))[0]).toBe(400);
+    expect((await receive(event('{"type": "a", "b": ["\\ud800"]}')))[0]).toBe(400);
     expect(await jobsIn(db)).toEqual([]);
   });
 

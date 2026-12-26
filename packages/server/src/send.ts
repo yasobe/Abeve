@@ -32,7 +32,9 @@ export async function post(
   }
   const text = await answer.text();
   if (!answer.ok) {
-    // 429 is "too many" and 5xx is a problem on their side. Everything else is a mistake on ours.
+    // A gateway answered instead of the provider, which may have received the message.
+    if (answer.status === 502 || answer.status === 504) throw new Error(`HTTP ${answer.status}`);
+    // 429 is "too many" and another 5xx is a problem on their side. Everything else is a mistake on ours.
     const state = answer.status === 429 || answer.status >= 500 ? 'failed' : 'refused';
     return { result: { state, reason: `HTTP ${answer.status}` }, body: null };
   }

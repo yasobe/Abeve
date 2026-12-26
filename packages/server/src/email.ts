@@ -5,6 +5,7 @@ import {
   renderEmail,
   type RenderedEmail,
 } from './email-templates';
+import { requireDelivered } from './deliveries';
 import { PermanentError, type JobHandler } from './jobs';
 import type { Rpc } from './rpc';
 import { post, type SendResult } from './send';
@@ -72,11 +73,17 @@ export function createEmailHandler(rpc: Rpc, sender: EmailSender | null): JobHan
     const message = renderEmail(template, target.locale, params);
     const delivery = { for_job: id, to_target: 'email' };
     const repeat = { repeat_unknown: sender.ignoresRepeats };
-    if (!z.boolean().parse(await rpc('begin_delivery', { ...delivery, ...repeat }))) return;
+    if (!z.boolean().parse(await rpc('begin_delivery', { ...delivery, ...repeat }))) {
+      await requireDelivered(rpc, id);
+      return;
+    }
 
     const result = await sender.send({ ...message, to: target.email, key: id });
-    await rpc('end_delivery', { ...delivery, new_state: result.state });
-    if (result.state === 'refused') throw new PermanentError(`Mail refused: ${result.reason}`);
-    if (result.state === 'failed') throw new Error(`Mail not sent: ${result.reason}`);
+    await rpc('end_delivery', {
+      ...delivery,
+      new_state: result.state,
+      ...(result.state !== 'sent' && { why: result.reason }),
+    });
+    await requireDelivered(rpc, id);
   };
 }

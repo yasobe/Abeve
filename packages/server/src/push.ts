@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requireDelivered } from './deliveries';
 import { enqueueJob, PermanentError, type JobHandler } from './jobs';
 import type { Rpc } from './rpc';
 import { post, type SendResult } from './send';
@@ -83,22 +84,27 @@ export function createPushHandler(rpc: Rpc, sender: PushSender | null): JobHandl
     const targets = targetsSchema.parse(await rpc('push_targets', { for_user: userId }));
 
     const receipts: Record<string, string> = {};
-    const problems: string[] = [];
     for (const { device_id: device, push_token: token } of targets) {
       const delivery = { for_job: id, to_target: device };
       // Without an answer we do not know if it arrived. A lost notification is better than two.
       const mayBegin = await rpc('begin_delivery', { ...delivery, repeat_unknown: false });
       if (!z.boolean().parse(mayBegin)) continue;
+      let result: PushResult;
       try {
-        const result = await sender.send({ token, title, body });
-        await rpc('end_delivery', { ...delivery, new_state: result.state });
-        if (result.isGone === true) await rpc('forget_push_token', { gone_token: token });
-        else if (result.state !== 'sent') problems.push(result.reason);
-        if (result.receiptId !== undefined) receipts[result.receiptId] = token;
+        result = await sender.send({ token, title, body });
       } catch (error) {
-        // One phone must not stop the others.
-        problems.push(error instanceof Error ? error.message : String(error));
+        // One phone must not stop the others. It stays "started", which means that we do not know.
+        const why = error instanceof Error ? error.message : String(error);
+        await rpc('end_delivery', { ...delivery, new_state: 'started', why });
+        continue;
       }
+      await rpc('end_delivery', {
+        ...delivery,
+        new_state: result.isGone === true ? 'gone' : result.state,
+        ...(result.state !== 'sent' && { why: result.reason }),
+      });
+      if (result.isGone === true) await rpc('forget_push_token', { gone_token: token });
+      if (result.receiptId !== undefined) receipts[result.receiptId] = token;
     }
     if (Object.keys(receipts).length > 0) {
       await enqueueJob(rpc, {
@@ -109,7 +115,7 @@ export function createPushHandler(rpc: Rpc, sender: PushSender | null): JobHandl
         startAt: new Date(Date.now() + 15 * 60_000),
       });
     }
-    if (problems.length > 0) throw new Error(`Not sent to every phone: ${problems.join(', ')}`);
+    await requireDelivered(rpc, id);
   };
 }
 

@@ -42,6 +42,9 @@ export class FileProblemError extends Error {
   }
 }
 
+/** How many names the server gives at once. */
+const PAGE = 100;
+
 export interface FileStore {
   /** Returns the name of the new file. Throws FileProblemError if the file is not accepted. */
   add: (bytes: Uint8Array<ArrayBuffer>) => Promise<string>;
@@ -74,9 +77,14 @@ export function createSupabaseFileStore(client: SupabaseClient<Database>): FileS
       return name;
     },
     list: async () => {
-      const { data, error } = await bucket.list(await folder());
-      if (error) throw new Error('Could not list the files', { cause: error });
-      return data.map(({ name }) => name);
+      const path = await folder();
+      const names: string[] = [];
+      for (;;) {
+        const { data, error } = await bucket.list(path, { limit: PAGE, offset: names.length });
+        if (error) throw new Error('Could not list the files', { cause: error });
+        names.push(...data.map(({ name }) => name));
+        if (data.length < PAGE) return names;
+      }
     },
     read: async (name) => {
       const { data, error } = await bucket.download(`${await folder()}/${name}`);

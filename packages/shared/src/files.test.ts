@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkFile, detectFileType, MAX_FILE_BYTES } from './files';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from './database.types';
+import { checkFile, createSupabaseFileStore, detectFileType, MAX_FILE_BYTES } from './files';
 
 const text = (value: string) => new TextEncoder().encode(value);
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -30,5 +32,24 @@ describe('a file', () => {
     expect(checkFile(large)).toBe('too_large');
     expect(checkFile(large.subarray(0, MAX_FILE_BYTES))).toBeNull();
     expect(checkFile(PNG, 'application/pdf')).toBe('type_does_not_match');
+  });
+});
+
+describe('the files of a person', () => {
+  it('are all listed, also when the server gives them in parts', async () => {
+    const files = Array.from({ length: 250 }, (_, i) => ({ name: `${i}.png` }));
+    const bucket = {
+      list: (folder: string, { limit = 100, offset = 0 } = {}) =>
+        Promise.resolve({
+          data: folder === 'me' ? files.slice(offset, offset + limit) : [],
+          error: null,
+        }),
+    };
+    const client = {
+      auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: 'me' } } } }) },
+      storage: { from: () => bucket },
+    };
+    const store = createSupabaseFileStore(client as unknown as SupabaseClient<Database>);
+    expect(await store.list()).toEqual(files.map(({ name }) => name));
   });
 });

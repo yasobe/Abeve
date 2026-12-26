@@ -93,6 +93,35 @@ describe('a notification', () => {
     await skipWaiting(db);
     await run(sender);
     expect(sent.sort()).toEqual([PHONE, TABLET]);
+    expect(await jobsIn(db)).toEqual([
+      expect.objectContaining({
+        status: 'dead',
+        last_error: expect.stringContaining('no answer') as unknown,
+      }),
+    ]);
+  });
+
+  it('stays in the list with the reason when the provider refuses it', async () => {
+    await add();
+    const { sender, sent } = fakeSender({
+      [PHONE]: [{ state: 'refused', reason: 'InvalidCredentials' }],
+      [TABLET]: [{ state: 'failed', reason: 'HTTP 503' }],
+    });
+    await run(sender);
+    expect((await jobsIn(db))[0]?.status).toBe('queued');
+    // The other phone gets it now. The first one still did not.
+    await skipWaiting(db);
+    await run(sender);
+    await skipWaiting(db);
+    await run(sender);
+    expect(sent.sort()).toEqual([PHONE, TABLET, TABLET]);
+    expect(await jobsIn(db)).toEqual([
+      expect.objectContaining({
+        status: 'dead',
+        last_error: expect.stringContaining('InvalidCredentials') as unknown,
+      }),
+    ]);
+    expect(await tokens()).toContain(PHONE);
   });
 
   it('is not sent twice when the worker stopped before finishing', async () => {
@@ -159,8 +188,11 @@ describe('the Expo provider', () => {
     ['too many requests', 429, {}, 'failed'],
     ['a problem on their side', 503, {}, 'failed'],
     ['a mistake on our side', 400, {}, 'refused'],
-  ])('is understood: %s', async (_name, status, body, state) => {
-    expect(await send(status, body).result).toMatchObject({ state });
+  ])('is understood: %s', async (name, status, body, state) => {
+    const result = await send(status, body).result;
+    expect(result).toMatchObject({ state });
+    // Any other refusal is not about the phone, and forgetting its address would lose it.
+    expect(result.isGone === true).toBe(name === 'the app was removed');
   });
 
   it('is asked later which phones are gone', async () => {
