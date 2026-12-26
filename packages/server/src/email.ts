@@ -67,6 +67,7 @@ export function createEmailHandler(rpc: Rpc, sender: EmailSender | null): JobHan
   return async ({ id, payload, userId }) => {
     const { template, params } = payloadSchema.parse(payload);
     if (sender === null) throw new PermanentError('No mail provider is connected');
+    if (userId === null) throw new PermanentError('No user to send to');
     const [target] = targetSchema.parse(await rpc('email_target', { for_user: userId }));
     if (!target || (!target.email_enabled && !isEssential(template))) return;
 

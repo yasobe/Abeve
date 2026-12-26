@@ -106,6 +106,7 @@ describe('an event from outside', () => {
     // The database cannot store these, and the sender would try again forever.
     expect((await receive(event('{"type": "a", "b": "\\u0000"}')))[0]).toBe(400);
     expect((await receive(event('{"type": "a", "b": ["\\ud800"]}')))[0]).toBe(400);
+    expect((await receive(event('{"type": "a", "\\u0000": 1}')))[0]).toBe(400);
     expect(await jobsIn(db)).toEqual([]);
   });
 

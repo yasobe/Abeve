@@ -37,6 +37,7 @@ describe('sending', () => {
       },
     ],
     ['a gateway gives up waiting', (_request, response) => response.writeHead(504).end()],
+    ['a gateway gets a broken answer', (_request, response) => response.writeHead(502).end()],
   ] satisfies [string, RequestListener][])(
     'does not claim to know what happened when %s',
     async (_name, listener) => {

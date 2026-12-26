@@ -101,14 +101,18 @@ describe('a mail', () => {
     expect(sent).toEqual([]);
   });
 
-  it('stops when it is refused, when the template is unknown, and without a provider', async () => {
+  it('stops when it is refused, when the template is unknown, and without a provider or a person', async () => {
     await add('welcome');
     await run(fakeSender([{ state: 'refused', reason: 'HTTP 422' }]).sender);
     await add('no_such_template');
     await run(fakeSender().sender);
     await add('admin_granted');
     await run(null);
-    expect((await jobsIn(db)).map(({ status }) => status)).toEqual(['dead', 'dead', 'dead']);
+    await enqueueJob(rpc, { kind: 'email.send', payload: { template: 'welcome' }, key: 'nobody' });
+    await run(fakeSender().sender);
+    const jobs = await jobsIn(db);
+    expect(jobs.map(({ status }) => status)).toEqual(['dead', 'dead', 'dead', 'dead']);
+    expect(jobs[3]?.last_error).toBe('No user to send to');
   });
 
   it('goes to a new admin by itself, once', async () => {

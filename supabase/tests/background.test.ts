@@ -131,6 +131,17 @@ describe('notifications', () => {
     await addSession(BOB);
   });
 
+  it('never have one address for two accounts', async () => {
+    const add = (person: Person) =>
+      db.query(
+        `insert into devices (user_id, installation_id, platform, push_token)
+         values ($1, gen_random_uuid(), 'ios', 'ExponentPushToken[same]')`,
+        [person.userId],
+      );
+    await add(ALICE);
+    await expect(add(BOB)).rejects.toThrow('devices_push_token_key');
+  });
+
   it('refuse a strange address, a visitor and a closed session', async () => {
     await expect(register(ALICE, 'https://example.com')).rejects.toThrow(
       'devices_push_token_check',

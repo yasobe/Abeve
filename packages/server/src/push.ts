@@ -12,10 +12,12 @@ export interface PushMessage {
 /** `isGone`: the app was removed from that phone, so its address should be forgotten. */
 export type PushResult = SendResult & { isGone?: boolean; receiptId?: string };
 
+export type Receipt = { state: 'sent' | 'gone' } | { state: 'refused'; reason: string };
+
 export interface PushSender {
   send: (message: PushMessage) => Promise<PushResult>;
-  /** Later, the provider knows which messages did not reach a phone. Returns the ids that are gone. */
-  findGone: (receiptIds: string[]) => Promise<string[]>;
+  /** Later, the provider knows what happened. An id that is missing in the answer has no result yet. */
+  readReceipts: (ids: string[]) => Promise<Record<string, Receipt>>;
 }
 
 const EXPO_URL = 'https://exp.host/--/api/v2/push';
@@ -44,12 +46,18 @@ export function createExpoPushSender(accessToken: string | null): PushSender {
       if (reason === 'MessageRateExceeded') return { state: 'failed', reason };
       return { state: 'refused', reason, isGone: reason === GONE };
     },
-    findGone: async (ids) => {
+    readReceipts: async (ids) => {
       const { result, body } = await post(`${EXPO_URL}/getReceipts`, { ids }, headers);
       if (result.state !== 'sent') throw new Error(`Receipts: ${result.reason}`);
-      return Object.entries(expoReceiptsSchema.parse(body).data)
-        .filter(([, receipt]) => receipt.status === 'error' && receipt.details?.error === GONE)
-        .map(([id]) => id);
+      return Object.fromEntries(
+        Object.entries(expoReceiptsSchema.parse(body).data).map(
+          ([id, receipt]): [string, Receipt] => {
+            if (receipt.status === 'ok') return [id, { state: 'sent' }];
+            const reason = receipt.details?.error ?? 'unknown';
+            return [id, reason === GONE ? { state: 'gone' } : { state: 'refused', reason }];
+          },
+        ),
+      );
     },
   };
 }
@@ -66,7 +74,7 @@ export function createLocalPushSender(mailUrl: string): PushSender {
       });
       return result;
     },
-    findGone: () => Promise.resolve([]),
+    readReceipts: () => Promise.resolve({}),
   };
 }
 
@@ -81,6 +89,7 @@ export function createPushHandler(rpc: Rpc, sender: PushSender | null): JobHandl
   return async ({ id, payload, userId, attempt }) => {
     const { title, body } = payloadSchema.parse(payload);
     if (sender === null) throw new PermanentError('No notification provider is connected');
+    if (userId === null) throw new PermanentError('No user to send to');
     const targets = targetsSchema.parse(await rpc('push_targets', { for_user: userId }));
 
     const receipts: Record<string, string> = {};
@@ -111,7 +120,7 @@ export function createPushHandler(rpc: Rpc, sender: PushSender | null): JobHandl
         kind: 'push.receipts',
         payload: { receipts },
         key: `push.receipts:${id}:${attempt}`,
-        ...(userId !== null && { userId }),
+        userId,
         startAt: new Date(Date.now() + 15 * 60_000),
       });
     }
@@ -121,13 +130,26 @@ export function createPushHandler(rpc: Rpc, sender: PushSender | null): JobHandl
 
 const receiptsSchema = z.object({ receipts: z.record(z.string(), z.string()) });
 
-/** `push.receipts`: forgets phones that no longer have the app. */
+/**
+ * `push.receipts`: what happened after the provider accepted the messages. Wrong credentials of Apple or
+ * Google are found out only here, so a refusal must stay in the list. Nothing is sent again.
+ */
 export function createReceiptsHandler(rpc: Rpc, sender: PushSender | null): JobHandler {
   return async ({ payload }) => {
     const { receipts } = receiptsSchema.parse(payload);
-    if (sender === null) return;
-    for (const id of await sender.findGone(Object.keys(receipts))) {
-      if (receipts[id] !== undefined) await rpc('forget_push_token', { gone_token: receipts[id] });
+    if (sender === null) throw new PermanentError('No notification provider is connected');
+    const results = await sender.readReceipts(Object.keys(receipts));
+    const reasons: string[] = [];
+    let missing = 0;
+    for (const [id, token] of Object.entries(receipts)) {
+      const result = results[id];
+      if (result === undefined) missing++;
+      else if (result.state === 'gone') await rpc('forget_push_token', { gone_token: token });
+      else if (result.state === 'refused') reasons.push(result.reason);
     }
+    if (missing > 0) reasons.push(`no result yet for ${missing}`);
+    if (reasons.length === 0) return;
+    const message = `Not every phone got it: ${reasons.join(', ')}`;
+    throw missing > 0 ? new Error(message) : new PermanentError(message);
   };
 }

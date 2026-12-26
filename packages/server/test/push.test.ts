@@ -8,6 +8,7 @@ import {
   type PushMessage,
   type PushResult,
   type PushSender,
+  type Receipt,
 } from '../src/push';
 import type { Rpc } from '../src/rpc';
 import { addPhone, clearJobs, createDatabase, jobsIn, skipWaiting } from './setup';
@@ -41,7 +42,10 @@ const add = () =>
   });
 
 /** A provider that answers by the address, and remembers what it was asked to send. */
-function fakeSender(results: Record<string, (PushResult | Error)[]> = {}, gone: string[] = []) {
+function fakeSender(
+  results: Record<string, (PushResult | Error)[]> = {},
+  receipts: Record<string, Receipt> = {},
+) {
   const sent: string[] = [];
   const sender: PushSender = {
     send: ({ token }: PushMessage) => {
@@ -49,7 +53,7 @@ function fakeSender(results: Record<string, (PushResult | Error)[]> = {}, gone: 
       const result = results[token]?.shift() ?? { state: 'sent' };
       return result instanceof Error ? Promise.reject(result) : Promise.resolve(result);
     },
-    findGone: () => Promise.resolve(gone),
+    readReceipts: () => Promise.resolve(receipts),
   };
   return { sender, sent };
 }
@@ -146,8 +150,69 @@ describe('a notification', () => {
 
     // The provider finds out about the other one later.
     await skipWaiting(db);
-    await run(fakeSender({}, ['receipt-1']).sender);
+    await run(fakeSender({}, { 'receipt-1': { state: 'gone' } }).sender);
     expect(await tokens()).toEqual(['ExponentPushToken[bob]']);
+  });
+
+  describe('that the provider accepted, and refused later', () => {
+    const sendBoth = async () => {
+      await add();
+      await run(
+        fakeSender({
+          [PHONE]: [{ state: 'sent', receiptId: 'r1' }],
+          [TABLET]: [{ state: 'sent', receiptId: 'r2' }],
+        }).sender,
+      );
+      await skipWaiting(db);
+    };
+    const receiptsJob = async () => (await jobsIn(db)).find(({ kind }) => kind === 'push.receipts');
+
+    it('stays in the list with the reason, and a phone without the app is still forgotten', async () => {
+      await sendBoth();
+      const { sender } = fakeSender(
+        {},
+        { r1: { state: 'refused', reason: 'InvalidCredentials' }, r2: { state: 'gone' } },
+      );
+      await run(sender);
+      expect(await receiptsJob()).toMatchObject({
+        status: 'dead',
+        attempts: 1,
+        last_error: expect.stringContaining('InvalidCredentials') as unknown,
+      });
+      expect(await tokens()).toEqual(['ExponentPushToken[bob]', PHONE]);
+    });
+
+    it('is asked about again while there is no answer, and then stays in the list', async () => {
+      await sendBoth();
+      const { sender } = fakeSender({}, { r1: { state: 'sent' } });
+      await run(sender);
+      expect((await receiptsJob())?.status).toBe('queued');
+      await skipWaiting(db);
+      await run(fakeSender({}, { r1: { state: 'sent' }, r2: { state: 'sent' } }).sender);
+      expect(await receiptsJob()).toMatchObject({ status: 'done', attempts: 2 });
+    });
+  });
+
+  it('that failed does not mark the notifications of someone else', async () => {
+    await add();
+    await run(fakeSender({ [PHONE]: [{ state: 'refused', reason: 'MessageTooBig' }] }).sender);
+    await enqueueJob(rpc, {
+      kind: 'push.send',
+      payload: { title: 'a', body: 'b' },
+      key: 'bob',
+      userId: BOB.userId,
+    });
+    await run(fakeSender().sender);
+    expect((await jobsIn(db)).map(({ status }) => status)).toEqual(['dead', 'done']);
+  });
+
+  it('fails clearly when it is not said who should get it', async () => {
+    await enqueueJob(rpc, { kind: 'push.send', payload: { title: 'a', body: 'b' }, key: 'x' });
+    await run(fakeSender().sender);
+    expect((await jobsIn(db))[0]).toMatchObject({
+      status: 'dead',
+      last_error: 'No user to send to',
+    });
   });
 
   it('fails clearly when no provider is connected, or the text is missing', async () => {
@@ -195,17 +260,24 @@ describe('the Expo provider', () => {
     expect(result.isGone === true).toBe(name === 'the app was removed');
   });
 
-  it('is asked later which phones are gone', async () => {
+  it('is asked later what happened', async () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(
         Response.json({
           data: {
             a: { status: 'ok' },
             b: { status: 'error', details: { error: 'DeviceNotRegistered' } },
+            c: { status: 'error', details: { error: 'InvalidCredentials' } },
+            d: { status: 'error' },
           },
         }),
       ),
     );
-    expect(await createExpoPushSender(null).findGone(['a', 'b'])).toEqual(['b']);
+    expect(await createExpoPushSender(null).readReceipts(['a', 'b', 'c', 'd', 'e'])).toEqual({
+      a: { state: 'sent' },
+      b: { state: 'gone' },
+      c: { state: 'refused', reason: 'InvalidCredentials' },
+      d: { state: 'refused', reason: 'unknown' },
+    });
   });
 });

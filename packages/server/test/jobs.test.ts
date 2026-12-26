@@ -177,14 +177,18 @@ describe('a scheduled task', () => {
   });
 
   it('removes old finished jobs only', async () => {
-    for (const key of ['old', 'new', 'waiting']) await add(key);
+    for (const key of ['old', 'new', 'waiting', 'stopped', 'stopped_long_ago']) await add(key);
     await db.exec(`
       update private.jobs set status = 'done', finished_at = now() - interval '31 days'
         where idempotency_key = 'old';
       update private.jobs set status = 'done', finished_at = now() where idempotency_key = 'new';
+      update private.jobs set status = 'dead', finished_at = now() - interval '31 days'
+        where idempotency_key = 'stopped';
+      update private.jobs set status = 'dead', finished_at = now() - interval '91 days'
+        where idempotency_key = 'stopped_long_ago';
     `);
     await rpc('delete_old_jobs', {});
     const { rows } = await db.query('select idempotency_key as key from private.jobs order by 1');
-    expect(rows).toEqual([{ key: 'new' }, { key: 'waiting' }]);
+    expect(rows).toEqual([{ key: 'new' }, { key: 'stopped' }, { key: 'waiting' }]);
   });
 });
