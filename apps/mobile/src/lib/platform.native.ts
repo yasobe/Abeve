@@ -2,6 +2,7 @@ import {
   createTranslate,
   DEFAULT_LOCALE,
   directionOf,
+  reportProblem,
   type Locale,
   type Platform,
   type ThemeChoice,
@@ -93,7 +94,7 @@ export function onConnectionChange(run: (isOnline: boolean) => void): () => void
   };
   const subscription = Network.addNetworkStateListener(report);
   Network.getNetworkStateAsync().then(report, (error: unknown) => {
-    console.error('Reading the network state failed', error);
+    reportProblem('Reading the network state failed', error);
   });
   return () => {
     subscription.remove();
@@ -113,7 +114,7 @@ export function applyLocale(locale: Locale): void {
     },
     reload: () => reloadAppAsync('The direction of the language changed'),
   }).catch((error: unknown) => {
-    console.error('Changing the direction failed', error);
+    reportProblem('Changing the direction failed', error);
   });
 }
 
@@ -121,6 +122,15 @@ export function applyLocale(locale: Locale): void {
 export function applyTheme(choice: ThemeChoice, background: string): void {
   Appearance.setColorScheme(choice === 'system' ? 'auto' : choice);
   SystemUI.setBackgroundColorAsync(background).catch((error: unknown) => {
-    console.error('Changing the background failed', error);
+    reportProblem('Changing the background failed', error);
+  });
+}
+
+/** Errors that no screen caught. Only JavaScript: a crash of the phone's own code is not seen here. */
+export function onUncaughtError(run: (error: unknown) => void): void {
+  const previous = ErrorUtils.getGlobalHandler();
+  ErrorUtils.setGlobalHandler((error: unknown, isFatal) => {
+    run(error);
+    previous(error, isFatal);
   });
 }

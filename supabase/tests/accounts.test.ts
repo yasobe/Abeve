@@ -167,6 +167,13 @@ describe('deleting an account', () => {
     expect([await exists(ALICE), await exists(BOB)]).toEqual([true, true]);
   });
 
+  it('is refused to someone with a role, so an admin cannot erase their name from the log', async () => {
+    await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [ALICE.userId]);
+    await expect(remove(ALICE)).rejects.toThrow('an account with a role is not deleted');
+    expect(await exists(ALICE)).toBe(true);
+    await db.query('delete from user_roles where user_id = $1', [ALICE.userId]);
+  });
+
   it('removes only the person who asked, and records it without saying who', async () => {
     const carol: Person = {
       userId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',

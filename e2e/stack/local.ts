@@ -97,7 +97,11 @@ export async function sessionOf(page: Page): Promise<ApiUser> {
 
 /** The owner of the database. Only for what no app can do, such as giving a role. */
 export async function asOwner(sql: string, params: unknown[] = []): Promise<unknown[]> {
-  const client = new pg.Client({ connectionString: setting('TEST_DATABASE_URL') });
+  const url = setting('TEST_DATABASE_URL');
+  if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) {
+    throw new Error('TEST_DATABASE_URL must point to this computer');
+  }
+  const client = new pg.Client({ connectionString: url });
   await client.connect();
   try {
     return (await client.query(sql, params)).rows as unknown[];

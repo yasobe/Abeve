@@ -13,6 +13,10 @@ const env = {
   EXPO_PUBLIC_APP_ENV: 'development',
   EXPO_PUBLIC_SUPABASE_URL: '',
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '',
+  // Tests never report anything to a service outside.
+  NEXT_PUBLIC_SENTRY_DSN: '',
+  EXPO_PUBLIC_SENTRY_DSN: '',
+  EXPO_PUBLIC_POSTHOG_KEY: '',
   NEXT_TELEMETRY_DISABLED: '1',
   EXPO_NO_TELEMETRY: '1',
 };

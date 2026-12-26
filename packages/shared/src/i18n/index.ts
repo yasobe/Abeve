@@ -51,3 +51,13 @@ export function formatDate(locale: Locale, iso: string): string {
   });
   return format.format(new Date(iso));
 }
+
+/** With the hour. In UTC, and it says so, because the log is filtered by days in UTC. */
+export function formatTime(locale: Locale, iso: string): string {
+  const format = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
+  return `${format.format(new Date(iso))} UTC`;
+}

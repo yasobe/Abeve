@@ -9,6 +9,7 @@ import {
 } from '@repo/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useAccountLocale } from '@/account-locale';
+import { createUsageConsent } from '@/lib/usage-consent';
 import { SettingsScreen } from '@/settings-screen';
 import { itemDraftKey } from '@/use-draft';
 import { fakeStorage, renderScreen } from './support';
@@ -33,6 +34,8 @@ async function show({
   preferences = { locale },
 }: ShowOptions = {}) {
   const saveTextFile = jest.fn<Promise<void>, [string, string]>().mockResolvedValue();
+  const measure = jest.fn<undefined, [boolean]>();
+  const usageConsent = createUsageConsent(settings, measure);
   const storage = fakeStorage({ [itemDraftKey(USER.id)]: 'a draft' });
   function WithLocale() {
     useAccountLocale(settings, USER.id);
@@ -43,13 +46,14 @@ async function show({
         saveTextFile={saveTextFile}
         settings={settings}
         storage={storage}
+        usageConsent={usageConsent}
         user={USER}
       />
     );
   }
   const view = await renderScreen(<WithLocale />, { preferences });
   await screen.findByRole('switch', { name: /התראות בטלפון|Phone notifications/ });
-  return { ...view, auth, settings, saveTextFile, storage };
+  return { ...view, auth, settings, saveTextFile, storage, measure };
 }
 
 describe('display', () => {
@@ -150,6 +154,59 @@ describe('notifications', () => {
   it('does not offer notifications where they do not exist', async () => {
     await show();
     expect(screen.queryByText('הפעלת התראות')).toBeNull();
+  });
+});
+
+describe('privacy', () => {
+  const toggle = () => screen.getByRole('switch', { name: 'עזרה בשיפור האפליקציה' });
+
+  it('measures only after the person said yes, and stops when they say no', async () => {
+    const { settings, measure } = await show();
+    expect(toggle()).not.toBeChecked();
+    await fireEvent.press(toggle());
+    await waitFor(() => {
+      expect(toggle()).toBeChecked();
+    });
+    expect((await settings.get()).usageConsent).toBe(true);
+    expect(measure.mock.calls).toEqual([[true]]);
+    await fireEvent.press(toggle());
+    await waitFor(() => {
+      expect(toggle()).not.toBeChecked();
+    });
+    expect((await settings.get()).usageConsent).toBe(false);
+    expect(measure).toHaveBeenLastCalledWith(false);
+  });
+
+  it('stops at once also when saving failed, and says so there', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const settings = createMemoryUserSettings();
+    await settings.update({ usageConsent: true });
+    const { measure } = await show({ settings });
+    settings.update = () => Promise.reject(new Error('offline'));
+    await fireEvent.press(toggle());
+    expect(await screen.findByText(/משהו השתבש/)).toBeTruthy();
+    expect(measure.mock.calls).toEqual([[false]]);
+    log.mockRestore();
+  });
+
+  it('does not start again because of an answer that came late', async () => {
+    const settings = createMemoryUserSettings();
+    await settings.update({ usageConsent: true });
+    const old = await settings.get();
+    let answer: (value: typeof old) => void = () => undefined;
+    jest.spyOn(settings, 'get').mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const measure = jest.fn<undefined, [boolean]>();
+    const consent = createUsageConsent(settings, measure);
+    const reading = consent.read();
+    await consent.change(false);
+    answer(old);
+    await reading;
+    expect(measure).not.toHaveBeenCalledWith(true);
   });
 });
 

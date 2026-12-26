@@ -26,6 +26,10 @@ const env = {
   EXPO_PUBLIC_APP_ENV: 'development',
   EXPO_PUBLIC_SUPABASE_URL: stack.apiUrl,
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
+  // Tests never report anything to a service outside.
+  NEXT_PUBLIC_SENTRY_DSN: '',
+  EXPO_PUBLIC_SENTRY_DSN: '',
+  EXPO_PUBLIC_POSTHOG_KEY: '',
   // Only for the server. e2e/stack/web-secrets.spec.ts checks that no visitor receives them.
   SUPABASE_SECRET_KEY: stack.localSecretKey,
   CRON_SECRET: randomBytes(32).toString('hex'),

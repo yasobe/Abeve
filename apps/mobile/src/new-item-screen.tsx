@@ -1,4 +1,11 @@
-import { ITEM_TITLE_MAX, newItemSchema, readItemDraft, type ItemRepository } from '@repo/shared';
+import {
+  ITEM_TITLE_MAX,
+  newItemSchema,
+  readItemDraft,
+  reportProblem,
+  trackUsage,
+  type ItemRepository,
+} from '@repo/shared';
 import { Button, Field, Loading, Message } from '@repo/ui/native';
 import { useEffect, useRef, useState } from 'react';
 import { useConnection } from './connection';
@@ -43,11 +50,12 @@ export function NewItemScreen({ repository, storage, userId, newId, onClose }: N
     setState('typing');
     try {
       await repository.create({ id: draft.id, title: draft.title });
+      trackUsage({ name: 'item_created' });
       // The person may have gone back meanwhile, and typed something else in a new screen.
       await forget((kept) => kept.id === draft.id);
       if (isOpen.current) onClose();
     } catch (error) {
-      console.error('Saving the item failed', error);
+      reportProblem('Saving the item failed', error);
       setState('failed');
     } finally {
       setIsBusy(false);

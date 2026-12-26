@@ -6,6 +6,8 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // Imported first on purpose: a bad environment stops the app at startup.
 import '@/lib/env';
+// Before the screens, so a problem in one of them is also reported.
+import '@/lib/telemetry';
 import { useAccountLocale } from '@/account-locale';
 import { ConnectionProvider, OfflineBanner } from '@/connection';
 import { applyLocale, applyTheme, onAppActive, onConnectionChange } from '@/lib/platform';

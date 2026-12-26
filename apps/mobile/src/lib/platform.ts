@@ -55,3 +55,15 @@ export function applyTheme(choice: ThemeChoice, background: string): void {
   document.documentElement.style.colorScheme = choice === 'system' ? 'light dark' : choice;
   document.body.style.backgroundColor = background;
 }
+
+/** Errors that no screen caught. */
+export function onUncaughtError(run: (error: unknown) => void): void {
+  // The pages are also drawn once while building, without a browser.
+  if (typeof window === 'undefined') return;
+  window.addEventListener('error', ({ error }) => {
+    run(error);
+  });
+  window.addEventListener('unhandledrejection', ({ reason }) => {
+    run(reason);
+  });
+}

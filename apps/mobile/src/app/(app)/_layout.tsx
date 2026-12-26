@@ -1,8 +1,11 @@
 import { useTheme } from '@repo/ui/native';
 import { Redirect, Stack, usePathname } from 'expo-router';
 import { useState } from 'react';
+import { onAppActive } from '@/lib/platform';
+import { usageConsent } from '@/lib/services';
 import { usePreferences } from '@/preferences';
 import { useSession } from '@/session';
+import { useUsage } from '@/use-usage';
 
 /**
  * Every screen inside this folder is closed to guests. A direct link to one leads to the
@@ -13,6 +16,7 @@ export default function ClosedLayout() {
   const { user } = useSession();
   const { colors } = useTheme();
   const pathname = usePathname();
+  useUsage(usageConsent, onAppActive, user?.id ?? null, pathname);
   // Someone who signs out goes to a plain sign-in: the next person may be someone else.
   const [startedSignedIn] = useState(user !== null);
   const params = startedSignedIn || pathname === '/' ? {} : { next: pathname };

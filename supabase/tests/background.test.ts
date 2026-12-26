@@ -68,6 +68,28 @@ describe('the tables of the server', () => {
   });
 });
 
+it('a worker takes one job, however the database chooses to look for it', async () => {
+  const undo = new Error('undo');
+  let taken: unknown;
+  await db
+    .transaction(async (tx) => {
+      await tx.query(
+        `insert into private.jobs (kind, idempotency_key)
+         select 'test.many', 'many-' || n from generate_series(1, 12) n`,
+      );
+      // The way it is chosen depends on how much the database knows about the table.
+      for (const way of ['hashjoin', 'mergejoin', 'hashagg', 'sort', 'material', 'memoize']) {
+        await tx.query(`set local enable_${way} = off`);
+      }
+      taken = (await tx.query('select id from claim_jobs(1)')).rows.length;
+      throw undo;
+    })
+    .catch((error: unknown) => {
+      if (error !== undo) throw error;
+    });
+  expect(taken).toBe(1);
+});
+
 describe('notifications', () => {
   const PHONE = '30000000-0000-4000-8000-000000000001';
   const TOKEN = 'ExponentPushToken[abc-123_X]';

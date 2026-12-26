@@ -1,8 +1,9 @@
+import { reportProblem } from '@repo/shared';
 import { useCallback, useEffect, useState } from 'react';
 import type { TextStorage } from './lib/chunked-storage';
 
 const report = (error: unknown) => {
-  console.error('Keeping what was typed failed', error);
+  reportProblem('Keeping what was typed failed', error);
 };
 
 /** Every device key that holds a draft of one person. Signing out removes it. */

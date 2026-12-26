@@ -3,7 +3,7 @@ import type { AuthService } from './auth';
 import { createItemRepository } from './create-item-repository';
 import type { Database } from './database.types';
 import type { AppConfig } from './env';
-import { createFeatureFlags, type FeatureFlags } from './feature-flags';
+import { createFeatureFlags, loadTelemetrySwitches, type FeatureFlags } from './feature-flags';
 import type { ItemRepository } from './item-repository';
 import { createSupabaseFileStore, type FileStore } from './files';
 import { createMemoryAuthService } from './memory-auth-service';
@@ -13,6 +13,7 @@ import {
   type PushPlatform,
 } from './notifications';
 import { createSupabaseAuthService, type SignInPage } from './supabase-auth-service';
+import type { TelemetrySwitches } from './telemetry';
 import {
   createMemoryUserSettings,
   createSupabaseUserSettings,
@@ -24,6 +25,7 @@ export interface Services {
   items: ItemRepository;
   settings: UserSettingsRepository;
   flags: FeatureFlags;
+  loadTelemetrySwitches: () => Promise<TelemetrySwitches>;
   /** `null` without a server. */
   files: FileStore | null;
   /** `null` without a server, and in a browser. */
@@ -48,6 +50,7 @@ export function createServices(config: AppConfig, platform: Platform): Services 
       items: createItemRepository(null),
       settings: createMemoryUserSettings(),
       flags: createFeatureFlags(null),
+      loadTelemetrySwitches: () => loadTelemetrySwitches(null),
       files: null,
       notifications: null,
       setActive: () => undefined,
@@ -66,6 +69,7 @@ export function createServices(config: AppConfig, platform: Platform): Services 
     items: createItemRepository(client),
     settings: createSupabaseUserSettings(client),
     flags: createFeatureFlags(client),
+    loadTelemetrySwitches: () => loadTelemetrySwitches(client),
     files: createSupabaseFileStore(client),
     notifications: platform.push ? createNotificationService(client, platform.push) : null,
     setActive: (isActive) => {

@@ -1,3 +1,4 @@
+import { reportProblem } from '@repo/shared';
 import { z } from 'zod';
 import type { Rpc } from './rpc';
 
@@ -75,7 +76,7 @@ export async function runJobs({
       summary.done++;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      console.error(`Job ${kind} ${id} failed on attempt ${attempt}: ${message}`);
+      reportProblem(`Job ${kind} ${id} failed`, error);
       const mayRetry = !(error instanceof PermanentError || error instanceof z.ZodError);
       await rpc('fail_job', { job_id: id, job_lease: lease, error: message, may_retry: mayRetry });
       summary.failed++;

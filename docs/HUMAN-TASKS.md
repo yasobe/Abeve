@@ -16,7 +16,7 @@
 2. לחץ **Merge pull request** ואז **Confirm merge**. בחר **Create a merge commit** ולא Squash, כי החבילות בנויות זו על זו.
 3. **חובה:** לחץ **Delete branch** מיד אחרי המיזוג. רק אז GitHub מעביר את הבקשה הבאה לענף הראשי.
 4. פתח את הבקשה של החבילה הבאה. מתחת לכותרת צריך להופיע `into claude/tick-futures-app`. **אם מופיע שם ענף אחר, אל תמזג.** לחץ **Edit** ליד הכותרת ובחר את `claude/tick-futures-app`.
-5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11), [בקשה 12](https://github.com/yasobe/Abeve/pull/12).
+5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11), [בקשה 12](https://github.com/yasobe/Abeve/pull/12), [בקשה 14](https://github.com/yasobe/Abeve/pull/14).
 6. מבקשה 7 והלאה, ודא ש-**CI passed** ירוק. בבקשות הקודמות אין בדיקות ב-GitHub, כי הן נוספו רק בחבילה 4.
 
 בקשות 1, 2 ו-3 שייכות לפרויקטים אחרים. אל תמזג אותן כחלק מהמשימה הזאת.
@@ -86,6 +86,7 @@
 3. הרץ `pnpm --filter @repo/db exec supabase db push --dry-run`. מוצגת רשימת הקבצים, ושום דבר לא משתנה.
 4. אם הרשימה נכונה, הרץ את אותה פקודה בלי `--dry-run`, והזן את הסיסמה.
 5. **אל תוסיף** `--include-seed`. זה טוען משתמשים לדוגמה.
+   אם כבר יש במסד נתונים שחשובים לך: לפני שלב 4 הרץ `pnpm --filter @repo/db exec supabase db dump --data-only -f backup.sql`, ושמור את הקובץ מחוץ לתיקיית הפרויקט. בייצור ודא קודם ב-**Database**, ואז **Backups**, שיש גיבוי מהיום. חזרה אחורה היא שחזור של הגיבוי הזה.
 6. אמור ל-Claude אילו קבצים רצו, והוא ינעל אותם לשינויים.
 
 ### 13. להגדיר את הכניסה בפרויקט Supabase
@@ -115,7 +116,7 @@
 4. ב-Supabase פתח **SQL Editor** והרץ, עם המייל שלך: `select private.grant_admin('name@example.com');`
 5. פתח `/dashboard`.
 
-החלפת טלפון או אפליקציית אימות מבטלת את הזכויות. חזור על שלבים 2 עד 4. להסרת מנהל: `select private.revoke_admin('name@example.com');`
+החלפת טלפון או אפליקציית אימות מבטלת את הזכויות. חזור על שלבים 2 עד 4. להסרת מנהל: `select private.revoke_admin('name@example.com');`. חשבון של מנהל אי אפשר למחוק לפני ההסרה הזאת.
 
 ### 15. להפעיל כניסה עם Google או Apple (לא חובה)
 
@@ -231,14 +232,35 @@
 2. הירשם ב-[resend.com](https://resend.com), לחץ **Domains** ואז **Add Domain**, והעתק את הרשומות לרשם הדומיין.
 3. צור מפתח API והזן אותו **ישירות** ב-Supabase, תחת **Authentication**, ‏**SMTP Settings**.
 
-### 8. לפתוח חשבונות Sentry ו-PostHog
+### 8. לפתוח חשבונות Sentry ו-PostHog, ולהפעיל אותם
 
-**למה רק אתה:** חשבונות.
-**בינתיים:** תקלות נכתבות ליומן המקומי בלבד.
+**למה רק אתה:** חשבונות, ותנאי שימוש שאתה מאשר.
+**בינתיים:** הקוד מוכן ומכובה. במחשב המקומי הדיווח נרשם עם המילים `LOCAL SUBSTITUTE`, ושום דבר לא נשלח.
+**מתי:** אחרי משימות 4, 5 ו-14. כל שירות עומד בפני עצמו.
 
-1. [sentry.io](https://sentry.io): צור שני פרויקטים, אחד React Native ואחד Next.js.
-2. [posthog.com](https://posthog.com): בחר **EU** בהרשמה. אי אפשר לשנות אחר כך.
-3. אמור ל-Claude "החשבונות מוכנים" והוא יחבר את הקוד. את המפתחות תזין בעצמך במקום שהוא יראה לך.
+**Sentry, לתקלות:**
+
+1. ב-[sentry.io](https://sentry.io) הירשם ובחר אזור אחסון **European Union** [חיפוש].
+2. צור שני פרויקטים: אחד React Native ואחד Next.js. אין צורך להתקין שום דבר ממה שהאתר מציע.
+3. בכל פרויקט, בהגדרות **Security & Privacy**, הפעל **Prevent Storing of IP Addresses** [חיפוש].
+4. בכל פרויקט, תחת **Client Keys (DSN)**, העתק את ה-DSN. הוא לא סוד: הוא רק מאפשר לשלוח.
+5. את זה של Next.js הזן ב-Vercel בשם `NEXT_PUBLIC_SENTRY_DSN`. את זה של React Native הזן ב-EAS בשם `EXPO_PUBLIC_SENTRY_DSN`.
+
+**PostHog, למדידת שימוש:**
+
+1. ב-[posthog.com](https://posthog.com) בחר **EU** בהרשמה. אי אפשר לשנות אחר כך.
+2. בהגדרות הפרויקט, תחת **IP data capture configuration**, ודא שכתובות הרשת נזרקות.
+3. העתק את **Project API key**. הוא מתחיל ב-`phc_`. מפתח שמתחיל ב-`phx_` הוא סודי, והקוד מסרב לקבל אותו.
+4. הזן אותו ב-EAS בשם `EXPO_PUBLIC_POSTHOG_KEY`.
+
+**הפעלה:**
+
+1. פרוס מחדש את אתר הניסוי, ובנה גרסת ניסוי של האפליקציה.
+2. בדשבורד, ב**מתגים והגדרות**, הפעל את `send_problems_to_sentry` או את `send_usage_to_posthog`.
+3. ודא שהגיע דיווח, ושאין בו פרט אישי. אם יש, כבה את המתג וכתוב ל-Claude.
+4. לפני משתמשים אמיתיים, הוסף את שני השירותים למדיניות הפרטיות.
+
+כיבוי המתג עוצר את השליחה. באפליקציה פתוחה זה קורה בתוך כדקה, ובאתר פתוח בטעינה הבאה של העמוד.
 
 ## מומלץ
 

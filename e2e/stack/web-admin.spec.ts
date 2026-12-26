@@ -1,28 +1,7 @@
-import { createHmac } from 'node:crypto';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { asOwner, codeFrom, newEmail } from './local';
+import { asOwner, newEmail } from './local';
+import { authenticatorCode, signIn } from './web';
 
-/** What an authenticator app shows for this key right now. */
-function authenticatorCode(key: string): string {
-  const bits = Array.from(key, (letter) =>
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(letter).toString(2).padStart(5, '0'),
-  ).join('');
-  const bytes = (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const hash = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
-  const offset = (hash.at(-1) ?? 0) & 15;
-  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
-}
-
-async function signIn(page: Page, email: string, mailCount: number) {
-  await page.goto('/sign-in');
-  await page.getByLabel('כתובת מייל').fill(email);
-  await page.getByRole('button', { name: 'שליחת קוד' }).click();
-  await page.getByLabel('הקוד מהמייל').fill(await codeFrom(email, mailCount));
-  await page.getByRole('button', { name: 'כניסה' }).click();
-  await expect(page.getByRole('heading', { name: 'אימות דו-שלבי' })).toBeVisible();
-}
 /** The session as the website keeps it: one value, cut into cookies of a limited size. */
 async function sessionCookies(context: BrowserContext) {
   const parts = (await context.cookies())

@@ -35,6 +35,8 @@
 
 לאפליקציה: `EXPO_PUBLIC_SUPABASE_URL`, ‏`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. הערך `EXPO_PUBLIC_APP_ENV` כבר כתוב ב-`apps/mobile/eas.json`.
 
+לא חובה, לתקלות ולמדידה: `NEXT_PUBLIC_SENTRY_DSN` באתר, `EXPO_PUBLIC_SENTRY_DSN` ו-`EXPO_PUBLIC_POSTHOG_KEY` באפליקציה. ערך ריק אומר שלא נשלח כלום. איך מפעילים: משימה 8 ב-[HUMAN-TASKS.md](HUMAN-TASKS.md).
+
 ## הדרך של שינוי עד למשתמשים
 
 1. Claude עובד בענף ופותח בקשת מיזוג.

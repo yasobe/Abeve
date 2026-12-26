@@ -1,3 +1,4 @@
+import { reportProblem } from '@repo/shared';
 import { useEffect, useState } from 'react';
 import { useConnection } from './connection';
 
@@ -24,7 +25,7 @@ export function useLoad<Data>(load: () => Promise<Data>, visit = 0) {
         if (isCurrent) setState({ data, status: 'ready' });
       },
       (error: unknown) => {
-        console.error('Loading failed', error);
+        reportProblem('Loading failed', error);
         if (isCurrent) setState(({ data }) => ({ data, status: 'failed' }));
       },
     );

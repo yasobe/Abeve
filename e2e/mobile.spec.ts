@@ -102,6 +102,45 @@ test('without internet the app says so, and keeps what was typed', async ({ page
   await expect(page.getByLabel('שם', { exact: true })).toHaveValue('');
 });
 
+test('usage is measured only after a yes, and a no takes it back', async ({ page }) => {
+  const shown: string[] = [];
+  const outside: string[] = [];
+  // LOCAL SUBSTITUTE: without a service the app only shows what it would send.
+  page.on('console', (message) => {
+    if (message.text().startsWith('LOCAL SUBSTITUTE for posthog')) shown.push(message.text());
+  });
+  page.on('request', (request) => {
+    if (new URL(request.url()).hostname !== 'localhost') outside.push(request.url());
+  });
+  const device = () => page.evaluate(() => localStorage.getItem('usage-device'));
+  const consent = page.getByRole('switch', { name: 'עזרה בשיפור האפליקציה' });
+
+  await openAndSkip(page);
+  await tab(page, 'הגדרות').click();
+  await expect(consent).not.toBeChecked();
+  await tab(page, 'Items').click();
+  await expect(title(page, 'Items')).toBeVisible();
+  expect([shown, await device()]).toEqual([[], null]);
+
+  await tab(page, 'הגדרות').click();
+  await consent.click();
+  await expect(consent).toBeChecked();
+  await tab(page, 'Items').click();
+  await expect.poll(() => shown.length).toBe(1);
+  expect(shown[0]).toContain('"screen":"/"');
+  expect(await device()).not.toBeNull();
+
+  await tab(page, 'הגדרות').click();
+  await consent.click();
+  await expect(consent).not.toBeChecked();
+  await expect.poll(device).toBeNull();
+  const before = shown.length;
+  await tab(page, 'Items').click();
+  await expect(title(page, 'Items')).toBeVisible();
+  expect(shown).toHaveLength(before);
+  expect(outside).toEqual([]);
+});
+
 for (const language of ['עברית', 'English']) {
   test(`every screen can be used by everyone, ${language}`, async ({ page }) => {
     const isHebrew = language === 'עברית';
@@ -109,37 +148,43 @@ for (const language of ['עברית', 'English']) {
     await page.goto('/');
     if (!isHebrew) await button(page, language).click();
     await expect(title(page, say('ברוכים הבאים', 'Welcome'))).toBeVisible();
-    await expectAccessible(page);
-    await button(page, say('דילוג', 'Skip')).click();
+    await expectAccessible(page, { name: 'app-welcome' });
+    await button(page, say('הבא', 'Next')).click();
+    await expect(title(page, say('איך זה עובד', 'How it works'))).toBeVisible();
+    await expectAccessible(page, { name: 'app-welcome-2' });
+    await button(page, say('הבא', 'Next')).click();
+    await expect(title(page, say('אפשר להתחיל', 'Ready to start'))).toBeVisible();
+    await expectAccessible(page, { name: 'app-welcome-3' });
+    await button(page, say('התחלה', 'Start')).click();
     await expect(page.getByText('Item ראשון')).toBeVisible();
-    await expectAccessible(page);
+    await expectAccessible(page, { name: 'app-items' });
 
     await button(page, say('Item חדש', 'New item')).click();
     await button(page, say('שמירה', 'Save')).click();
     await expect(page.getByRole('alert')).toBeVisible();
-    await expectAccessible(page);
+    await expectAccessible(page, { name: 'app-new-item' });
     await button(page, say('חזרה', 'Back')).click();
 
     await tab(page, say('הגדרות', 'Settings')).click();
     await expect(page.getByRole('switch').first()).toBeVisible();
-    await expectAccessible(page);
+    await expectAccessible(page, { name: 'app-settings' });
     await button(page, say('מחיקת החשבון', 'Delete account')).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expectAccessible(page);
+    await expectAccessible(page, { name: 'app-delete-account' });
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
     await button(page, say('יציאה', 'Sign out')).click();
     await expect(page.getByLabel(say('כתובת מייל', 'Email address'))).toBeVisible();
-    await expectAccessible(page);
+    await expectAccessible(page, { name: 'app-sign-in' });
     await page.getByLabel(say('כתובת מייל', 'Email address')).fill('someone@example.com');
     await button(page, say('שליחת קוד', 'Send code')).click();
     await expect(page.getByLabel(say('הקוד', 'Code'), { exact: true })).toBeVisible();
-    await expectAccessible(page);
+    await expectAccessible(page, { name: 'app-sign-in-code' });
 
     // The local server has no page for a wrong address. test/navigation.test.tsx opens a real one.
     await page.goto('/+not-found');
     await expect(title(page, say('הדף לא נמצא', 'Page not found'))).toBeVisible();
-    await expectAccessible(page);
+    await expectAccessible(page, { name: 'app-not-found' });
   });
 }

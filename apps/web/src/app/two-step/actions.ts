@@ -1,6 +1,6 @@
 'use server';
 
-import type { PlainMessageKey } from '@repo/shared';
+import { reportProblem, type PlainMessageKey } from '@repo/shared';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getSessionClient, hasSession } from '@/server/session';
@@ -31,7 +31,7 @@ export async function startEnrollment(): Promise<EnrollState | { problem: PlainM
   }
   const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp' });
   if (error) {
-    console.error('Could not start the second step', error);
+    reportProblem('Could not start the second step', error);
     return { problem: 'problem.unknown' };
   }
   return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret };

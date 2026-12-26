@@ -9,13 +9,17 @@ jest.mock('@/lib/storage', () => {
   const { fakeStorage } = jest.requireActual<typeof import('./support')>('./support');
   return { storage: fakeStorage() };
 });
-jest.mock('@/lib/env', () => ({ config: { appEnv: 'development', supabase: null } }));
+jest.mock('@/lib/env', () => ({
+  config: { appEnv: 'development', supabase: null },
+  telemetryConfig: { sentry: null, posthogKey: null },
+}));
 jest.mock('@/lib/platform', () => ({
   platform: { returnsToPage: false, returnTo: '', openSignInPage: () => Promise.resolve(null) },
   applyLocale: jest.fn(),
   applyTheme: jest.fn(),
   onAppActive: () => () => undefined,
   onConnectionChange: () => () => undefined,
+  onUncaughtError: jest.fn(),
   saveTextFile: jest.fn(),
 }));
 

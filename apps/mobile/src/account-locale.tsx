@@ -1,4 +1,4 @@
-import { matchLocales, type UserSettingsRepository } from '@repo/shared';
+import { matchLocales, reportProblem, type UserSettingsRepository } from '@repo/shared';
 import { useEffect } from 'react';
 import { useConnection } from './connection';
 import { usePreferences } from './preferences';
@@ -23,7 +23,7 @@ export function useAccountLocale(settings: UserSettingsRepository, userId: strin
       if (next.account !== account.locale) await settings.update({ locale: next.account });
     };
     match().catch((error: unknown) => {
-      console.error('Matching the language of the account failed', error);
+      reportProblem('Matching the language of the account failed', error);
     });
     return () => {
       isCurrent = false;

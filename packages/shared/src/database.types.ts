@@ -192,6 +192,7 @@ export type Database = {
           locale: string;
           push_enabled: boolean;
           updated_at: string;
+          usage_consent: boolean;
           user_id: string;
         };
         ComputedFields: never;
@@ -200,6 +201,7 @@ export type Database = {
           locale?: string;
           push_enabled?: boolean;
           updated_at?: string;
+          usage_consent?: boolean;
           user_id: string;
         };
         Update: {
@@ -207,6 +209,7 @@ export type Database = {
           locale?: string;
           push_enabled?: boolean;
           updated_at?: string;
+          usage_consent?: boolean;
           user_id?: string;
         };
         Relationships: [];
@@ -216,6 +219,24 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_get_user: { Args: { target: string }; Returns: Json };
+      admin_list_jobs: { Args: { only_status?: string; page?: number }; Returns: Json };
+      admin_list_users: { Args: { page?: number; search?: string }; Returns: Json };
+      admin_read_log: {
+        Args: {
+          from_day?: string;
+          only_action?: string;
+          only_target?: string;
+          page?: number;
+          until_day?: string;
+        };
+        Returns: Json;
+      };
+      admin_retry_job: { Args: { job_id: string }; Returns: boolean };
+      admin_set_blocked: {
+        Args: { blocked: boolean; reason: string; target: string };
+        Returns: string;
+      };
       begin_delivery: {
         Args: { for_job: string; repeat_unknown: boolean; to_target: string };
         Returns: boolean;

@@ -17,6 +17,8 @@ flowchart TB
   server --> db
   server --> providers[מייל והתראות]
   server --> files[קבצים]
+  phone -.כבוי.-> telemetry[Sentry ו-PostHog]
+  web -.כבוי.-> telemetry
   api --> db[(מסד נתונים)]
 ```
 
@@ -32,6 +34,10 @@ flowchart TB
 | כניסה וחשבון, החוקים | `packages/shared/src/auth.ts` |
 | מסכי האפליקציה | `apps/mobile/src/app`. מה שבתוך `(app)` פתוח רק למחובר |
 | מסכי כניסה באתר | `apps/web/src/app/sign-in`, `apps/web/src/app/two-step` |
+| מסכי הדשבורד | `apps/web/src/app/dashboard`. הבדיקה מי נכנס: `apps/web/src/server/admin.ts` |
+| הנתונים והחוקים של הדשבורד | `packages/shared/src/admin` |
+| תקלות ומדידת שימוש, כולל הניקוי | `packages/shared/src/telemetry` |
+| תמונות של כל המסכים | `e2e/screens`. מצלמים עם `pnpm screens` |
 | תבנית המייל עם הקוד | `supabase/templates` |
 | בדיקות מקצה לקצה מול Supabase מקומי | `e2e/stack` |
 | משימות, מיילים, התראות, קבצים ואירועים | `packages/server` |
@@ -52,7 +58,7 @@ flowchart TB
 | `user_roles` | של המשתמש, ורק השרת כותב |
 | `audit_log` | של מי שביצע את הפעולה. נשארת אחרי מחיקה, בלי המזהה שלו |
 | `feature_flags`, `app_settings` | של המערכת |
-| `private.jobs`, `private.deliveries`, `private.job_schedules` | של השרת. אף משתמש לא מגיע, גם לא מנהל |
+| `private.jobs`, `private.deliveries`, `private.job_schedules` | של השרת. אף אחד לא מגיע ישירות. מנהל רואה את מצב המשימות דרך פונקציה, בלי התוכן שלהן |
 
 קבצים יושבים באחסון `user-files`, בתיקייה לכל משתמש.
 
@@ -62,7 +68,7 @@ flowchart TB
 flowchart LR
   guest[אורח] --> public[מתגים והגדרות ציבוריים]
   user[משתמש] --> own[רק השורות שלו]
-  admin[מנהל עם אימות דו-שלבי] --> manage[יומן, פרופילים, תפקידים, מתגים והגדרות]
+  admin[מנהל עם אימות דו-שלבי] --> manage[יומן, משתמשים וחסימה, מתגים והגדרות, מצב המשימות]
 ```
 
 הפירוט המלא: [specs/05-database.md](specs/05-database.md).
@@ -74,7 +80,7 @@ flowchart LR
 ## מה קורה בלי מישהו שמפעיל
 
 - משתמש חדש מקבל שורה ב-`profiles` וב-`user_settings`.
-- שינוי של תפקיד, מתג או הגדרה נרשם ב-`audit_log`.
+- שינוי של תפקיד, מתג או הגדרה נרשם ב-`audit_log`, וגם חסימה, ניסיון חוזר וצפייה באנשים.
 - מחיקת חשבון מוחקת את כל השורות של המשתמש, ומשימה מוחקת את הקבצים שלו.
 - קובץ חדש נבדק לפי התוכן שלו, ונמחק אם הוא לא מה שהוצהר.
 - מנהל חדש מקבל על זה מייל.
@@ -87,6 +93,7 @@ flowchart LR
 | הכניסה לחשבון | ביציאה |
 | שפה, תצוגה, ואם הפתיחה הוצגה | נשאר |
 | המייל שהוקלד במסך הכניסה | אחרי הכניסה, ולא מוצג אחרי 10 דקות |
+| מספר אקראי למדידת שימוש, רק אחרי הסכמה | כשמבטלים את ההסכמה |
 | טיוטה של Item, לכל משתמש בנפרד | בשמירה, ביציאה ובמחיקת החשבון |
 
 בטלפון זה באחסון המאובטח, ובדפדפן באחסון של הדפדפן. האתר שומר רק את השפה, בעוגייה `locale`.
@@ -100,6 +107,8 @@ flowchart LR
 | נתונים בזיכרון (`memory-item-repository.ts`) | שרת, כשלא הוגדר Supabase |
 | משתמש לדוגמה וקוד קבוע (`memory-auth-service.ts`) | שרת כניסה ומייל, כשלא הוגדר Supabase |
 | טקסט זמני במסכי הפתיחה | תוכן של המוצר |
+| נתוני דוגמה בדשבורד (`memory-admin-repository.ts`) | שרת, כשלא הוגדר Supabase |
+| רישום במחשב, `LOCAL SUBSTITUTE` | Sentry ו-PostHog |
 | Mailpit | שליחת מיילים והתראות אמיתית |
 | מסד בזיכרון (`supabase/tests/database.ts`) | Supabase, בבדיקות המהירות |
 | Supabase ב-Docker (`pnpm check:stack`) | פרויקט Supabase בענן |

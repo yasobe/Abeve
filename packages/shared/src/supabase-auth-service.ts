@@ -21,6 +21,7 @@ function problemOf(error: unknown): AuthProblem {
   const status = isAuthError(error) ? error.status : undefined;
   const code = isAuthError(error) ? error.code : undefined;
   if (status === 429) return 'too_many_attempts';
+  if (code === 'user_banned') return 'blocked';
   if (code === 'otp_expired' || code === 'invalid_credentials') return 'wrong_code';
   const isOffline =
     (isAuthError(error) && error.name === 'AuthRetryableFetchError' && !status) ||
@@ -105,6 +106,7 @@ export function createSupabaseAuthService(
     },
     deleteAccount: async () => {
       const { error } = await client.rpc('delete_my_account');
+      if (error?.code === '42501') throw new AuthProblemError('has_role', { cause: error });
       throwIf(error);
       // The server already forgot the session. This removes it from the device.
       await auth.signOut({ scope: 'local' });

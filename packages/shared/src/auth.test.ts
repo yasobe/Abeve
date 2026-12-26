@@ -167,6 +167,7 @@ describe('supabase', () => {
 
   it.each([
     [403, 'otp_expired', 'wrong_code'],
+    [403, 'user_banned', 'blocked'],
     [429, 'over_request_rate_limit', 'too_many_attempts'],
     [429, 'over_email_send_rate_limit', 'too_many_attempts'],
     [500, 'unexpected_failure', 'unknown'],
@@ -207,6 +208,16 @@ describe('supabase', () => {
     });
     await auth.verifyCode(USER.email, '12345678');
     expect(await problemOf(auth.deleteAccount())).toBe('unknown');
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
+  it('says why the account of an admin is not deleted', async () => {
+    const { auth } = serviceWith({
+      '/auth/v1/verify': { status: 200, body: SESSION },
+      '/rest/v1/rpc/delete_my_account': { status: 403, body: { message: 'x', code: '42501' } },
+    });
+    await auth.verifyCode(USER.email, '12345678');
+    expect(await problemOf(auth.deleteAccount())).toBe('has_role');
     expect(await auth.currentUser()).toEqual(USER);
   });
 
