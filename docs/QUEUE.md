@@ -7,9 +7,9 @@
 
 | חבילה | מצב | ענף | ניסיונות |
 |---|---|---|---|
-| 6. משתמשים וכניסה | בעבודה, בסשן שנפתח ידנית | `claude/foundation-6-accounts` | 1 |
-| 7. שירותי רקע | אחרי 6, באותו סשן | עוד לא ידוע | 0 |
-| 8. מעטפת האפליקציה | מחכה | `claude/foundation-8-app-shell` | 0 |
+| 6. משתמשים וכניסה | גמורה, [בקשה 10](https://github.com/yasobe/Abeve/pull/10) | `claude/foundation-6-accounts` | 1 |
+| 7. שירותי רקע | גמורה, [בקשה 11](https://github.com/yasobe/Abeve/pull/11) | `claude/foundation-7-background` | 1 |
+| 8. מעטפת האפליקציה | בעבודה | `claude/foundation-8-app-shell` | 1 |
 | 9. דשבורד למנהל | מחכה | `claude/foundation-9-admin` | 0 |
 | 10. הכנה להשקה | מחכה | `claude/foundation-10-launch` | 0 |
 
