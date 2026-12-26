@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "expo start",
     "build": "pnpm check-env && expo export --platform all --output-dir dist",
+    "build:demo": "export EXPO_PUBLIC_APP_ENV=demo && node --run check-env && expo export --platform web --output-dir dist --clear && cp dist/+not-found.html dist/404.html",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "check-env": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/check-env.mjs",

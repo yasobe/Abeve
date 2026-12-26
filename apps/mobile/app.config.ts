@@ -3,6 +3,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 // Each environment is a separate app on the phone, so a test build never replaces the real one.
 const VARIANTS = {
   development: { name: ' (dev)', id: '.dev' },
+  demo: { name: ' (demo)', id: '.demo' },
   staging: { name: ' (staging)', id: '.staging' },
   production: { name: '', id: '' },
 };
