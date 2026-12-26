@@ -1,7 +1,12 @@
+export * from './auth';
 export type { Database } from './database.types';
 export { loadConfig, type AppConfig, type AppEnv, type RawEnv } from './env';
+export { createFeatureFlags, type FeatureFlags, type PublicFlags } from './feature-flags';
 export { itemSchema, newItemSchema, type Item, type NewItem } from './item';
 export type { ItemRepository } from './item-repository';
 export { createItemRepository } from './create-item-repository';
 export { createMemoryItemRepository } from './memory-item-repository';
 export { createSupabaseItemRepository } from './supabase-item-repository';
+export { createMemoryAuthService, LOCAL_SIGN_IN_CODE } from './memory-auth-service';
+export { createSupabaseAuthService, type SignInPage } from './supabase-auth-service';
+export { createServices, type Platform, type Services } from './create-services';

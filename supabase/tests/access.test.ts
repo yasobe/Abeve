@@ -79,6 +79,12 @@ describe('the rules', () => {
     ['create policy open on public.items for select using (true)', 'public.items "open": a policy'],
     ['grant truncate on public.items to anon', 'public.items anon TRUNCATE'],
     [
+      `create table public.notes (user_id uuid references auth.users (id));
+       alter table public.notes enable row level security;
+       grant select on public.notes to authenticated`,
+      'public.notes: people who signed out still reach this table',
+    ],
+    [
       `create function public.leak() returns int language sql security definer as 'select 1';
        grant execute on function public.leak() to anon`,
       'public.leak: anon may call',
@@ -145,6 +151,16 @@ describe.each(Object.entries(PRIVATE_TABLES))('%s', (table, { owner, adminReads 
 
   it('does not let Alice give her rows to Bob, or take his', async () => {
     expect(await attempt(ALICE, `update ${table} set ${owner} = $1`, [BOB.userId])).toBe('refused');
+  });
+
+  it('closes at once for a device that was signed out', async () => {
+    const elsewhere: Person = { userId: BOB.userId, sessionId: ALICE.sessionId };
+    const before = await rowsOfBob();
+    for (const person of [elsewhere, { userId: BOB.userId }]) {
+      expect(await attempt(person, `select 1 from ${table}`)).toBe(0);
+      expect([0, 'refused']).toContain(await attempt(person, `delete from ${table}`));
+    }
+    expect(await rowsOfBob()).toEqual(before);
   });
 
   it('is closed to a visitor', async () => {
@@ -233,6 +249,17 @@ describe('admin', () => {
   it('needs the role and a session with a second step', async () => {
     expect(await isAdmin(ADMIN)).toBe(true);
     expect(await isAdmin(ALICE)).toBe(false);
+  });
+
+  it('is reported to the apps by the same rule', async () => {
+    const ask = async (person: Person) =>
+      (
+        await actAs(db, person, (tx) =>
+          tx.query<{ yes: boolean }>('select public.is_admin() as yes'),
+        )
+      ).rows[0]?.yes;
+    expect([await ask(ADMIN), await ask(ALICE)]).toEqual([true, false]);
+    expect(await attempt(GUEST, 'select public.is_admin()')).toBe('refused');
   });
 
   it('cannot use the session of someone else', async () => {

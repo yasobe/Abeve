@@ -1,6 +1,6 @@
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
-  // Settings for the local Supabase stack (needs Docker): pnpm --filter @repo/db exec supabase start
+  // Settings for the local Supabase stack (needs Docker): pnpm check:stack
   // Anything not listed here uses the default. Never put a secret in this file.
   "project_id": "foundation",
   "api": {
@@ -12,6 +12,42 @@
   },
   "auth": {
     "site_url": "http://localhost:3000",
-    "additional_redirect_urls": ["foundation://**"],
+    "additional_redirect_urls": ["foundation://**", "http://localhost:8081/**"],
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    // Attempts from one network address in five minutes. Above that the server answers 429.
+    "rate_limit": {
+      "sign_in_sign_ups": 30,
+      "token_verifications": 30,
+    },
+    "email": {
+      // The address counts as confirmed only after the code was typed.
+      "enable_confirmations": true,
+      // Between two codes to the same address.
+      "max_frequency": "30s",
+      // Eight digits that live ten minutes. Guessing is hopeless even from many addresses at once.
+      "otp_length": 8,
+      "otp_expiry": 600,
+      // The same message for a first visit and for the next ones, so it never says who has an account.
+      "template": {
+        "confirmation": {
+          "subject": "{{ if eq .Data.locale \"en\" }}Your sign-in code{{ else }}קוד הכניסה שלך{{ end }}",
+          "content_path": "./supabase/templates/sign-in-code.html",
+        },
+        "magic_link": {
+          "subject": "{{ if eq .Data.locale \"en\" }}Your sign-in code{{ else }}קוד הכניסה שלך{{ end }}",
+          "content_path": "./supabase/templates/sign-in-code.html",
+        },
+      },
+    },
+    "mfa": {
+      // The second step for admins: a code from an authenticator app.
+      "totp": { "enroll_enabled": true, "verify_enabled": true },
+    },
+    // Ready in the app, behind the switches sign_in_google and sign_in_apple. Both sides are off.
+    "external": {
+      "google": { "enabled": false },
+      "apple": { "enabled": false },
+    },
   },
 }

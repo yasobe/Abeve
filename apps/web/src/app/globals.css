@@ -21,3 +21,19 @@ ul {
   padding: 0;
   list-style: none;
 }
+
+form {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-block: 16px;
+}
+
+input,
+button {
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid #546173;
+  border-radius: 12px;
+  font: inherit;
+}

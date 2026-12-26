@@ -3,15 +3,17 @@ import { colors, fontSize, ItemCard, radius, spacing } from '@repo/ui';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActionButton } from './form';
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; items: Item[] };
 
 interface ItemListScreenProps {
   repository: ItemRepository;
   isSampleData: boolean;
+  onOpenAccount?: () => void;
 }
 
-export function ItemListScreen({ repository, isSampleData }: ItemListScreenProps) {
+export function ItemListScreen({ repository, isSampleData, onOpenAccount }: ItemListScreenProps) {
   const [state, setState] = useState<State>({ status: 'loading' });
 
   const [attempt, setAttempt] = useState(0);
@@ -43,6 +45,7 @@ export function ItemListScreen({ repository, isSampleData }: ItemListScreenProps
       <Text accessibilityRole="header" style={styles.title}>
         Items
       </Text>
+      {onOpenAccount && <ActionButton label="החשבון שלי" onPress={onOpenAccount} />}
       {isSampleData && <Text style={styles.notice}>נתונים זמניים לדוגמה. עדיין לא מחובר שרת.</Text>}
       {state.status === 'loading' && <ActivityIndicator accessibilityLabel="טוען" />}
       {state.status === 'error' && (

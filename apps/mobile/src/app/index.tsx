@@ -1,7 +1,17 @@
+import { useRouter } from 'expo-router';
 import { ItemListScreen } from '@/item-list-screen';
 import { config } from '@/lib/env';
-import { itemRepository } from '@/lib/item-repository';
+import { services } from '@/lib/services';
 
 export default function HomeRoute() {
-  return <ItemListScreen repository={itemRepository} isSampleData={config.supabase === null} />;
+  const router = useRouter();
+  return (
+    <ItemListScreen
+      isSampleData={config.supabase === null}
+      onOpenAccount={() => {
+        router.push('/account');
+      }}
+      repository={services.items}
+    />
+  );
 }
