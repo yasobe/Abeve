@@ -41,12 +41,12 @@
 
 ```sh
 B=~/foundation-backup && mkdir -p "$B" && cd supabase
-pnpm exec supabase db dump --linked -f "$B/roles.sql" --role-only
-pnpm exec supabase db dump --linked -f "$B/schema.sql"
-pnpm exec supabase db dump --linked -f "$B/data.sql" --use-copy --data-only \
+pnpm exec supabase db dump --remote -f "$B/roles.sql" --role-only
+pnpm exec supabase db dump --remote -f "$B/schema.sql"
+pnpm exec supabase db dump --remote -f "$B/data.sql" --use-copy --data-only \
   -x storage.buckets_vectors -x storage.vector_indexes -x storage.buckets_analytics
-pnpm exec supabase db dump --linked -f "$B/auth_storage.sql" --schema auth,storage
-pnpm exec supabase storage cp -r ss:///user-files "$B/files" --linked --experimental
+pnpm exec supabase db dump --remote -f "$B/auth_storage.sql" --schema auth,storage
+pnpm exec supabase storage cp -r ss:///user-files "$B/files" --remote --experimental
 ```
 
 **הקבצים האלה סודיים:** יש בהם כתובות מייל, כניסות פתוחות ומפתחות של אימות דו-שלבי. שמור אותם מוצפנים, ומחק כשיש חדש יותר. גם המדיניות מבטיחה לאנשים שהמידע שלהם לא נשאר לתמיד.

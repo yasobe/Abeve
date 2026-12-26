@@ -6,17 +6,21 @@ If `docs/PLAN.md` exists, read it before planning anything.
 
 ## Commands
 
-| Command            | What it does                                                        |
-| ------------------ | ------------------------------------------------------------------- |
-| `pnpm dev`         | Website on :3000, app on :8081                                      |
-| `pnpm verify`      | Every check. Must pass before a pull request                        |
-| `pnpm check:quick` | Secrets, migrations, format, lint, types. Runs before you finish    |
-| `pnpm format`      | Fixes formatting                                                    |
-| `pnpm db:check`    | Checks that migrations that already ran were not changed            |
-| `pnpm check:stack` | Checks against the real Supabase on this computer. Needs Docker     |
-| `pnpm db:types`    | Writes the TypeScript types of the database, after a migration      |
-| `pnpm db:reset`    | Empties the local database and loads the sample data                |
-| `pnpm screens 09`  | Takes a picture of every screen into `e2e/screens/09`. Needs Docker |
+| Command              | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`           | Website on :3000, app on :8081                                      |
+| `pnpm verify`        | Every check. Must pass before a pull request                        |
+| `pnpm check:quick`   | Secrets, migrations, format, lint, types. Runs before you finish    |
+| `pnpm format`        | Fixes formatting                                                    |
+| `pnpm db:check`      | Checks that migrations that already ran were not changed            |
+| `pnpm check:stack`   | Checks against the real Supabase on this computer. Needs Docker     |
+| `pnpm db:types`      | Writes the TypeScript types of the database, after a migration      |
+| `pnpm db:reset`      | Empties the local database and loads the sample data                |
+| `pnpm check:size`    | Size of the built app against `scripts/budgets.json`                |
+| `pnpm check:load`    | Load test of the main queries, on this computer. Needs Docker       |
+| `pnpm check:restore` | Restore drill of `docs/backup.md`, on this computer. Needs Docker   |
+| `pnpm mutation`      | Changes the rules one by one: a test must notice. On demand         |
+| `pnpm screens 09`    | Takes a picture of every screen into `e2e/screens/09`. Needs Docker |
 
 CI runs the same groups on every pull request: `pnpm verify quality`, `types`, `tests`, `build`, `stack`.
 Without Docker, `pnpm verify` skips `stack` and says so in its last lines.
@@ -33,6 +37,7 @@ One package only: `pnpm --filter @repo/shared test`.
 - `e2e`: tests in a real browser. `e2e/stack` needs the local Supabase and runs in `pnpm check:stack`.
 - `.github`: CI and dependency updates. `.githooks`: local checks before a commit and a push.
 - `docs/SYSTEM-MAP.md`: what exists and how the parts are connected. `docs/LESSONS.md`: mistakes not to repeat.
+- `docs/backup.md`, `docs/incident.md`, `docs/security-review.md`, `docs/store-*.md`: preparation for the launch.
 - `docs/environments.md`: how development, staging and production are kept apart.
 - `.claude`: skills, agents, hooks and permissions. `scripts/lib` holds the logic the hooks share.
 
@@ -53,6 +58,7 @@ A business rule is written once in `packages/shared` and used by both apps.
 - Every table has row level security and explicit grants, and tests that another user is refused.
   A new table fails `supabase/tests/access.test.ts` until it is listed there.
 - Admin rights come only from `private.is_admin()`. Never check the role in an app and trust it.
+- A new table gets a line in `docs/store-privacy.md`. If it holds personal data, the privacy text in i18n changes too.
 - A table with personal data has the "session is open" policy and is part of `export_my_data()`.
 - A new screen calls `expectAccessible` with a name in `e2e`, in both languages. It checks and takes the picture.
 - Problems and usage go through `packages/shared/src/telemetry`, which removes personal data. No `console.error` in the apps.
