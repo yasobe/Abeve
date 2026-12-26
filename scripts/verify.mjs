@@ -21,9 +21,11 @@ if (!env.PLAYWRIGHT_CHROMIUM_PATH && existsSync(PREINSTALLED_CHROMIUM)) {
 }
 
 const steps = [
+  ['Secrets and migrations', 'check:repo'],
   ['Formatting', 'format:check'],
   ['Code rules', 'lint'],
   ['Types', 'typecheck'],
+  ['Guards and scripts', 'test:tools'],
   ['Unit and database tests', 'test'],
   ['Builds (web, iOS, Android)', 'build'],
   ...(env.PLAYWRIGHT_CHROMIUM_PATH
