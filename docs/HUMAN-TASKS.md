@@ -16,11 +16,42 @@
 2. לחץ **Merge pull request** ואז **Confirm merge**. בחר **Create a merge commit** ולא Squash, כי החבילות בנויות זו על זו.
 3. **חובה:** לחץ **Delete branch** מיד אחרי המיזוג. רק אז GitHub מעביר את הבקשה הבאה לענף הראשי.
 4. פתח את הבקשה של החבילה הבאה. מתחת לכותרת צריך להופיע `into claude/tick-futures-app`. **אם מופיע שם ענף אחר, אל תמזג.** לחץ **Edit** ליד הכותרת ובחר את `claude/tick-futures-app`.
-5. חזור על זה בחבילות 2, 3 ו-4, לפי הסדר.
+5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7).
+6. בבקשה 7 ודא ש-**CI passed** ירוק. בבקשות הקודמות אין בדיקות ב-GitHub, כי הן נוספו רק בחבילה 4.
 
 בקשות 1, 2 ו-3 שייכות לפרויקטים אחרים. אל תמזג אותן כחלק מהמשימה הזאת.
 
 **חשוב:** בריפו חיה גם אפליקציית Tick, והאתר שלה מוגש מהתיקייה `docs/`. החבילות לא משנות את הקבצים שלה. קובצי ה-Markdown החדשים יהיו נגישים גם דרך כתובת האתר, ואין בהם מידע פרטי.
+
+## מיד אחרי המיזוג
+
+### 10. להפעיל הגנה על הענף הראשי
+
+**למה רק אתה:** רק בעל הריפו רואה את ההגדרה הזאת.
+**בינתיים:** חסימה מקומית. git מסרב לדחוף לענף הראשי, אבל רק במחשב שבו הורץ `pnpm install`, ורק בענפים שכבר יש בהם את החבילות האלה.
+**עלות:** חינם, כי הריפו ציבורי. אם תהפוך אותו לפרטי, תצטרך תוכנית בתשלום: GitHub Team עולה 4 דולר למשתמש לחודש ([מחירים](https://github.com/pricing), [התנאים](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), נבדק ב-2026-12-25).
+
+1. פתח את [הגדרות החוקים](https://github.com/yasobe/Abeve/settings/rules) ולחץ **New ruleset**, ואז **New branch ruleset**.
+2. ב-**Ruleset Name** כתוב `main`. ב-**Enforcement status** בחר **Active**.
+3. ב-**Target branches** לחץ **Add target** ובחר **Include default branch**.
+4. סמן **Restrict deletions** ו-**Block force pushes**.
+5. סמן **Require a pull request before merging**. השאר **Required approvals** על 0, כי אי אפשר לאשר בקשה של עצמך.
+6. סמן **Require status checks to pass**, לחץ **Add checks** והוסף `CI passed`.
+7. סמן **Require code scanning results** ובחר **CodeQL**. הממצאים שלו מופיעים בנפרד, ולא בתוך `CI passed`.
+8. לחץ **Create**.
+
+**שים לב, זה משפיע על Tick:** פעם בחודש רובוט מעדכן את רשימת המניות ודוחף ישירות לענף הראשי. אחרי ההפעלה הדחיפה הזאת תיחסם, והרשימה תפסיק להתעדכן. לפני ההפעלה, בקש מ-Claude: "שנה את עדכון רשימת המניות כך שיפתח בקשת מיזוג". לא שיניתי את זה, כי זה קובץ של Tick.
+
+### 11. להפעיל התראות על פרצות
+
+**למה רק אתה:** הגדרה של בעל הריפו.
+**בינתיים:** הסריקה רצה על כל בקשת מיזוג ופעם בשבוע.
+**עלות:** חינם.
+
+1. פתח את [הגדרות האבטחה](https://github.com/yasobe/Abeve/settings/security_analysis).
+2. לחץ **Enable** ליד **Dependency graph**. בלעדיו ההתראות לא עובדות.
+3. לחץ **Enable** ליד **Dependabot alerts** וליד **Dependabot security updates**.
+4. ודא ש-**Secret Protection** ו-**Push protection** פעילים.
 
 ## לפני שיש משתמשים אמיתיים
 
@@ -52,7 +83,10 @@
 1. היכנס ל-[vercel.com](https://vercel.com) עם GitHub.
 2. לחץ **Add New** ואז **Project**, ובחר את הריפו.
 3. ב-**Root Directory** בחר `apps/web`.
-4. אם המוצר מסחרי, צריך תוכנית Pro (20 דולר לחודש, [מקור](decisions/02-web.md)).
+4. לפני **Deploy**, הזן את שלושת הערכים של כל סביבה לפי [environments.md](environments.md). בלעדיהם הבנייה נעצרת בכוונה. **שים לב:** ייתכן שהפריסה הראשונה בפרויקט חדש תיחשב לייצור, ותקבל כתובת ציבורית.
+5. אם המוצר מסחרי, צריך תוכנית Pro (20 דולר לחודש, [מקור](decisions/02-web.md)).
+
+מיזוג לא יפרסם את האתר לבד. איך מפרסמים: [environments.md](environments.md).
 
 ### 5. לפתוח חשבון Expo
 

@@ -8,10 +8,11 @@ argument-hint: '[version, for example 0.2.0]'
 # Release a version
 
 You prepare. The user deploys to production. Hooks and permissions enforce this.
+Read `docs/environments.md` first.
 
 ## 1. Check that it can be released
 
-1. The working tree is clean and the branch is up to date with `claude/tick-futures-app`.
+1. The working tree is clean, on a new branch created from the latest `claude/tick-futures-app`.
 2. `pnpm verify` passes. Show the real output.
 3. `docs/STATUS.md` has nothing blocking.
 4. List migrations that are not yet in `supabase/migrations/applied.json`. They run before the code that needs them.
@@ -31,7 +32,7 @@ Add a section to `docs/HUMAN-TASKS.md` with one action per line, in this order:
 
 1. Back up the database.
 2. Run the migrations on staging, try the main flow there, then run them on production.
-3. Deploy the website.
+3. Deploy the website: promote the preview of **this** release branch. Another preview may lack work that was already merged.
 4. Build or update the app.
 5. Check: open the website and the app, and watch the error monitor for an hour.
 6. **How to go back**, for each step above. A database change is undone with a new migration, not by restoring an old file.

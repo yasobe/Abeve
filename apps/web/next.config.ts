@@ -1,4 +1,7 @@
 import type { NextConfig } from 'next';
+import { assertDeploymentMatches } from './src/deployment-env';
+
+assertDeploymentMatches(process.env['VERCEL_ENV'], process.env['NEXT_PUBLIC_APP_ENV']);
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },

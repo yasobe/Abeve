@@ -5,9 +5,11 @@
   "main": "expo-router/entry",
   "scripts": {
     "dev": "expo start",
-    "build": "expo export --platform all --output-dir dist",
+    "build": "pnpm check-env && expo export --platform all --output-dir dist",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "check-env": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/check-env.mjs",
+    "eas-build-post-install": "pnpm check-env"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
