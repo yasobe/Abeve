@@ -170,7 +170,8 @@ describe('notifications', () => {
       { ...first, repeat_unknown: false },
       { ...second, repeat_unknown: false },
     ]);
-    expect(argsOf('end_delivery')).toEqual([
+    // Strict: there is no reason next to something that was sent.
+    expect(argsOf('end_delivery')).toStrictEqual([
       { ...first, new_state: 'started', why: 'no answer' },
       { ...second, new_state: 'sent' },
     ]);
@@ -224,7 +225,7 @@ describe('a mail', () => {
   const delivery = { for_job: JOB, to_target: 'email' };
 
   it('is written down with what happened, and with the reason when it was not sent', async () => {
-    expect(await send({ state: 'sent' })).toEqual([
+    expect(await send({ state: 'sent' })).toStrictEqual([
       [{ ...delivery, repeat_unknown: true }],
       [{ ...delivery, new_state: 'sent' }],
     ]);

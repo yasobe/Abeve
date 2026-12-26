@@ -107,7 +107,7 @@ export const en: Record<keyof typeof he, string> = {
     'There is no room for this file. You can save up to 100 MB in total. Delete some files to add it.',
   'gate.maintenance.title': 'Back soon',
   'gate.maintenance.text':
-    'The service is being repaired and does not work right now. This screen will go away by itself when the repair is done. What you already saved is safe.',
+    'The service is being repaired and does not work right now. This screen will go away by itself when the repair is done.',
   'gate.update.title': 'Please update the app',
   'gate.update.text':
     'This version is old and no longer works. After the update everything will be as you left it.',
@@ -129,9 +129,9 @@ export const en: Record<keyof typeof he, string> = {
     'A display name, a language and your choice of notifications, so the service talks to you the way you chose.',
   'privacy.what.content': 'What you created: items that you wrote and files that you saved.',
   'privacy.what.sessions':
-    'Sign-ins: when you signed in, from which network address (IP), and with what kind of browser or device. This protects your account.',
+    'Sign-ins: when you signed in, from which network address (IP), and with what kind of browser or device. If you added a second step, its key is kept too. This protects your account.',
   'privacy.what.devices':
-    'The phone on which you turned on notifications: a random number of the installation, the kind of phone, and an address for sending notifications.',
+    'A phone that is allowed to show notifications (on some phones this is allowed from the start): a random number of the installation, the kind of phone, and an address for sending notifications.',
   'privacy.what.log':
     'A log of important actions on the account, such as a change of role or a block.',
   'privacy.what.work':
@@ -151,7 +151,7 @@ export const en: Record<keyof typeof he, string> = {
   'privacy.share.text':
     'Companies that run the service for us: storage and database, website, email, notifications, reports of problems and measuring use. [To complete before publishing: the names of the chosen companies and where their servers are]',
   'privacy.share.admin':
-    'Admins of the service can see the email, name and status of an account, to help or to stop abuse. Every such view is written in a log.',
+    'Admins of the service can see the email, name and language of an account, whether it is blocked, when it was created, the last sign-in, how many sign-ins are open and whether there is a second step. This is to help or to stop abuse. Every view of accounts is written in a log.',
   'privacy.keep.title': 'How long it is kept',
   'privacy.keep.text':
     'As long as the account exists. When you delete the account, the data is removed from the database at once. Files are removed by background work a short time later.',
@@ -195,7 +195,7 @@ export const en: Record<keyof typeof he, string> = {
     'The email, name, settings, items, files, devices, sign-ins and the sign-in log.',
   'deletion.stays.title': 'What stays',
   'deletion.stays.text':
-    'Lines in the log of actions stay without a name or an email, to know what was done in the system. Measuring of use, if you agreed to it, is not connected to your account.',
+    'Lines in the log of actions stay without a name or an email, to know what was done in the system. A random account number may stay in them. Measuring of use, if you agreed to it, is not connected to your account.',
   'deletion.part.title': 'Deleting part of the data',
   'deletion.part.text':
     'You can ask to delete only items or files and keep the account. Write to the same address.',

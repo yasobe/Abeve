@@ -26,9 +26,12 @@ const job = (payload: unknown) => ({ id: 'job', payload, userId: null, attempt: 
 
 describe('checking a new file', () => {
   const check = async (bytes: Uint8Array, type: string) => {
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    log.mockClear();
     const { storage, files } = fakeStorage({ 'a/x.png': { bytes, type } });
     await createFileCheckHandler(storage)(job({ path: 'a/x.png' }));
+    // A file that disappears must leave a line in the log.
+    expect(log).toHaveBeenCalledTimes('a/x.png' in files ? 0 : 1);
     return Object.keys(files);
   };
 

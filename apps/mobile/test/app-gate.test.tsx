@@ -102,3 +102,12 @@ it('stays as it was when the server does not answer', async () => {
   expect(screen.getByText('חוזרים עוד מעט')).toBeTruthy();
   log.mockRestore();
 });
+
+it('says where to update when the store does not open', async () => {
+  const { update } = await show(old);
+  await screen.findByText('צריך לעדכן את האפליקציה');
+  expect(screen.queryByText('אפשר לעדכן בחנות האפליקציות של הטלפון.')).toBeNull();
+  update.mockRejectedValueOnce(new Error('no store'));
+  await press('לעדכון');
+  expect(await screen.findByText('אפשר לעדכן בחנות האפליקציות של הטלפון.')).toBeTruthy();
+});

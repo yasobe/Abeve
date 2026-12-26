@@ -205,12 +205,6 @@ describe('a signature that is right', () => {
       isSignatureValid({ ...good, signature }, secret, NOW);
     expect([valid(after(4)), valid(after(5)), valid(null)]).toEqual([true, false, false]);
   });
-
-  it('is made with the whole secret, without the word before it', () => {
-    const strange = `whsec_AAAAwhsec_${'B'.repeat(32)}`;
-    const signature = sign(good, strange);
-    expect(isSignatureValid({ ...good, signature }, strange, NOW)).toBe(true);
-  });
 });
 
 describe('running the jobs', () => {

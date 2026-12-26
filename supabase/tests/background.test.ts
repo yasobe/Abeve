@@ -230,6 +230,11 @@ describe('files', () => {
     ['the main folder', 'photo.png'],
     ['a folder inside', `${ALICE.userId}/more/photo.png`],
     ['a path that climbs out', `${ALICE.userId}/../${BOB.userId}/photo.png`],
+    ['a name that asks for another file', `${ALICE.userId}/photo.png?x`],
+    ['a name with a part after a hash', `${ALICE.userId}/photo.png#x`],
+    ['a name that is written in code', `${ALICE.userId}/photo%2Epng`],
+    ['a name without a kind', `${ALICE.userId}/photo`],
+    ['a second line', `${ALICE.userId}/photo.png\n`],
   ])('are refused in %s', async (_name, path) => {
     await expect(add(ALICE, path)).rejects.toThrow(refused);
   });

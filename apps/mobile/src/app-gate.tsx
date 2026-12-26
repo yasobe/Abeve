@@ -27,6 +27,7 @@ export function AppGate({ loadStatus, version, onAppActive, updaterFor, children
   const { isOnline, reconnects } = useConnection();
   const [status, setStatus] = useState<AppStatus>(OPEN);
   const [isChecking, setIsChecking] = useState(false);
+  const [isStoreBroken, setIsStoreBroken] = useState(false);
   const gate = gateFor(status, version);
   const asked = useRef(0);
 
@@ -64,13 +65,16 @@ export function AppGate({ loadStatus, version, onAppActive, updaterFor, children
   return (
     <Page title={t(`gate.${gate}.title`)}>
       <AppText>{t(`gate.${gate}.text`)}</AppText>
-      {gate === 'update' && update === null && <AppText>{t('gate.update.search')}</AppText>}
+      {gate === 'update' && (update === null || isStoreBroken) && (
+        <AppText>{t('gate.update.search')}</AppText>
+      )}
       {update !== null && (
         <Button
           kind="main"
           label={t('gate.update.button')}
           onPress={() => {
             update().catch((error: unknown) => {
+              setIsStoreBroken(true);
               reportProblem('Opening the store failed', error);
             });
           }}

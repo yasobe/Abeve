@@ -223,7 +223,8 @@ try {
   console.error(`\nRESTORE DRILL FAILED\n${error.message}`);
   process.exitCode = 1;
 } finally {
-  // Only what this script made: the copy, the person of the drill, and the backup, which holds sessions.
+  // Only what this script made. The backup first, because it holds sessions, and the rest may fail.
+  rmSync(folder, { recursive: true, force: true });
   try {
     supabase('stop', '--project-id', COPY, '--no-backup');
   } catch {
@@ -240,5 +241,4 @@ try {
     });
   }
   if (drillUser) psql('foundation', ['-c', `delete from auth.users where id = '${drillUser.id}'`]);
-  rmSync(folder, { recursive: true, force: true });
 }

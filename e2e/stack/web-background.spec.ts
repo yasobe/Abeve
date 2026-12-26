@@ -104,6 +104,9 @@ test('files are limited by type, size and owner, and leave with the account', as
   await callApi(`/storage/v1/object/user-files/${photo}`, { method: 'DELETE', token: alice.token });
   expect((await download(photo, bob.token)).status).toBe(200);
 
+  // The check would read the picture above instead of this one.
+  await refused(upload(bob, `${bob.id}/photo.png%3Fx`, Buffer.from('<p>'), 'image/png'));
+
   // A page that says it is a picture gets in, and is removed when its content is checked.
   const disguised = `${bob.id}/disguised.png`;
   expect((await upload(bob, disguised, Buffer.from('<script>'), 'image/png')).status).toBe(200);
