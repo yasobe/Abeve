@@ -9,7 +9,7 @@ let db: TestDatabase;
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  await db.query('insert into auth.users (id) values ($1), ($2)', [ALICE, BOB]);
+  await people.addPeople(db);
 }, 60_000);
 
 afterAll(() => db.close());

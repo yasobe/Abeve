@@ -1,7 +1,7 @@
 // One command that runs every check: `pnpm verify`. Stops at the first failure.
 // CI runs the same groups in parallel, for example `pnpm verify tests`, so both always check the same things.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { preinstalledBrowser } from './lib/browser.mjs';
 import { hasDocker } from './lib/stack.mjs';
 
 // Fixed values, so the result never depends on a developer's private .env.local.
@@ -17,10 +17,7 @@ const env = {
   EXPO_NO_TELEMETRY: '1',
 };
 
-const PREINSTALLED_CHROMIUM = '/opt/pw-browsers/chromium';
-if (!env.PLAYWRIGHT_CHROMIUM_PATH && existsSync(PREINSTALLED_CHROMIUM)) {
-  env.PLAYWRIGHT_CHROMIUM_PATH = PREINSTALLED_CHROMIUM;
-}
+Object.assign(env, preinstalledBrowser());
 
 const GROUPS = {
   quality: [

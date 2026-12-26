@@ -1,0 +1,252 @@
+import { createClient } from '@supabase/supabase-js';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthProblemError, emailSchema, signInCodeSchema, type AuthService } from './auth';
+import type { Database } from './database.types';
+import { createFeatureFlags } from './feature-flags';
+import { createMemoryAuthService, LOCAL_SIGN_IN_CODE } from './memory-auth-service';
+import { createSupabaseAuthService } from './supabase-auth-service';
+
+const USER = { id: '44444444-4444-4444-8444-444444444444', email: 'a@example.com' };
+
+const problemOf = async (promise: Promise<unknown>) => {
+  try {
+    await promise;
+  } catch (error) {
+    if (error instanceof AuthProblemError) return error.problem;
+    throw error;
+  }
+  return 'none';
+};
+
+describe('what a person types', () => {
+  it.each([
+    [' A@Example.COM ', 'a@example.com'],
+    ['a+b@example.co.il', 'a+b@example.co.il'],
+  ])('accepts the address %j', (typed, email) => {
+    expect(emailSchema.parse(typed)).toBe(email);
+  });
+  it.each(['', 'a', 'a@', 'a@b', 'a b@example.com'])('refuses the address %j', (typed) => {
+    expect(emailSchema.safeParse(typed).success).toBe(false);
+  });
+  it.each(['12345678', ' 1234 5678 ', '1234-5678'])('accepts the code %j', (typed) => {
+    expect(signInCodeSchema.parse(typed)).toBe('12345678');
+  });
+  it.each(['', '1234567', '123456789', '1234567a'])('refuses the code %j', (typed) => {
+    expect(signInCodeSchema.safeParse(typed).success).toBe(false);
+  });
+});
+
+describe('local substitute', () => {
+  const signIn = async (auth: AuthService, email = USER.email) => {
+    await auth.requestCode(email, 'he');
+    await auth.verifyCode(email, LOCAL_SIGN_IN_CODE);
+  };
+
+  it('signs in, out, and in again to the same account', async () => {
+    const auth = createMemoryAuthService();
+    const seen: (string | null)[] = [];
+    const stop = auth.onChange((user) => seen.push(user?.email ?? null));
+    expect(await auth.currentUser()).toBeNull();
+    await signIn(auth);
+    const first = await auth.currentUser();
+    await auth.signOut();
+    expect(await auth.currentUser()).toBeNull();
+    await signIn(auth);
+    expect(await auth.currentUser()).toEqual(first);
+    stop();
+    await auth.signOutEverywhere();
+    expect(seen).toEqual([USER.email, null, USER.email]);
+  });
+
+  it('refuses a wrong code, and stops after five', async () => {
+    const auth = createMemoryAuthService();
+    await auth.requestCode(USER.email, 'he');
+    for (let i = 0; i < 5; i++) {
+      expect(await problemOf(auth.verifyCode(USER.email, '00000000'))).toBe('wrong_code');
+    }
+    expect(await problemOf(auth.verifyCode(USER.email, LOCAL_SIGN_IN_CODE))).toBe(
+      'too_many_attempts',
+    );
+    expect(await auth.currentUser()).toBeNull();
+    // A new code starts a new count.
+    await signIn(auth);
+    expect((await auth.currentUser())?.email).toBe(USER.email);
+  });
+
+  it('accepts a code once, and only for the address that asked', async () => {
+    const auth = createMemoryAuthService();
+    await auth.requestCode(USER.email, 'he');
+    expect(await problemOf(auth.verifyCode('b@example.com', LOCAL_SIGN_IN_CODE))).toBe(
+      'wrong_code',
+    );
+    await auth.verifyCode(USER.email, LOCAL_SIGN_IN_CODE);
+    await auth.signOut();
+    expect(await problemOf(auth.verifyCode(USER.email, LOCAL_SIGN_IN_CODE))).toBe('wrong_code');
+  });
+
+  it('deletes the account, so the next sign-in starts a new one', async () => {
+    const auth = createMemoryAuthService({ signedInAs: USER.email });
+    const first = await auth.currentUser();
+    expect((await auth.exportData()).account).toEqual(first);
+    await auth.deleteAccount();
+    expect(await auth.currentUser()).toBeNull();
+    await expect(auth.exportData()).rejects.toThrow('not signed in');
+    await signIn(auth);
+    expect((await auth.currentUser())?.id).not.toBe(first?.id);
+  });
+});
+
+/** A real client whose network layer answers from a list, by path. */
+function clientWith(answers: Record<string, { status: number; body: unknown }>) {
+  const requests: { path: string; body: unknown }[] = [];
+  const client = createClient<Database>('https://example.supabase.co', 'sb_publishable_example', {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        const path = new URL(request.url).pathname;
+        const text = await request.text();
+        requests.push({ path, body: text === '' ? null : JSON.parse(text) });
+        const answer = answers[path];
+        if (!answer) throw new TypeError('Failed to fetch');
+        return new Response(JSON.stringify(answer.body), {
+          status: answer.status,
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    },
+  });
+  return { client, requests };
+}
+const serviceWith = (answers: Parameters<typeof clientWith>[0]) => {
+  const { client, requests } = clientWith(answers);
+  const openSignInPage = vi.fn<(url: string, returnTo: string) => Promise<string | null>>();
+  const auth = createSupabaseAuthService(client, {
+    openSignInPage,
+    returnTo: 'foundation://sign-in',
+  });
+  return { auth, requests, openSignInPage };
+};
+const SESSION = {
+  access_token: ['e30', 'e30', 'e30'].join('.'),
+  refresh_token: 'r',
+  token_type: 'bearer',
+  expires_in: 3600,
+  user: { ...USER, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '' },
+};
+
+describe('supabase', () => {
+  it('asks for a code by mail, in the language of the person', async () => {
+    const { auth, requests } = serviceWith({ '/auth/v1/otp': { status: 200, body: {} } });
+    await auth.requestCode(' A@Example.com', 'en');
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.body).toMatchObject({
+      email: USER.email,
+      create_user: true,
+      data: { locale: 'en' },
+    });
+  });
+
+  it('sends nothing when the address or the code cannot be right', async () => {
+    const { auth, requests } = serviceWith({});
+    await expect(auth.requestCode('nobody', 'he')).rejects.toThrow();
+    expect(await problemOf(auth.verifyCode(USER.email, '123'))).toBe('wrong_code');
+    expect(requests).toEqual([]);
+  });
+
+  it('signs in with the code', async () => {
+    const { auth, requests } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION } });
+    await auth.verifyCode(USER.email, '1234 5678');
+    expect(requests[0]?.body).toMatchObject({
+      email: USER.email,
+      token: '12345678',
+      type: 'email',
+    });
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
+  it.each([
+    [403, 'otp_expired', 'wrong_code'],
+    [429, 'over_request_rate_limit', 'too_many_attempts'],
+    [429, 'over_email_send_rate_limit', 'too_many_attempts'],
+    [500, 'unexpected_failure', 'unknown'],
+  ])('explains the answer %s %s', async (status, error_code, problem) => {
+    const body = { code: status, error_code, msg: 'x' };
+    const { auth } = serviceWith({ '/auth/v1/verify': { status, body } });
+    expect(await problemOf(auth.verifyCode(USER.email, '12345678'))).toBe(problem);
+  });
+
+  it('says when there is no connection', async () => {
+    expect(await problemOf(serviceWith({}).auth.requestCode(USER.email, 'he'))).toBe('offline');
+  });
+
+  it('forgets a session that was closed on another device', async () => {
+    const { auth } = serviceWith({
+      '/auth/v1/verify': { status: 200, body: SESSION },
+      '/auth/v1/user': {
+        status: 403,
+        body: { code: 403, error_code: 'session_not_found', msg: 'x' },
+      },
+    });
+    await auth.verifyCode(USER.email, '12345678');
+    await auth.checkSession();
+    expect(await auth.currentUser()).toBeNull();
+  });
+
+  it('keeps the session when the check could not reach the server', async () => {
+    const { auth } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION } });
+    await auth.verifyCode(USER.email, '12345678');
+    await auth.checkSession();
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
+  it('keeps the person signed in when deleting the account failed', async () => {
+    const { auth } = serviceWith({
+      '/auth/v1/verify': { status: 200, body: SESSION },
+      '/rest/v1/rpc/delete_my_account': { status: 500, body: { message: 'x' } },
+    });
+    await auth.verifyCode(USER.email, '12345678');
+    expect(await problemOf(auth.deleteAccount())).toBe('unknown');
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
+  it('finishes Google sign-in with the code that came back, and allows changing your mind', async () => {
+    const { auth, requests, openSignInPage } = serviceWith({
+      '/auth/v1/token': { status: 200, body: SESSION },
+    });
+    openSignInPage.mockResolvedValueOnce(null);
+    await auth.signInWith('google');
+    expect(requests).toEqual([]);
+    openSignInPage.mockResolvedValueOnce('foundation://sign-in?code=abc');
+    await auth.signInWith('google');
+    const [url, returnTo] = openSignInPage.mock.calls[1] ?? [];
+    expect(url).toContain('provider=google');
+    expect(returnTo).toBe('foundation://sign-in');
+    expect(requests[0]?.body).toMatchObject({ auth_code: 'abc' });
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+});
+
+describe('switches', () => {
+  const PATH = '/rest/v1/feature_flags';
+  it('are read from the server', async () => {
+    const { client } = clientWith({
+      [PATH]: { status: 200, body: [{ key: 'sign_in_google', enabled: true }] },
+    });
+    expect(await createFeatureFlags(client).load()).toEqual({
+      sign_in_google: true,
+      sign_in_apple: false,
+    });
+  });
+  it.each([
+    ['the server fails', { [PATH]: { status: 500, body: {} } }],
+    ['the answer makes no sense', { [PATH]: { status: 200, body: [{ key: 1 }] } }],
+    ['there is no connection', {}],
+  ])('are off when %s', async (_name, answers: Parameters<typeof clientWith>[0]) => {
+    vi.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+    expect(await createFeatureFlags(clientWith(answers).client).load()).toEqual({
+      sign_in_google: false,
+      sign_in_apple: false,
+    });
+  });
+});

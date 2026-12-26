@@ -1,9 +1,9 @@
 import type { AppConfig } from '@repo/shared';
 
 /**
- * There is no sign-in yet, so the dashboard exists only on a developer's computer.
- * Replace this check with a real session check when sign-in is built.
+ * Without a server there is only sample data, and only on a developer's computer, so the dashboard is
+ * open there without sign-in. Everywhere else server/dashboard-items.ts lets only an admin in.
  */
 export function isDashboardOpen(config: AppConfig): boolean {
-  return config.appEnv === 'development';
+  return config.appEnv === 'development' && config.supabase === null;
 }

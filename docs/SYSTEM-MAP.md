@@ -9,6 +9,9 @@ flowchart TB
   phone[אפליקציה] --> shared[חוקים משותפים]
   web[אתר ודשבורד] --> shared
   shared --> api[Supabase API]
+  shared --> auth[שרת הכניסה]
+  auth --> mail[מייל עם קוד]
+  auth --> db
   api --> db[(מסד נתונים)]
 ```
 
@@ -21,6 +24,10 @@ flowchart TB
 | אפליקציה | `apps/mobile` |
 | אתר ודשבורד | `apps/web` |
 | חוקים, סוגים וגישה לנתונים | `packages/shared` |
+| כניסה וחשבון, החוקים | `packages/shared/src/auth.ts` |
+| מסכי כניסה וחשבון | `apps/mobile/src/app`, `apps/web/src/app/sign-in`, `apps/web/src/app/two-step` |
+| תבנית המייל עם הקוד | `supabase/templates` |
+| בדיקות מקצה לקצה מול Supabase מקומי | `e2e/stack` |
 | רכיבי מסך | `packages/ui` |
 | מיגרציות, נתוני דוגמה ובדיקות הרשאה | `supabase` |
 | בדיקות ב-GitHub | `.github/workflows/ci.yml` |
@@ -46,6 +53,10 @@ flowchart LR
 
 הפירוט המלא: [specs/05-database.md](specs/05-database.md).
 
+בכל פנייה המסד בודק גם שהסשן פתוח. יציאה סוגרת את הגישה מיד.
+
+**איך נעשים מנהל:** נכנסים באתר, מוסיפים אימות דו-שלבי, ואז בעל המסד מריץ `private.grant_admin`. אין דרך אחרת.
+
 ## מה קורה בלי מישהו שמפעיל
 
 - משתמש חדש מקבל שורה ב-`profiles` וב-`user_settings`.
@@ -57,5 +68,7 @@ flowchart LR
 | התחליף | במקום מה |
 |---|---|
 | נתונים בזיכרון (`memory-item-repository.ts`) | שרת, כשלא הוגדר Supabase |
+| משתמש לדוגמה וקוד קבוע (`memory-auth-service.ts`) | שרת כניסה ומייל, כשלא הוגדר Supabase |
+| Mailpit | שליחת מיילים אמיתית |
 | מסד בזיכרון (`supabase/tests/database.ts`) | Supabase, בבדיקות המהירות |
 | Supabase ב-Docker (`pnpm check:stack`) | פרויקט Supabase בענן |

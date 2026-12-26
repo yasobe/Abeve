@@ -78,6 +78,6 @@ describe('supabase repository', () => {
 });
 
 it('uses sample data only when no server is configured', async () => {
-  const repository = createItemRepository({ appEnv: 'development', supabase: null });
+  const repository = createItemRepository(null);
   expect(await repository.list()).toHaveLength(2);
 });

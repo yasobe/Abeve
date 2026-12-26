@@ -16,7 +16,7 @@
 2. לחץ **Merge pull request** ואז **Confirm merge**. בחר **Create a merge commit** ולא Squash, כי החבילות בנויות זו על זו.
 3. **חובה:** לחץ **Delete branch** מיד אחרי המיזוג. רק אז GitHub מעביר את הבקשה הבאה לענף הראשי.
 4. פתח את הבקשה של החבילה הבאה. מתחת לכותרת צריך להופיע `into claude/tick-futures-app`. **אם מופיע שם ענף אחר, אל תמזג.** לחץ **Edit** ליד הכותרת ובחר את `claude/tick-futures-app`.
-5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9).
+5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10).
 6. מבקשה 7 והלאה, ודא ש-**CI passed** ירוק. בבקשות הקודמות אין בדיקות ב-GitHub, כי הן נוספו רק בחבילה 4.
 
 בקשות 1, 2 ו-3 שייכות לפרויקטים אחרים. אל תמזג אותן כחלק מהמשימה הזאת.
@@ -87,6 +87,47 @@
 4. אם הרשימה נכונה, הרץ את אותה פקודה בלי `--dry-run`, והזן את הסיסמה.
 5. **אל תוסיף** `--include-seed`. זה טוען משתמשים לדוגמה.
 6. אמור ל-Claude אילו קבצים רצו, והוא ינעל אותם לשינויים.
+
+### 13. להגדיר את הכניסה בפרויקט Supabase
+
+**למה רק אתה:** ההגדרות יושבות בחשבון שלך.
+**בינתיים:** אותן הגדרות פעילות ב-Supabase המקומי, מהקובץ `supabase/config.jsonc`.
+**מתי:** אחרי משימה 12, בכל פרויקט (ניסוי וייצור).
+
+1. **Authentication**, ואז **Sign In / Providers**, ואז **Email**: ודא ש-**Confirm email** פעיל. ב-**Email OTP expiration** כתוב `600`, ובאורך הקוד `8`.
+2. **Authentication**, ואז **Emails**, ואז **Templates**: פתח את **Confirm sign up**, והדבק את התוכן של `supabase/templates/sign-in-code.html`. בנושא כתוב `קוד הכניסה שלך`. עשה אותו דבר ב-**Magic link or OTP**. שתי התבניות חייבות להיות זהות, כדי שהמייל לא יגלה אם יש כבר חשבון.
+3. **Authentication**, ואז **Rate Limits**: ודא שאימות קודים מוגבל ל-30 בחמש דקות.
+4. **Authentication**, ואז **URL Configuration**: ב-**Site URL** כתוב את כתובת האתר.
+5. **Authentication**, ואז **Multi-Factor**: ודא שאפליקציית אימות (TOTP) פעילה.
+6. שלח קוד לעצמך מהאפליקציה. אם הגיע קישור במקום קוד, חזור לשלב 2.
+
+שרת המייל המובנה של Supabase מיועד לניסיונות ושולח מעט מאוד מיילים בשעה ([מקור](https://supabase.com/docs/guides/auth/rate-limits)). לפני משתמשים אמיתיים צריך את משימה 7.
+
+### 14. להפוך את עצמך למנהל
+
+**למה רק אתה:** רק בעל המסד יכול, בכוונה.
+**בינתיים:** הדשבורד פתוח במחשב המקומי בלבד, כשלא מוגדר שרת.
+**מתי:** אחרי משימות 4 ו-13.
+
+1. התקן בטלפון אפליקציית אימות, למשל Google Authenticator.
+2. פתח את האתר שלך בכתובת `/sign-in` והיכנס עם המייל.
+3. במסך **אימות דו-שלבי** לחץ **הוספת אימות דו-שלבי**, סרוק את הקוד והקלד את המספר.
+4. ב-Supabase פתח **SQL Editor** והרץ, עם המייל שלך: `select private.grant_admin('name@example.com');`
+5. פתח `/dashboard`.
+
+החלפת טלפון או אפליקציית אימות מבטלת את הזכויות. חזור על שלבים 2 עד 4. להסרת מנהל: `select private.revoke_admin('name@example.com');`
+
+### 15. להפעיל כניסה עם Google או Apple (לא חובה)
+
+**למה רק אתה:** חשבונות, ובמקרה של Apple גם תשלום (משימה 6).
+**בינתיים:** הכפתורים לא מוצגים, והשרת מסרב. הכניסה במייל עובדת בלעדיהם.
+
+1. ב-Supabase פתח **Authentication**, ואז **Sign In / Providers**, ובחר **Google**. העתק את הכתובת שמופיעה תחת **Callback URL**.
+2. ב-[Google Cloud Console](https://console.cloud.google.com/auth/clients) צור **OAuth client** מסוג **Web application**, והדבק את הכתובת תחת **Authorized redirect URIs**.
+3. העתק את המזהה והסוד **ישירות** למסך של Supabase, והפעל את הספק. לא בצ'אט ולא בריפו.
+4. ב-**URL Configuration** הוסף ל-**Redirect URLs** את כתובת האפליקציה. Claude ייתן לך אותה אחרי שיהיה שם למוצר.
+5. ב-**SQL Editor** הרץ: `update public.feature_flags set enabled = true where key = 'sign_in_google';`
+6. ל-Apple אותו סדר, עם המתג `sign_in_apple`. צריך חשבון מפתחים בתשלום.
 
 ### 4. לפתוח חשבון Vercel ולחבר את הריפו
 

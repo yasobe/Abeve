@@ -9,6 +9,8 @@ const MOBILE_URL = 'http://localhost:3101';
 // Both servers run finished builds. `pnpm verify` builds first.
 export default defineConfig({
   testDir: './e2e',
+  // These need the real Supabase: playwright.stack.config.ts
+  testIgnore: 'stack/**',
   forbidOnly: Boolean(process.env['CI']),
   use: {
     ...devices['Pixel 7'],

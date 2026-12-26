@@ -24,10 +24,11 @@ One package only: `pnpm --filter @repo/shared test`.
 ## Structure
 
 - `apps/mobile`: Expo app. Screens are in `src/app` (Expo Router).
-- `apps/web`: Next.js website and dashboard. `/dashboard` is closed outside development until sign-in exists.
+- `apps/web`: Next.js website and dashboard. `/dashboard` answers 404 to anyone who is not an admin with two steps.
 - `packages/shared`: rules, types, environment checks and data access. No React, no platform code.
 - `packages/ui`: design tokens and components. `x.tsx` is for web, `x.native.tsx` is for mobile.
-- `supabase`: migrations, access rules and their tests.
+- `supabase`: migrations, access rules, mail templates and their tests.
+- `e2e`: tests in a real browser. `e2e/stack` needs the local Supabase and runs in `pnpm check:stack`.
 - `.github`: CI and dependency updates. `.githooks`: local checks before a commit and a push.
 - `docs/SYSTEM-MAP.md`: what exists and how the parts are connected. `docs/LESSONS.md`: mistakes not to repeat.
 - `docs/environments.md`: how development, staging and production are kept apart.
@@ -49,6 +50,7 @@ A business rule is written once in `packages/shared` and used by both apps.
 - Every table has row level security and explicit grants, and tests that another user is refused.
   A new table fails `supabase/tests/access.test.ts` until it is listed there.
 - Admin rights come only from `private.is_admin()`. Never check the role in an app and trust it.
+- A table with personal data has the "session is open" policy and is part of `export_my_data()`.
 - `EXPO_PUBLIC_*` and `NEXT_PUBLIC_*` values are visible to everyone. Never put a secret in them.
 - Check versions, limits and prices in official documentation. Never state them from memory.
 - After 3 failed attempts at one problem: write down what you tried and move to independent work.

@@ -7,6 +7,8 @@ export const colors = {
   textMuted: '#546173',
   noticeBackground: '#fff4d6',
   noticeText: '#5c4400',
+  accent: '#1f5fbf',
+  danger: '#b3261e',
 } as const;
 
 export const spacing = { small: 8, medium: 16, large: 24 } as const;

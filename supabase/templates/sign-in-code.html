@@ -1,0 +1,42 @@
+{{ $english := eq .Data.locale "en" }}<!doctype html>
+<html
+  lang="{{ if $english }}en{{ else }}he{{ end }}"
+  dir="{{ if $english }}ltr{{ else }}rtl{{ end }}"
+>
+  <body
+    style="
+      margin: 0;
+      padding: 24px;
+      background: #f6f7f9;
+      color: #16202e;
+      font-family: Arial, sans-serif;
+    "
+  >
+    <div
+      style="
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 24px;
+        background: #ffffff;
+        border-radius: 12px;
+      "
+    >
+      {{ if $english }}
+      <p>Your sign-in code:</p>
+      <p dir="ltr" style="font-size: 32px; font-weight: bold; letter-spacing: 4px">{{ .Token }}</p>
+      <p>The code works once, for 10 minutes. Never give it to anyone, not even to us.</p>
+      <p style="color: #546173">If you did not ask for it, ignore this message.</p>
+      {{ else }}
+      <p>קוד הכניסה שלך:</p>
+      <p
+        dir="ltr"
+        style="font-size: 32px; font-weight: bold; letter-spacing: 4px; text-align: right"
+      >
+        {{ .Token }}
+      </p>
+      <p>הקוד עובד פעם אחת, במשך 10 דקות. לא מוסרים אותו לאף אחד, גם לא לנו.</p>
+      <p style="color: #546173">אם לא ביקשת קוד, אפשר להתעלם מההודעה.</p>
+      {{ end }}
+    </div>
+  </body>
+</html>
