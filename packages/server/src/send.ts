@@ -5,12 +5,7 @@
 export type SendResult = { state: 'sent' } | { state: 'refused' | 'failed'; reason: string };
 
 /** Errors from before the connection was made, so nothing was sent. */
-const NOT_CONNECTED = new Set([
-  'ECONNREFUSED',
-  'ENOTFOUND',
-  'EAI_AGAIN',
-  'UND_ERR_CONNECT_TIMEOUT',
-]);
+const NOT_CONNECTED = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT'];
 
 export async function post(
   url: string,
@@ -26,8 +21,9 @@ export async function post(
       signal: AbortSignal.timeout(15_000),
     });
   } catch (error) {
-    const code = (error as { cause?: { code?: unknown } }).cause?.code;
-    if (typeof code !== 'string' || !NOT_CONNECTED.has(code)) throw error;
+    const { cause } = error as { cause?: { code?: unknown } };
+    const code = NOT_CONNECTED.find((known) => known === cause?.code);
+    if (code === undefined) throw error;
     return { result: { state: 'failed', reason: code }, body: null };
   }
   const text = await answer.text();

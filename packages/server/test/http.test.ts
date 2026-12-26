@@ -51,6 +51,12 @@ function event(body = BODY, { id = 'msg_1', secondsAgo = 0, ...changed }: EventO
     body: changed.sentBody ?? body,
   });
 }
+/** Signed as it is written, also when the id or the time makes no sense. */
+const sign = (message: { id: unknown; timestamp: unknown; body: string }, secret: string) => {
+  const key = Buffer.from(secret.replace('whsec_', ''), 'base64');
+  const text = `${String(message.id)}.${String(message.timestamp)}.${message.body}`;
+  return `v1,${createHmac('sha256', key).update(text).digest('base64')}`;
+};
 const receive = async (request: Request, source = 'example') => {
   const answer = await background.handleWebhook(request, source);
   return [answer.status, (await answer.json()) as unknown] as const;
@@ -110,6 +116,30 @@ describe('an event from outside', () => {
     expect(await jobsIn(db)).toEqual([]);
   });
 
+  it('says only what was wrong, and nothing keeps the answer', async () => {
+    const refused = async (request: Request, source?: string) =>
+      (await receive(request, source))[1];
+    expect(await refused(event(), 'unknown')).toEqual({ error: 'not found' });
+    expect(await refused(event('x'.repeat(256 * 1024 + 1)))).toEqual({ error: 'too large' });
+    expect(await refused(event(BODY, { signature: 'v1,A' }))).toEqual({
+      error: 'invalid signature',
+    });
+    expect(await refused(event('x'))).toEqual({ error: 'invalid event' });
+    expect(await (await run('')).json()).toEqual({ error: 'unauthorized' });
+    expect((await run('')).headers.get('cache-control')).toBe('no-store');
+    const withoutSecret = new Request('http://localhost/api/jobs/run', { method: 'POST' });
+    expect((await background.handleRun(withoutSecret)).status).toBe(401);
+  });
+
+  it('may be exactly as large as the limit, and may not be empty', async () => {
+    const start = '{"type":"a","b":"';
+    const largest = `${start}${'x'.repeat(256 * 1024 - start.length - 2)}"}`;
+    expect((await receive(event(largest)))[0]).toBe(200);
+    const { headers } = event('');
+    const empty = new Request('http://localhost', { method: 'POST', headers });
+    expect((await receive(empty))[0]).toBe(400);
+  });
+
   it('is not confirmed when it could not be saved, so the sender tries again', async () => {
     const broken = createBackground(config, {
       ...noConnections,
@@ -130,8 +160,57 @@ it('checks signatures like the official Standard Webhooks library', () => {
   };
   expect(isSignatureValid(message, secret, 1_700_000_000_000)).toBe(true);
   expect(isSignatureValid({ ...message, id: 'msg_2' }, secret, 1_700_000_000_000)).toBe(false);
+  // Five minutes, and not a second more.
+  expect(isSignatureValid(message, secret, 1_700_000_300_000)).toBe(true);
+  expect(isSignatureValid(message, secret, 1_700_000_301_000)).toBe(false);
   const replaced = { ...message, signature: `v1,AAAA ${message.signature}` };
   expect(isSignatureValid(replaced, secret, 1_700_000_000_000)).toBe(true);
+});
+
+describe('a signature that is right', () => {
+  const secret = `whsec_${Buffer.from('0123456789abcdef'.repeat(2)).toString('base64')}`;
+  const NOW = 1_700_000_000_000;
+  const good = { id: 'msg_1', timestamp: '1700000000', body: '{}' };
+  const check = (changed: Partial<Record<'id' | 'timestamp', string | null>>) => {
+    const message = { ...good, ...changed };
+    return isSignatureValid({ ...message, signature: sign(message, secret) }, secret, NOW);
+  };
+
+  it.each([
+    [{ id: null }],
+    [{ timestamp: null }],
+    [{ id: 'a b' }],
+    [{ id: ' a' }],
+    [{ id: 'a ' }],
+    [{ id: '' }],
+    [{ id: 'a'.repeat(201) }],
+    [{ timestamp: 'x1700000000' }],
+    [{ timestamp: '1700000000x' }],
+  ])('is still refused with %j', (changed) => {
+    expect(check(changed)).toBe(false);
+  });
+
+  it('is accepted with every id that is allowed', () => {
+    expect([check({}), check({ id: 'a.b:c-d_1' }), check({ id: 'a'.repeat(200) })]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it('is looked for in the first five, and must be there', () => {
+    const right = sign(good, secret);
+    const after = (wrong: number) => [...Array<string>(wrong).fill('v1,AAAA'), right].join(' ');
+    const valid = (signature: string | null) =>
+      isSignatureValid({ ...good, signature }, secret, NOW);
+    expect([valid(after(4)), valid(after(5)), valid(null)]).toEqual([true, false, false]);
+  });
+
+  it('is made with the whole secret, without the word before it', () => {
+    const strange = `whsec_AAAAwhsec_${'B'.repeat(32)}`;
+    const signature = sign(good, strange);
+    expect(isSignatureValid({ ...good, signature }, strange, NOW)).toBe(true);
+  });
 });
 
 describe('running the jobs', () => {
@@ -143,6 +222,24 @@ describe('running the jobs', () => {
       expect(onEvent).not.toHaveBeenCalled();
     },
   );
+
+  it('does something with every source that is known, also before anything is written for it', async () => {
+    const plain = createBackground(config, { ...noConnections, rpc });
+    expect((await plain.handleWebhook(event(), 'example')).status).toBe(200);
+    const request = new Request('http://localhost', {
+      ...{ method: 'POST', headers: { authorization: `Bearer ${config.cronSecret}` } },
+    });
+    expect(await (await plain.handleRun(request)).json()).toEqual({ done: 1, failed: 0 });
+  });
+
+  it('removes the old ones once a day', async () => {
+    await receive(event());
+    await run();
+    await db.exec(`update private.jobs set finished_at = now() - interval '31 days'`);
+    await db.exec(`update private.job_schedules set next_run_at = now()`);
+    await run();
+    expect((await jobsIn(db)).map(({ kind }) => kind)).toEqual(['jobs.cleanup']);
+  });
 
   it('includes the scheduled tasks', async () => {
     await db.exec(`update private.job_schedules set next_run_at = now()`);

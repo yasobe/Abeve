@@ -20,6 +20,14 @@ export default defineConfig({
   },
   projects: [
     { name: 'web', testMatch: 'web.spec.ts', use: { baseURL: WEB_URL } },
+    // Alone and after the others, so nothing else slows down what it measures.
+    {
+      name: 'performance',
+      testMatch: 'performance.spec.ts',
+      workers: 1,
+      dependencies: ['web', 'mobile app in a browser'],
+      use: { baseURL: WEB_URL },
+    },
     { name: 'mobile app in a browser', testMatch: 'mobile.spec.ts', use: { baseURL: MOBILE_URL } },
   ],
   webServer: [

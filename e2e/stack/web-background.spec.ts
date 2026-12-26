@@ -104,6 +104,9 @@ test('files are limited by type, size and owner, and leave with the account', as
   await callApi(`/storage/v1/object/user-files/${photo}`, { method: 'DELETE', token: alice.token });
   expect((await download(photo, bob.token)).status).toBe(200);
 
+  // The check would read the picture above instead of this one.
+  await refused(upload(bob, `${bob.id}/photo.png%3Fx`, Buffer.from('<p>'), 'image/png'));
+
   // A page that says it is a picture gets in, and is removed when its content is checked.
   const disguised = `${bob.id}/disguised.png`;
   expect((await upload(bob, disguised, Buffer.from('<script>'), 'image/png')).status).toBe(200);
@@ -115,6 +118,56 @@ test('files are limited by type, size and owner, and leave with the account', as
   await runJobs();
   expect(
     await asOwner('select name from storage.objects where name like $1', [`${bob.id}/%`]),
+  ).toEqual([]);
+});
+
+test('nobody stores more than the limit, also with many uploads at once and without the app', async () => {
+  const user = await signInByApi();
+  const fill = (from: number, to: number, size: number) =>
+    asOwner(
+      `insert into storage.objects (bucket_id, name, metadata)
+       select 'user-files', $1 || '/' || n || '.png', jsonb_build_object('size', $4::bigint)
+       from generate_series($2::int, $3::int) n`,
+      [user.id, from, to, size],
+    );
+  const stored = async () =>
+    (await callApi('/rest/v1/rpc/my_file_use', { method: 'POST', token: user.token })).body;
+
+  await fill(1, 98, 1);
+  const answers = await Promise.all(
+    Array.from({ length: 6 }, (_, n) =>
+      upload(user, `${user.id}/together-${n}.png`, PNG, 'image/png'),
+    ),
+  );
+  expect(answers.filter(({ ok }) => ok)).toHaveLength(2);
+  expect(await stored()).toEqual({ files: 100, bytes: 98 + 2 * PNG.byteLength });
+  const refused = await upload(user, `${user.id}/one-more.png`, PNG, 'image/png');
+  expect(refused.status).toBeGreaterThanOrEqual(400);
+  expect(await refused.json()).toMatchObject({ statusCode: '403' });
+
+  // The size is known only after the content arrived. A file that has no room does not stay.
+  const other = await signInByApi();
+  await asOwner(
+    `insert into storage.objects (bucket_id, name, metadata)
+     values ('user-files', $1 || '/large.png', jsonb_build_object('size', 100 * 1024 * 1024 - 10))`,
+    [other.id],
+  );
+  const path = `${other.id}/no-room.png`;
+  expect((await upload(other, path, PNG, 'image/png')).status).toBeGreaterThanOrEqual(400);
+  expect(await asOwner('select 1 from storage.objects where name = $1', [path])).toEqual([]);
+  expect((await upload(other, path, PNG.subarray(0, 10), 'image/png')).status).toBe(200);
+  // The rows above have no content, so there is nothing to check in them, and they must not stay.
+  await asOwner(`delete from private.jobs where kind = 'files.check' and user_id = any ($1)`, [
+    [user.id, other.id],
+  ]);
+  for (const { token } of [user, other]) {
+    await callApi('/rest/v1/rpc/delete_my_account', { method: 'POST', token });
+  }
+  await runJobs();
+  expect(
+    await asOwner(`select 1 from storage.objects where split_part(name, '/', 1) = any ($1)`, [
+      [user.id, other.id],
+    ]),
   ).toEqual([]);
 });
 

@@ -53,6 +53,32 @@ test('a visitor changes the language, and it stays on every page', async ({ page
   await expectAccessible(page, { name: 'web-not-found' });
 });
 
+for (const locale of ['he', 'en'] as const) {
+  test(`the documents are open to everyone and say that they are drafts, ${locale}`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([{ name: 'locale', value: locale, url: baseURL ?? '' }]);
+    const documents = [
+      ['/privacy', 'web-privacy', 'מדיניות פרטיות', 'Privacy policy'],
+      ['/terms', 'web-terms', 'תנאי שימוש', 'Terms of use'],
+      ['/delete-account', 'web-deletion', 'מחיקת חשבון', 'Delete your account'],
+    ] as const;
+    await page.goto('/');
+    for (const [path, name, hebrew, english] of documents) {
+      const title = locale === 'he' ? hebrew : english;
+      await page.getByRole('link', { name: title, exact: true }).click();
+      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      expect(new URL(page.url()).pathname).toBe(path);
+      await expect(page.getByRole('note')).toContainText(locale === 'he' ? 'טיוטה' : 'Draft');
+      // A search must not show a text that no lawyer approved.
+      await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
+      await expectAccessible(page, { name });
+    }
+  });
+}
+
 test('a language that does not exist changes nothing', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'locale', value: '"><script>', url: baseURL ?? '' }]);
   await page.goto('/');

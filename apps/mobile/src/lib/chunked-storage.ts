@@ -49,6 +49,9 @@ export function createChunkedStorage(store: SecureStore) {
   };
 }
 
+/** How the key of every draft of an item starts. After it comes the person. */
+export const ITEM_DRAFTS = 'draft-item.';
+
 export interface TextStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;

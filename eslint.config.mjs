@@ -14,6 +14,7 @@ export default tseslint.config(
       '**/.next/**',
       '**/.expo/**',
       '**/dist/**',
+      '**/.stryker-tmp/**',
       '**/next-env.d.ts',
       '**/expo-env.d.ts',
       '**/playwright-report/**',

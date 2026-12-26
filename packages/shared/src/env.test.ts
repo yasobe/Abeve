@@ -32,17 +32,40 @@ describe('loadConfig', () => {
   });
 
   it.each([undefined, '', 'prod'])('rejects the environment name %j', (appEnv) => {
-    expect(() => load({ appEnv })).toThrow('TEST_APP_ENV must be one of');
+    expect(() => load({ appEnv })).toThrow(
+      'TEST_APP_ENV must be one of: development, staging, production',
+    );
   });
+
+  it('checks an unknown environment like production', () => {
+    expect(() =>
+      load({ supabaseUrl: 'http://example.supabase.co', supabasePublishableKey: KEY_OK }),
+    ).toThrow('must use https in production');
+  });
+
+  it.each(['http://127.0.0.1:54321', ' http://192.168.1.5:54321 '])(
+    'accepts %j in development, without the spaces',
+    (supabaseUrl) => {
+      const config = load({
+        ...{ appEnv: 'development', supabaseUrl, supabasePublishableKey: ` ${KEY_OK} ` },
+      });
+      expect(config.supabase).toEqual({ url: supabaseUrl.trim(), publishableKey: KEY_OK });
+    },
+  );
 
   it('rejects a half-configured server in development', () => {
     expect(() => load({ appEnv: 'development', supabaseUrl: URL_OK })).toThrow('KEY is missing');
+    expect(() => load({ appEnv: 'development', supabasePublishableKey: KEY_OK })).toThrow(
+      'URL is missing',
+    );
   });
 
   it.each([
     ['http://example.supabase.co', 'must use https'],
     ['https://localhost:54321', 'must not point to this computer'],
     ['http://127.0.0.1:54321', 'must not point to this computer'],
+    ['https://[::1]:54321', 'must not point to this computer'],
+    ['ftp://example.supabase.co', 'must be an http(s) URL'],
     ['not a url', 'is not a valid URL'],
   ])('rejects %s in production', (supabaseUrl, message) => {
     expect(() =>

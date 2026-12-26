@@ -1,4 +1,6 @@
 export * from './admin';
+export { fitsSetting, isStoreUrl, isVersion } from './app-settings';
+export { gateFor, isOlder, loadAppStatus, OPEN, type AppGate, type AppStatus } from './app-status';
 export * from './auth';
 export type { Database } from './database.types';
 export { loadConfig, type AppConfig, type AppEnv, type RawEnv } from './env';
@@ -11,6 +13,7 @@ export {
 export * from './drafts';
 export * from './i18n';
 export { ITEM_TITLE_MAX, itemSchema, newItemSchema, type Item, type NewItem } from './item';
+export * from './legal';
 export type { ItemRepository } from './item-repository';
 export * from './preferences';
 export * from './return-path';
@@ -28,14 +31,19 @@ export { createSupabaseAuthService, type SignInPage } from './supabase-auth-serv
 export { createServices, type Platform, type Services } from './create-services';
 export {
   checkFile,
+  checkRoom,
   createSupabaseFileStore,
   detectFileType,
   FILE_BUCKET,
+  fileProblemKey,
   FileProblemError,
   MAX_FILE_BYTES,
+  MAX_FILES,
+  MAX_TOTAL_BYTES,
   type FileProblem,
   type FileStore,
   type FileType,
+  type FileUse,
 } from './files';
 export {
   createNotificationService,

@@ -143,6 +143,8 @@ test('usage is measured only after a yes, and a no takes it back', async ({ page
 
 for (const language of ['עברית', 'English']) {
   test(`every screen can be used by everyone, ${language}`, async ({ page }) => {
+    // Many screens, each in two colors.
+    test.slow();
     const isHebrew = language === 'עברית';
     const say = (hebrew: string, english: string) => (isHebrew ? hebrew : english);
     await page.goto('/');
@@ -181,6 +183,20 @@ for (const language of ['עברית', 'English']) {
     await button(page, say('שליחת קוד', 'Send code')).click();
     await expect(page.getByLabel(say('הקוד', 'Code'), { exact: true })).toBeVisible();
     await expectAccessible(page, { name: 'app-sign-in-code' });
+
+    // Before sign-in too, because the stores ask for it.
+    await button(page, say('כתובת אחרת', 'Use another address')).click();
+    for (const [name, picture] of [
+      [say('מדיניות פרטיות', 'Privacy policy'), 'app-privacy'],
+      [say('תנאי שימוש', 'Terms of use'), 'app-terms'],
+    ] as const) {
+      await button(page, name).click();
+      await expect(title(page, name)).toBeVisible();
+      await expect(page.getByText(say('טיוטה', 'Draft'))).toBeVisible();
+      await expectAccessible(page, { name: picture });
+      await button(page, say('חזרה', 'Back')).click();
+      await expect(page.getByLabel(say('כתובת מייל', 'Email address'))).toBeVisible();
+    }
 
     // The local server has no page for a wrong address. test/navigation.test.tsx opens a real one.
     await page.goto('/+not-found');

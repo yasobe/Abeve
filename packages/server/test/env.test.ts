@@ -32,6 +32,33 @@ describe('the settings of the server', () => {
     });
   });
 
+  it('keep what was given, without the spaces around it', () => {
+    const webhook = `whsec_${randomBytes(24).toString('base64')}`;
+    const values = { WEBHOOK_SECRET_EXAMPLE: ` ${webhook} `, EXPO_ACCESS_TOKEN: 'token' };
+    expect(load({ ...values, PUSH_PROVIDER: 'expo' })).toEqual({
+      supabase: { url: supabase.url, secretKey: secret },
+      cronSecret: env.CRON_SECRET,
+      webhookSecrets: { example: webhook },
+      email: null,
+      push: { provider: 'expo', accessToken: 'token' },
+      localMailUrl: 'http://127.0.0.1:54324',
+    });
+    expect(load({ LOCAL_MAIL_URL: 'http://localhost:1025' })?.localMailUrl).toBe(
+      'http://localhost:1025',
+    );
+    const shortest = 'x'.repeat(32);
+    expect(load({ CRON_SECRET: shortest })?.cronSecret).toBe(shortest);
+    expect(load({ EMAIL_PROVIDER: 'off', PUSH_PROVIDER: 'off' }, 'development')).toMatchObject({
+      ...{ email: null, push: null },
+    });
+  });
+
+  it('report every problem at once', () => {
+    expect(() => load({ CRON_SECRET: 'x'.repeat(31), EMAIL_PROVIDER: 'other' })).toThrow(
+      /\n- CRON_SECRET must have at least 32 characters\n- EMAIL_PROVIDER must be resend or off$/,
+    );
+  });
+
   it.each([
     [{ SUPABASE_SECRET_KEY: 'sb_publishable_x' }, 'SUPABASE_SECRET_KEY'],
     [{ CRON_SECRET: 'short' }, 'CRON_SECRET'],
@@ -39,6 +66,13 @@ describe('the settings of the server', () => {
     [{ EMAIL_PROVIDER: 'local' }, 'EMAIL_PROVIDER=local'],
     [{ PUSH_PROVIDER: 'local' }, 'PUSH_PROVIDER=local'],
     [{ EMAIL_PROVIDER: 'resend' }, 'RESEND_API_KEY is missing'],
+    [{ EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'key' }, 'EMAIL_FROM is missing'],
+    [{ PUSH_PROVIDER: 'other' }, 'PUSH_PROVIDER must be expo or off'],
+    [{ WEBHOOK_SECRET_EXAMPLE: `x whsec_${'A'.repeat(32)}` }, 'must be whsec_ and at least'],
+    [{ WEBHOOK_SECRET_EXAMPLE: `whsec_${'A'.repeat(32)} x` }, 'must be whsec_ and at least'],
+    [{ WEBHOOK_SECRET_EXAMPLE: `whsec_${'A'.repeat(32)}===` }, 'must be whsec_ and at least'],
+    [{ LOCAL_MAIL_URL: 'x http://127.0.0.1:1' }, 'LOCAL_MAIL_URL must point to this computer'],
+    [{ LOCAL_MAIL_URL: 'http://127.0.0.1:1.example.com' }, 'LOCAL_MAIL_URL'],
     [{ LOCAL_MAIL_URL: 'https://mail.example.com' }, 'LOCAL_MAIL_URL'],
   ])('refuse a wrong value without printing it: %j', (extra, problem) => {
     expect(() => load(extra)).toThrow(problem);

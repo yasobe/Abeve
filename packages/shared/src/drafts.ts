@@ -8,6 +8,7 @@ const reader =
   <Draft>(schema: z.ZodType<Draft>, empty: Draft) =>
   (stored: string | null): Draft => {
     try {
+      // Stryker disable next-line StringLiteral: every text that is not JSON gives the empty draft
       return schema.parse(JSON.parse(stored ?? ''));
     } catch {
       return empty;

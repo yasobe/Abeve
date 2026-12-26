@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { Database } from './database.types';
 import type { TelemetrySwitches } from './telemetry';
 
-const ALL_OFF = { sign_in_google: false, sign_in_apple: false };
-export type PublicFlags = typeof ALL_OFF;
+const PUBLIC_FLAGS = ['sign_in_google', 'sign_in_apple'] as const;
+export type PublicFlags = Record<(typeof PUBLIC_FLAGS)[number], boolean>;
 
 export interface FeatureFlags {
   /** Never fails: without a clear "on" from the server, a capability stays off. */
@@ -16,7 +16,7 @@ const rowsSchema = z.array(z.object({ key: z.string(), enabled: z.boolean() }));
 /** The switches that are on. An empty list also when there is no server, or no clear answer. */
 async function readOn(
   client: SupabaseClient<Database> | null,
-  keys: string[],
+  keys: readonly string[],
 ): Promise<ReadonlySet<string>> {
   if (client === null) return new Set();
   try {
@@ -43,7 +43,7 @@ async function readOn(
 export function createFeatureFlags(client: SupabaseClient<Database> | null): FeatureFlags {
   return {
     load: async () => {
-      const on = await readOn(client, Object.keys(ALL_OFF));
+      const on = await readOn(client, PUBLIC_FLAGS);
       return {
         sign_in_google: on.has('sign_in_google'),
         sign_in_apple: on.has('sign_in_apple'),

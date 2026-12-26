@@ -1,5 +1,9 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { readItemDraft, readSignInDraft, waitsForCode } from './drafts';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 it.each([null, '', '{', '[]', '{"title":1}', '{"id":"x","title":"a"}'])(
   'starts empty with %j',
@@ -15,6 +19,7 @@ it('returns exactly what was typed', () => {
 });
 
 it('forgets an address that was left at sign-in, for the next person on the device', () => {
+  vi.useFakeTimers();
   const typed = (minutesAgo: number) => ({
     email: 'a@example.com',
     typedAt: Date.now() - minutesAgo * 60_000,
@@ -23,11 +28,13 @@ it('forgets an address that was left at sign-in, for the next person on the devi
   const recent = typed(9);
   expect(readSignInDraft(JSON.stringify(recent))).toEqual(recent);
   expect(readSignInDraft(JSON.stringify(typed(10))).email).toBe('');
+  expect(readSignInDraft(JSON.stringify({ ...recent, sent: {} })).email).toBe('');
 });
 
 it('waits for a code only while it can still work', () => {
-  const draft = { email: 'a@example.com', typedAt: 1000, sent: { to: 'a@example.com', at: 1000 } };
-  expect(waitsForCode(draft, 1000 + 9 * 60_000)).toBe(true);
-  expect(waitsForCode(draft, 1000 + 10 * 60_000)).toBe(false);
-  expect(waitsForCode({ ...draft, sent: null }, 1000)).toBe(false);
+  const at = 60 * 60_000;
+  const draft = { email: 'a@example.com', typedAt: at, sent: { to: 'a@example.com', at } };
+  expect(waitsForCode(draft, at + 9 * 60_000)).toBe(true);
+  expect(waitsForCode(draft, at + 10 * 60_000)).toBe(false);
+  expect(waitsForCode({ ...draft, sent: null }, at)).toBe(false);
 });

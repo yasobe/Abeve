@@ -12,9 +12,10 @@ export interface FileStorage {
 }
 
 export function createFileStorage(url: string, secretKey: string): FileStorage {
-  const client = createClient(url, secretKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  // Nobody signs in here, so there is no session to keep or renew.
+  // Stryker disable next-line all: without a session these change nothing that a test can see
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  const client = createClient(url, secretKey, options);
   const bucket = client.storage.from(FILE_BUCKET);
   return {
     read: async (path) => {
@@ -25,6 +26,7 @@ export function createFileStorage(url: string, secretKey: string): FileStorage {
       return { bytes: new Uint8Array(await data.arrayBuffer()), type: data.type };
     },
     list: async (folder) => {
+      // Stryker disable next-line ObjectLiteral: 100 is also what the library asks for by itself
       const { data, error } = await bucket.list(folder, { limit: 100 });
       if (error) throw new Error(`Could not list files: ${error.message}`);
       return data.map(({ name }) => name);

@@ -14,11 +14,11 @@
 
 **למה PGlite ולא `supabase test db`:** הפקודה הרשמית משתמשת ב-pgTAP ורצה מול המסד המקומי של Supabase, שדורש Docker ([תיעוד](https://supabase.com/docs/guides/local-development/cli/testing-and-linting) [מקור]). ‏PGlite רץ מכל מחשב אחרי התקנה רגילה. **המגבלה:** הוא מדמה את הטבלאות והתפקידים של Supabase, ולכן אינו תחליף לניסוי מול פרויקט אמיתי לפני ייצור.
 
-**דרישות Node:** ‏Vitest 5 דורש לפחות 22.12 ([הכרזה](https://vitest.dev/blog/vitest-5.html) [חיפוש]). ‏Testing Library ו-React Native דורשים 22.13 ([npm](https://www.npmjs.com/package/react-native)). לכן הריפו דורש 22.13 ומעלה.
+**דרישות Node:** ‏Vitest 5 דורש לפחות 22.12 ([הכרזה](https://vitest.dev/blog/vitest-5.html) [מקור 26.12]). ‏Testing Library ו-React Native דורשים 22.13 ([npm](https://www.npmjs.com/package/react-native)). לכן הריפו דורש 22.13 ומעלה.
 
 ## מה נדחה בכוונה
 
-**Maestro** (בדיקות על טלפון אמיתי או אמולטור). הכלי עצמו חינמי. הענן עולה 250 לחודש למכשיר ([Pricing](https://maestro.dev/pricing), 2026-12-25 [חיפוש]). נוסיף כשיהיה מסך אמיתי שכדאי להגן עליו.
+**Maestro** (בדיקות על טלפון אמיתי או אמולטור). הכלי עצמו חינמי. הענן עולה 250 לחודש למכשיר ([Pricing](https://maestro.dev/pricing), 2026-12-26 [חיפוש]). נוסיף כשיהיה מסך אמיתי שכדאי להגן עליו.
 
 ## חלופות
 

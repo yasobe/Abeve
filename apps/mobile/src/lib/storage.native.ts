@@ -14,3 +14,6 @@ export const secureStorage = createChunkedStorage({
 
 /** Preferences and drafts. A draft is private, so it is kept like the session. */
 export const storage: TextStorage = inOrder(secureStorage);
+
+/** Nothing to do on a phone: it has one owner, and a draft is locked in it like the session. */
+export const forgetDraftsOfGuests = (): void => undefined;

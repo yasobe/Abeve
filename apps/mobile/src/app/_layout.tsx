@@ -8,11 +8,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import '@/lib/env';
 // Before the screens, so a problem in one of them is also reported.
 import '@/lib/telemetry';
+import { AppGate } from '@/app-gate';
 import { useAccountLocale } from '@/account-locale';
 import { ConnectionProvider, OfflineBanner } from '@/connection';
-import { applyLocale, applyTheme, onAppActive, onConnectionChange } from '@/lib/platform';
+import {
+  appVersion,
+  applyLocale,
+  applyTheme,
+  onAppActive,
+  onConnectionChange,
+  updaterFor,
+} from '@/lib/platform';
 import { preferences } from '@/lib/preferences-store';
 import { services } from '@/lib/services';
+import { forgetDraftsOfGuests } from '@/lib/storage';
 import { PreferencesProvider, usePreferences } from '@/preferences';
 import { SessionProvider, useSession } from '@/session';
 
@@ -29,16 +38,23 @@ function Screens() {
         <View style={styles.banner}>
           <OfflineBanner />
         </View>
-        {session.status === 'loading' ? (
-          <Loading label={t('status.loading')} />
-        ) : (
-          <Stack
-            screenOptions={{
-              contentStyle: { backgroundColor: colors.background },
-              headerShown: false,
-            }}
-          />
-        )}
+        <AppGate
+          loadStatus={services.loadAppStatus}
+          onAppActive={onAppActive}
+          updaterFor={updaterFor}
+          version={appVersion}
+        >
+          {session.status === 'loading' ? (
+            <Loading label={t('status.loading')} />
+          ) : (
+            <Stack
+              screenOptions={{
+                contentStyle: { backgroundColor: colors.background },
+                headerShown: false,
+              }}
+            />
+          )}
+        </AppGate>
       </SafeAreaView>
     </LocaleProvider>
   );
@@ -52,6 +68,7 @@ export default function RootLayout() {
           auth={services.auth}
           notifications={services.notifications}
           onAppActive={onAppActive}
+          onGuest={forgetDraftsOfGuests}
           setActive={services.setActive}
         >
           <Screens />

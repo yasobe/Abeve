@@ -76,6 +76,12 @@ test('signing out everywhere closes the other device at once', async ({
   await signIn(other, email, 2);
   await expect(other.getByText('סודי')).toBeVisible();
   const { token } = await sessionOf(other);
+  // Something that was typed there and not saved. Someone else may use that browser next.
+  const drafts = () =>
+    other.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('draft-item')));
+  await button(other, 'Item חדש').click();
+  await other.getByLabel('שם', { exact: true }).fill('לא נשמר');
+  await expect.poll(drafts).toHaveLength(1);
 
   await openSettings(page);
   await button(page, 'יציאה מכל המכשירים').click();
@@ -87,6 +93,7 @@ test('signing out everywhere closes the other device at once', async ({
   );
   await other.reload();
   await expect(other.getByLabel('כתובת מייל')).toBeVisible();
+  expect(await drafts()).toEqual([]);
   await context.close();
 });
 

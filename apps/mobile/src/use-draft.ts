@@ -1,13 +1,13 @@
 import { reportProblem } from '@repo/shared';
 import { useCallback, useEffect, useState } from 'react';
-import type { TextStorage } from './lib/chunked-storage';
+import { ITEM_DRAFTS, type TextStorage } from './lib/chunked-storage';
 
 const report = (error: unknown) => {
   reportProblem('Keeping what was typed failed', error);
 };
 
 /** Every device key that holds a draft of one person. Signing out removes it. */
-export const itemDraftKey = (userId: string) => `draft-item.${userId}`;
+export const itemDraftKey = (userId: string) => `${ITEM_DRAFTS}${userId}`;
 
 /**
  * Text that stays on the device while it is typed, so closing the app does not lose it.

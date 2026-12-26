@@ -1,9 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 import type { Database } from './database.types';
 
-/** The same limits are in the database, in the bucket `user-files`. Here they save a useless upload. */
+/**
+ * The same limits are in the database: in the bucket `user-files`, and in private.limit_files() for
+ * everything that one person stores together. Here they save a useless upload.
+ */
 export const FILE_BUCKET = 'user-files';
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_FILES = 100;
+export const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 
 const EXTENSIONS = {
   'image/jpeg': 'jpg',
@@ -26,7 +32,20 @@ export function detectFileType(bytes: Uint8Array): FileType | null {
   return null;
 }
 
-export type FileProblem = 'too_large' | 'type_not_allowed' | 'type_does_not_match';
+export type FileProblem =
+  'too_large' | 'type_not_allowed' | 'type_does_not_match' | 'too_many_files' | 'storage_full';
+
+const useSchema = z.object({ files: z.number(), bytes: z.number() });
+export type FileUse = z.infer<typeof useSchema>;
+
+/** Whether one more file of this size has a place. `null` when it does. */
+export function checkRoom({ files, bytes }: FileUse, size: number): FileProblem | null {
+  if (files >= MAX_FILES) return 'too_many_files';
+  return bytes + size > MAX_TOTAL_BYTES ? 'storage_full' : null;
+}
+
+/** What to say about a file that was not accepted. */
+export const fileProblemKey = (problem: FileProblem) => `files.${problem}` as const;
 
 /** `null` when the file is fine. */
 export function checkFile(bytes: Uint8Array, declaredType?: string): FileProblem | null {
@@ -61,19 +80,30 @@ export function createSupabaseFileStore(client: SupabaseClient<Database>): FileS
     if (id === undefined) throw new Error('Not signed in');
     return id;
   };
+  const roomFor = async (size: number) => {
+    const { data, error } = await client.rpc('my_file_use');
+    if (error) throw new Error('Could not read how much is stored', { cause: error });
+    return checkRoom(useSchema.parse(data), size);
+  };
   return {
     add: async (bytes) => {
       const problem = checkFile(bytes);
-      const type = detectFileType(bytes);
-      if (problem !== null || type === null) {
-        throw new FileProblemError(problem ?? 'type_not_allowed');
-      }
+      if (problem !== null) throw new FileProblemError(problem);
+      // Never null here: checkFile refuses a type that is not known.
+      const type = detectFileType(bytes) as FileType;
+      const full = await roomFor(bytes.byteLength);
+      if (full !== null) throw new FileProblemError(full);
       // The name that the person gave stays with them. It may hold private details.
       const name = `${crypto.randomUUID()}.${EXTENSIONS[type]}`;
       const { error } = await bucket.upload(`${await folder()}/${name}`, bytes, {
         contentType: type,
       });
-      if (error) throw new Error('Could not upload the file', { cause: error });
+      if (error) {
+        // Another device may have used the last place meanwhile, and then the server refuses.
+        const reason = await roomFor(bytes.byteLength).catch(() => null);
+        if (reason !== null) throw new FileProblemError(reason);
+        throw new Error('Could not upload the file', { cause: error });
+      }
       return name;
     },
     list: async () => {

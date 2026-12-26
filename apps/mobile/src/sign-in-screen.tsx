@@ -10,6 +10,7 @@ import {
 } from '@repo/shared';
 import { AppText, Button, Field, Loading, Message } from '@repo/ui/native';
 import { useEffect, useState } from 'react';
+import { LegalLinks } from './legal-screen';
 import type { TextStorage } from './lib/chunked-storage';
 import { LanguageButtons, Page } from './page';
 import { usePreferences } from './preferences';
@@ -92,6 +93,7 @@ export function SignInScreen({ auth, flags, isSampleData, storage }: SignInScree
             onPress={() => void run(() => auth.signInWith('apple'))}
           />
         )}
+        <LegalLinks />
         <LanguageButtons />
       </Page>
     );

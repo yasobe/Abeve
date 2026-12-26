@@ -16,7 +16,7 @@
 2. לחץ **Merge pull request** ואז **Confirm merge**. בחר **Create a merge commit** ולא Squash, כי החבילות בנויות זו על זו.
 3. **חובה:** לחץ **Delete branch** מיד אחרי המיזוג. רק אז GitHub מעביר את הבקשה הבאה לענף הראשי.
 4. פתח את הבקשה של החבילה הבאה. מתחת לכותרת צריך להופיע `into claude/tick-futures-app`. **אם מופיע שם ענף אחר, אל תמזג.** לחץ **Edit** ליד הכותרת ובחר את `claude/tick-futures-app`.
-5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11), [בקשה 12](https://github.com/yasobe/Abeve/pull/12), [בקשה 14](https://github.com/yasobe/Abeve/pull/14).
+5. חזור על זה לפי הסדר: [בקשה 5](https://github.com/yasobe/Abeve/pull/5), [בקשה 6](https://github.com/yasobe/Abeve/pull/6), [בקשה 7](https://github.com/yasobe/Abeve/pull/7), [בקשה 9](https://github.com/yasobe/Abeve/pull/9), [בקשה 10](https://github.com/yasobe/Abeve/pull/10), [בקשה 11](https://github.com/yasobe/Abeve/pull/11), [בקשה 12](https://github.com/yasobe/Abeve/pull/12), [בקשה 14](https://github.com/yasobe/Abeve/pull/14), [בקשה 15](https://github.com/yasobe/Abeve/pull/15).
 6. מבקשה 7 והלאה, ודא ש-**CI passed** ירוק. בבקשות הקודמות אין בדיקות ב-GitHub, כי הן נוספו רק בחבילה 4.
 
 בקשות 1, 2 ו-3 שייכות לפרויקטים אחרים. אל תמזג אותן כחלק מהמשימה הזאת.
@@ -83,10 +83,10 @@
 
 1. פתח טרמינל בתיקיית הפרויקט והרץ `pnpm --filter @repo/db exec supabase login`. ייפתח דפדפן, אשר בו.
 2. הרץ `pnpm --filter @repo/db exec supabase link` ובחר את הפרויקט שמסתיים ב-`-staging`.
-3. הרץ `pnpm --filter @repo/db exec supabase db push --dry-run`. מוצגת רשימת הקבצים, ושום דבר לא משתנה.
-4. אם הרשימה נכונה, הרץ את אותה פקודה בלי `--dry-run`, והזן את הסיסמה.
+3. הרץ `pnpm --filter @repo/db exec supabase db push --remote --dry-run`. מוצגת רשימת הקבצים, ושום דבר לא משתנה.
+4. אם הרשימה נכונה, **אל תשמיט את `--remote`:** בלעדיו הפקודה פועלת על המסד שבמחשב. הרץ את אותה פקודה בלי `--dry-run`, והזן את הסיסמה.
 5. **אל תוסיף** `--include-seed`. זה טוען משתמשים לדוגמה.
-   אם כבר יש במסד נתונים שחשובים לך: לפני שלב 4 הרץ `pnpm --filter @repo/db exec supabase db dump --data-only -f backup.sql`, ושמור את הקובץ מחוץ לתיקיית הפרויקט. בייצור ודא קודם ב-**Database**, ואז **Backups**, שיש גיבוי מהיום. חזרה אחורה היא שחזור של הגיבוי הזה.
+   אם כבר יש במסד נתונים שחשובים לך: לפני שלב 4 הרץ `pnpm --filter @repo/db exec supabase db dump --remote --data-only -f ~/backup.sql`. הקובץ סודי, ולכן הוא מחוץ לתיקיית הפרויקט. גיבוי מלא: [backup.md](backup.md). בייצור ודא קודם ב-**Database**, ואז **Backups**, שיש גיבוי מהיום. חזרה אחורה היא שחזור של הגיבוי הזה.
 6. אמור ל-Claude אילו קבצים רצו, והוא ינעל אותם לשינויים.
 
 ### 13. להגדיר את הכניסה בפרויקט Supabase
@@ -209,7 +209,7 @@
 **למה רק אתה:** תשלום.
 **בינתיים:** Expo Go, דפדפן, או קובץ APK באנדרואיד.
 
-**עכשיו אין מה לעשות.** חוזרים לכאן כשיש גרסה שרוצים לפרסם. המחירים: [מסמך 06](decisions/06-build.md).
+**עכשיו אין מה לעשות.** חוזרים לכאן כשיש גרסה שרוצים לפרסם. הרשימה המלאה, שלב אחרי שלב: [store-checklist.md](store-checklist.md). המחירים: [מסמך 06](decisions/06-build.md).
 
 **Google Play, ‏25 דולר פעם אחת:**
 
@@ -240,7 +240,7 @@
 
 **Sentry, לתקלות:**
 
-1. ב-[sentry.io](https://sentry.io) הירשם ובחר אזור אחסון **European Union** [חיפוש].
+1. ב-[sentry.io](https://sentry.io) הירשם ובחר אזור אחסון **European Union**. אי אפשר לשנות אחר כך ([מקור](https://docs.sentry.io/organization/data-storage-location/)).
 2. צור שני פרויקטים: אחד React Native ואחד Next.js. אין צורך להתקין שום דבר ממה שהאתר מציע.
 3. בכל פרויקט, בהגדרות **Security & Privacy**, הפעל **Prevent Storing of IP Addresses** [חיפוש].
 4. בכל פרויקט, תחת **Client Keys (DSN)**, העתק את ה-DSN. הוא לא סוד: הוא רק מאפשר לשלוח.
@@ -262,11 +262,53 @@
 
 כיבוי המתג עוצר את השליחה. באפליקציה פתוחה זה קורה בתוך כדקה, ובאתר פתוח בטעינה הבאה של העמוד.
 
+### 19. להשלים את המסמכים המשפטיים, עם עורך דין
+
+**למה רק אתה:** התחייבות משפטית בשמך. Claude כתב טיוטה לפי מה שהמערכת באמת שומרת, והוא לא עורך דין.
+**בינתיים:** שלושת העמודים מוצגים עם הסימון "טיוטה, דורש עורך דין", ומנועי חיפוש מתבקשים לא להציג אותם.
+**עלות:** לפי הצעת מחיר של עורך הדין.
+**מתי:** אחרי משימה 2, ולפני שליחה לחנות.
+
+1. הרץ `pnpm dev` ופתח `/privacy`, ‏`/terms` ו-`/delete-account` באתר.
+2. שלח לעורך הדין את שלושת הטקסטים ואת [store-privacy.md](store-privacy.md).
+3. שאל אותו: מה הגיל המינימלי, איזה דין חל, כמה זמן יש לטפל בבקשת מחיקה, כמה זמן מותר לשמור גיבוי, והאם צריך לרשום את המאגר.
+4. אסוף את כל מה שכתוב בסוגריים מרובעים: שם בעל השירות, מייל לפניות, שמות הספקים והמיקום שלהם.
+5. שלח ל-Claude את הנוסח הסופי. הוא יעדכן את שתי השפות ויסיר את הסימון. **הריפו ציבורי:** השם והמייל שתיתן יהיו גלויים לכולם, ולכן השתמש במייל ייעודי.
+
+### 20. להכין את יום התקלה
+
+**למה רק אתה:** אנשי קשר, והחלטה מי מדווח.
+**בינתיים:** הנוהל כתוב ב-[incident.md](incident.md).
+**עלות:** חינם.
+
+1. קרא את הנוהל פעם אחת, לפני שיש תקלה.
+2. שאל את עורך הדין: מתי חייבים לדווח על דליפה, למי, ותוך כמה זמן.
+3. שמור במנהל הסיסמאות: הטלפון שלו, והקישורים ל-Vercel, ל-Supabase ולחנויות. לא בריפו.
+4. אחרי משימה 4, לחץ פעם אחת על **Instant Rollback** באתר הניסוי, כדי לדעת איפה הוא.
+
+### 21. לעצור רובוטים בכניסה
+
+**למה רק אתה:** צריך חשבון אצל ספק של CAPTCHA, וסוד שמזינים ב-Supabase.
+**בינתיים:** מגבלת ניסיונות של השרת לכל כתובת רשת.
+**מתי:** לפני שמפרסמים את הכתובת לציבור.
+
+1. אמור ל-Claude: "הוסף CAPTCHA למסכי הכניסה". צריך שינוי בקוד לפני שמפעילים, אחרת אף אחד לא ייכנס.
+2. אחרי המיזוג, הפעל ב-Supabase תחת **Authentication**, ואז **Attack Protection** ([מקור](https://supabase.com/docs/guides/auth/auth-captcha) [חיפוש]).
+
+### 22. להעתיק גיבוי של הקבצים
+
+**למה רק אתה:** צריך גישה לפרויקט, והקבצים אישיים.
+**בינתיים:** אין משתמשים, ואין מה לאבד. התרגיל המקומי עובר: `pnpm check:restore`.
+**מתי:** מהיום שיש משתמשים אמיתיים, פעם בשבוע. Supabase לא מגבה קבצים.
+
+1. עשה פעם אחת את חלק ב' ב-[backup.md](backup.md) על פרויקט הניסוי, כולל השחזור.
+2. קבע תזכורת ביומן שלך.
+
 ## מומלץ
 
-### 9. לאשר לסביבה של Claude גישה לאתרי התיעוד
+### 9. לאשר לסביבה של Claude גישה לעוד אתרי תיעוד
 
 **למה רק אתה:** הגדרת רשת של הסביבה.
-**בינתיים:** הנתונים נבדקו דרך מקורות רשמיים אחרים. מה שסומן [חיפוש] במסמכי ההחלטות לא נקרא מהדף עצמו.
+**בינתיים:** רוב האתרים כבר פתוחים, ורוב הנתונים אומתו בדף הרשמי. מה שנשאר מסומן [חיפוש].
 
-בהגדרות הסביבה ב-Claude, ב-Network access, הוסף: `docs.expo.dev`, `expo.dev`, `supabase.com`, `nextjs.org`, `vercel.com`, `resend.com`, `sentry.io`, `docs.sentry.io`, `posthog.com`, `firebase.google.com`, `docs.github.com`.
+בהגדרות הסביבה ב-Claude, ב-Network access, הוסף: `support.google.com`, `play.google.com`, `web.dev`, `postmarkapp.com`, `aws.amazon.com`, `maestro.dev`.

@@ -14,7 +14,7 @@ export function SettingForm({ setting }: { setting: AdminSetting }) {
   /** `null` until someone types, so a value that another admin changed is shown as it is now. */
   const [typed, setTyped] = useState<string | null>(null);
   const next = typed ?? now;
-  const fits = parseSetting(value, next) !== null;
+  const fits = parseSetting(setting, next) !== null;
 
   return (
     <form

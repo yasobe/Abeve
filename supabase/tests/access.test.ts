@@ -17,7 +17,8 @@ const PRIVATE_TABLES: Record<string, { owner: string; adminReads: boolean }> = {
 /** Tables about the system. Each row says if everyone may read it. Only an admin changes them. */
 const SYSTEM_TABLES = {
   feature_flags: { change: 'enabled = not enabled' },
-  app_settings: { change: `value = '"changed"'` },
+  // Empty, because it is the only value that fits every setting. See app_settings_known_format.
+  app_settings: { change: `value = '""'` },
 };
 
 beforeAll(async () => {
@@ -254,13 +255,18 @@ describe.each(Object.entries(SYSTEM_TABLES))('%s', (table, { change }) => {
   });
 
   it('lets an admin read everything and change the value, and records who did it', async () => {
+    // A database that was used before has older lines.
+    const { rows: last } = await db.query<{ id: string }>(
+      'select coalesce(max(id), 0) as id from audit_log',
+    );
     expect(await attempt(ADMIN, `select 1 from ${table} where key like 'test_%'`)).toBe(2);
     expect(await attempt(ADMIN, `update ${table} set ${change} where key = 'test_hidden'`)).toBe(1);
     expect(await attempt(ADMIN, `update ${table} set is_public = true`)).toBe('refused');
     expect(await attempt(ADMIN, `delete from ${table}`)).toBe('refused');
     const { rows } = await db.query(
-      `select actor_id, action, target_id from audit_log where target_type = $1 and action = 'update'`,
-      [table],
+      `select actor_id, action, target_id from audit_log
+       where target_type = $1 and action = 'update' and id > $2`,
+      [table, last[0]?.id],
     );
     expect(rows).toEqual([{ actor_id: ADMIN.userId, action: 'update', target_id: 'test_hidden' }]);
   });

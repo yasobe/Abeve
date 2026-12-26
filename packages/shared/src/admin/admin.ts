@@ -1,3 +1,4 @@
+import { fitsSetting } from '../app-settings';
 import { z } from 'zod';
 
 /** What the dashboard shows and does. The database checks the admin on every call: see supabase/migrations. */
@@ -181,16 +182,22 @@ export const readLogFilter = (query: PageQuery): LogFilter => ({
  * The new value of a setting, as it was typed. It keeps the kind it had, because an app that expects a
  * number stops working when it gets a word. `null` if it does not fit.
  */
-export function parseSetting(current: SettingValue, typed: string): NewSettingValue | null {
-  if (typeof current === 'string') return typed.length <= 1000 ? typed : null;
+export function parseSetting(
+  { key, value: current }: { key: string; value: SettingValue },
+  typed: string,
+): NewSettingValue | null {
+  if (typeof current === 'string') {
+    return typed.length <= 1000 && fitsSetting(key, typed) ? typed : null;
+  }
   let value: unknown;
   try {
     value = JSON.parse(typed);
   } catch {
-    return null;
+    // It stays undefined, which is never the kind of a setting.
   }
-  const kind = (one: unknown) => (Array.isArray(one) ? 'list' : one === null ? 'null' : typeof one);
-  if (value === null || kind(value) !== kind(current) || typed.length > 1000) return null;
+  // Stryker disable next-line EqualityOperator: two answers are compared, so the opposite question fits too
+  const kind = (one: unknown) => `${typeof one} ${Array.isArray(one)} ${one === null}`;
+  if (kind(value) !== kind(current) || typed.length > 1000) return null;
   return settingValueSchema.parse(value) ?? null;
 }
 /** The text of a setting, for the field. */

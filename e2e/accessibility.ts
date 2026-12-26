@@ -6,7 +6,8 @@ const SMALLEST_TOUCH = 44;
 
 /** `pnpm screens` turns this on. The pictures are for people to look at, and no test compares them. */
 const SCREENS_FOLDER = process.env['SCREENS_FOLDER'];
-const MAX_PICTURE_HEIGHT = 1600;
+/** Enough for the end of the longest document. A longer list only repeats the same card. */
+const MAX_PICTURE_HEIGHT = 3000;
 const DESKTOP = { width: 1280, height: 800 };
 
 interface ScreenOptions {
@@ -97,7 +98,6 @@ async function photograph(page: Page, path: string, mask: Locator[]): Promise<vo
   const isQuestion = (await page.locator('dialog[open]').count()) > 0;
   await page.screenshot({
     path,
-    // A long list repeats the same card, and the pictures are kept in the repository.
     ...(!isQuestion && {
       fullPage: true,
       clip: { x: 0, y: 0, width, height: Math.min(height, MAX_PICTURE_HEIGHT) },

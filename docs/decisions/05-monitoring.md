@@ -13,13 +13,13 @@
 | חינם בחודש | 5,000 תקלות, משתמש אחד | 1M אירועים, 100K תקלות, פרויקט אחד | 100K אירועים |
 | בתשלום | 29 (או 26 בתשלום שנתי) | לפי שימוש | כלול בתוכניות Expo, מ-19 |
 
-מקורות, 2026-12-25: ‏Sentry: [Pricing](https://sentry.io/pricing/), [Billing docs](https://docs.sentry.io/pricing/) [חיפוש]. ‏PostHog: [Pricing](https://posthog.com/pricing), [Error tracking](https://posthog.com/docs/error-tracking/pricing) [חיפוש]. ‏Expo Observe: [Introduction](https://docs.expo.dev/eas/observe/introduction/), [Errors](https://docs.expo.dev/eas/observe/errors/), [Billing plans](https://docs.expo.dev/billing/plans/) [מקור].
+מקורות, 2026-12-25: ‏Sentry: [Pricing](https://sentry.io/pricing/), [Billing docs](https://docs.sentry.io/pricing/) [מקור 26.12]. ‏PostHog: [Pricing](https://posthog.com/pricing), [Error tracking](https://posthog.com/docs/error-tracking/pricing) [מקור 26.12]. ‏Expo Observe: [Introduction](https://docs.expo.dev/eas/observe/introduction/), [Errors](https://docs.expo.dev/eas/observe/errors/), [Billing plans](https://docs.expo.dev/billing/plans/) [מקור].
 
 ## מה צריך לדעת
 
 - ‏**Expo Observe לא עובד ב-Expo Go** ([Get started](https://docs.expo.dev/eas/observe/get-started/) [מקור]). גם קריסות native של PostHog דורשות תוסף native.
-- **פרטיות:** ב-PostHog בוחרים אזור אחסון (ארה"ב או האיחוד האירופי) בהקמה, **ואי אפשר לשנות אחר כך** ([Expo guide](https://docs.expo.dev/guides/using-posthog/) [חיפוש]). ההמלצה: האיחוד האירופי.
-- העלאת מפות קוד ל-Sentry דורשת `SENTRY_AUTH_TOKEN`. זה סוד: הוא נשמר ב-EAS וב-GitHub ולא בריפו ([תיעוד](https://docs.sentry.io/platforms/react-native/sourcemaps/uploading/expo/) [חיפוש]).
+- **פרטיות:** ב-PostHog בוחרים אזור אחסון (ארה"ב או האיחוד האירופי) בהקמה, **ואי אפשר לשנות אחר כך** ([Expo guide](https://docs.expo.dev/guides/using-posthog/) [מקור 26.12]). העברת אירועים בין אזורים אפשרית רק דרך התמיכה, בתוכניות היקרות ([בלוג](https://posthog.com/blog/posthog-cloud-eu) [מקור 26.12]). ההמלצה: האיחוד האירופי.
+- העלאת מפות קוד ל-Sentry דורשת `SENTRY_AUTH_TOKEN`. זה סוד: הוא נשמר ב-EAS וב-GitHub ולא בריפו ([תיעוד](https://docs.sentry.io/platforms/react-native/sourcemaps/uploading/expo/) [מקור 26.12]).
 - לא שולחים מיילים, שמות או תוכן של משתמשים לאף אחד מהשירותים.
 
 ## חלופות
@@ -35,4 +35,4 @@
 
 **עלות:** 0 בהתחלה.
 
-**דרך יציאה:** כל הקריאות עוברות דרך ממשק אחד, כך שהחלפת ספק נוגעת בקובץ אחד. ‏PostHog ניתן גם לאירוח עצמי, בלי תמיכה מהחברה ([בלוג](https://posthog.com/blog/posthog-cloud-eu) [חיפוש]).
+**דרך יציאה:** כל הקריאות עוברות דרך ממשק אחד, כך שהחלפת ספק נוגעת בקובץ אחד. ‏PostHog ניתן גם לאירוח עצמי, בלי תמיכה מהחברה ([בלוג](https://posthog.com/blog/posthog-cloud-eu) [מקור 26.12]).

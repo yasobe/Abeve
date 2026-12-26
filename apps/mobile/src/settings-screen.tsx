@@ -22,7 +22,8 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Choice, Toggle } from './choices';
 import type { TextStorage } from './lib/chunked-storage';
-import type { UsageConsent } from './lib/usage-consent';
+import { LegalLinks } from './legal-screen';
+import { usageRefusalKey, type UsageConsent } from './lib/usage-consent';
 import { Page } from './page';
 import { usePreferences, useTranslate } from './preferences';
 import { useAction } from './use-action';
@@ -30,6 +31,7 @@ import { itemDraftKey } from './use-draft';
 import { useLoad } from './use-load';
 
 interface AccountSettingsProps {
+  userId: string;
   settings: UserSettingsRepository;
   /** `null` in a browser, and without a server. */
   notifications: NotificationService | null;
@@ -43,7 +45,7 @@ interface AccountProps {
   saveTextFile: (name: string, text: string) => Promise<void>;
 }
 
-export function SettingsScreen(props: AccountSettingsProps & AccountProps) {
+export function SettingsScreen(props: Omit<AccountSettingsProps, 'userId'> & AccountProps) {
   const t = useTranslate();
   return (
     <Page title={t('settings.title')}>
@@ -52,6 +54,7 @@ export function SettingsScreen(props: AccountSettingsProps & AccountProps) {
         notifications={props.notifications}
         settings={props.settings}
         usageConsent={props.usageConsent}
+        userId={props.user.id}
       />
       <Account
         auth={props.auth}
@@ -59,6 +62,7 @@ export function SettingsScreen(props: AccountSettingsProps & AccountProps) {
         storage={props.storage}
         user={props.user}
       />
+      <LegalLinks />
     </Page>
   );
 }
@@ -92,7 +96,7 @@ function Display() {
 }
 
 /** What is kept with the account, and not on this device: notifications and privacy. */
-function AccountSettings({ settings, notifications, usageConsent }: AccountSettingsProps) {
+function AccountSettings({ userId, settings, notifications, usageConsent }: AccountSettingsProps) {
   const t = useTranslate();
   const load = useCallback(() => settings.get(), [settings]);
   const { data, status, retry, setData } = useLoad(load);
@@ -169,7 +173,7 @@ function AccountSettings({ settings, notifications, usageConsent }: AccountSetti
             disabled={isBusy}
             label={t('settings.usage')}
             onChange={(isAgreed) => {
-              save('privacy', () => usageConsent.change(isAgreed));
+              save('privacy', () => usageConsent.change(userId, isAgreed));
             }}
             value={data.usageConsent}
           />
@@ -236,7 +240,10 @@ function Account({ auth, user, storage, saveTextFile }: AccountProps) {
           setIsDeleting(false);
         }}
         onConfirm={() => {
-          leave(() => auth.deleteAccount());
+          leave(async () => {
+            await auth.deleteAccount();
+            await storage.removeItem(usageRefusalKey(user.id));
+          });
         }}
         problem={problem === null ? null : t(problem)}
         text={t('settings.deleteText', { email: user.email })}

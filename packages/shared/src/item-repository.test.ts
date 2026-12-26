@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { createItemRepository } from './create-item-repository';
 import type { Database } from './database.types';
+import { newItemSchema } from './item';
 import { createMemoryItemRepository } from './memory-item-repository';
 import { createSupabaseItemRepository } from './supabase-item-repository';
 
@@ -114,4 +115,9 @@ describe('supabase repository', () => {
 it('uses sample data only when no server is configured', async () => {
   const repository = createItemRepository(null);
   expect(await repository.list()).toHaveLength(2);
+});
+
+it('says why a title was refused', () => {
+  const { error } = newItemSchema.safeParse({ title: 'x'.repeat(121) });
+  expect(error?.issues.map(({ message }) => message)).toEqual(['Title is too long']);
 });

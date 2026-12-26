@@ -1,10 +1,11 @@
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { post } from '../src/send';
 
 let server: Server | undefined;
 afterEach(() => {
+  vi.unstubAllGlobals();
   server?.closeAllConnections();
   server?.close();
 });
@@ -51,7 +52,42 @@ describe('sending', () => {
     [429, 'failed'],
     [503, 'failed'],
   ])('understands the answer %i', async (status, state) => {
-    const { result } = await sendTo((_request, response) => response.writeHead(status).end());
-    expect(result.state).toBe(state);
+    const answer = await sendTo((_request, response) => response.writeHead(status).end());
+    const reason = state === 'sent' ? {} : { reason: `HTTP ${status}` };
+    expect(answer).toEqual({ result: { state, ...reason }, body: null });
   });
+
+  it('sends JSON with the headers it got, and returns the answer', async () => {
+    let received: unknown;
+    const address = await start((request, response) => {
+      const chunks: Buffer[] = [];
+      request.on('data', (chunk: Buffer) => chunks.push(chunk));
+      request.on('end', () => {
+        const { 'content-type': type, 'x-key': key } = request.headers;
+        received = [request.method, type, key, Buffer.concat(chunks).toString()];
+        response.end('{"id":1}');
+      });
+    });
+    expect((await post(address, { a: 1 }, { 'x-key': 'k' })).body).toEqual({ id: 1 });
+    expect(received).toEqual(['POST', 'application/json', 'k', '{"a":1}']);
+  });
+
+  it.each(['ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT'])(
+    'knows that %s means that nothing was sent',
+    async (code) => {
+      vi.stubGlobal('fetch', () => Promise.reject(new TypeError('failed', { cause: { code } })));
+      expect(await post('http://x', {})).toEqual({
+        ...{ result: { state: 'failed', reason: code }, body: null },
+      });
+    },
+  );
+
+  it.each([undefined, {}, { code: 'ECONNRESET' }, { code: 1 }])(
+    'does not guess when the reason is %j',
+    async (cause) => {
+      const error = new TypeError('failed', { cause });
+      vi.stubGlobal('fetch', () => Promise.reject(error));
+      await expect(post('http://x', {})).rejects.toBe(error);
+    },
+  );
 });

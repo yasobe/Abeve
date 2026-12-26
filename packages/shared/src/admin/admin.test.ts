@@ -12,6 +12,7 @@ import {
   readLogFilter,
   readPage,
   readSearch,
+  showSetting,
   RELEASE_REASONS,
 } from './admin';
 import { createMemoryAdminRepository } from './memory-admin-repository';
@@ -49,11 +50,15 @@ describe('rules', () => {
     ]);
     expect(readSearch({ search: ['  a ', 'b'] })).toBe('a');
     expect(readSearch({})).toBe('');
+    expect(readSearch({ search: 'x'.repeat(201) })).toBe('x'.repeat(200));
     expect(readJobStatus({ status: 'dead' })).toBe('dead');
     expect(readJobStatus({ status: 'x' })).toBeNull();
     expect(readLogFilter({ kind: 'nope', from: '2026-02-31', until: '2026-02-01' })).toEqual({
       ...NO_FILTER,
       until: '2026-02-01',
+    });
+    expect(readLogFilter({ kind: 'user_blocked', from: '2026-01-31', page: '2' })).toEqual({
+      ...{ kind: 'user_blocked', from: '2026-01-31', until: null, page: 2 },
     });
   });
 
@@ -67,8 +72,24 @@ describe('rules', () => {
     [[1], '{}', null],
     [{ a: 1 }, 'null', null],
     ['a', 'x'.repeat(1001), null],
+    ['a', 'x'.repeat(1000), 'x'.repeat(1000)],
+    [[1], `[2${' '.repeat(997)}]`, [2]],
+    [[1], `[2${' '.repeat(998)}]`, null],
+    [null, '{}', null],
+    [null, 'null', null],
   ])('keeps the kind of a setting: %j, typed %j', (current, typed, expected) => {
-    expect(parseSetting(current, typed)).toEqual(expected);
+    expect(parseSetting({ key: 'sample', value: current }, typed)).toEqual(expected);
+  });
+
+  it('shows a word as it is, and everything else as JSON', () => {
+    expect(showSetting('a')).toBe('a');
+    expect(showSetting([1, 'b'])).toBe('[1,"b"]');
+  });
+
+  it('keeps the format of a setting that every phone follows', () => {
+    const version = { key: 'minimum_app_version', value: '0.0.0' };
+    expect(parseSetting(version, '1.2.0')).toBe('1.2.0');
+    expect(parseSetting(version, 'soon')).toBeNull();
   });
 });
 
@@ -184,6 +205,11 @@ describe('with a server', () => {
     await expect(admin.retryJob('x')).rejects.toThrow();
     expect(requests).toHaveLength(0);
     expect(await admin.setBlocked({ ...bad, reason: 'abuse' })).toBe('done');
+  });
+
+  it.each(['done', 'unchanged', 'missing', 'self', 'admin'])('understands %s', async (result) => {
+    const change = { userId: USER, blocked: true, reason: 'spam' } as const;
+    expect(await connect(result).admin.setBlocked(change)).toBe(result);
   });
 
   it('fails clearly when the server refuses or answers something else', async () => {

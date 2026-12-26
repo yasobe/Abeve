@@ -1,0 +1,44 @@
+{
+  "app": {
+    "iosCode": 5000000,
+    "androidCode": 5000000,
+    "browserCodeGzip": 700000,
+    "assets": 1000000
+  },
+  "website": {
+    "scriptBytesPerPage": 250000,
+    "allBytesPerPage": 400000,
+    "largestContentfulPaintMs": 2500,
+    "cumulativeLayoutShift": 0.1
+  },
+  "load": {
+    "listItems": {
+      "people": 50,
+      "slowMs": 300
+    },
+    "createItem": {
+      "people": 50,
+      "slowMs": 300
+    },
+    "readSettings": {
+      "people": 50,
+      "slowMs": 300
+    },
+    "readStatus": {
+      "people": 50,
+      "slowMs": 300
+    },
+    "exportData": {
+      "people": 10,
+      "slowMs": 500
+    },
+    "adminListUsers": {
+      "people": 5,
+      "slowMs": 500
+    },
+    "adminReadLog": {
+      "people": 5,
+      "slowMs": 500
+    }
+  }
+}

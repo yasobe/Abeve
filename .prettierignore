@@ -17,3 +17,5 @@ test-results
 /HANDOFF.md
 /SHAAR.md
 /.github/workflows/update-symbols.yml
+.stryker-tmp
+reports
