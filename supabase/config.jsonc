@@ -28,7 +28,8 @@
       // Eight digits that live ten minutes. Guessing is hopeless even from many addresses at once.
       "otp_length": 8,
       "otp_expiry": 600,
-      // The same message for a first visit and for the next ones, so it never says who has an account.
+      // The same message for a first visit and for the next ones, so the app never says who has an account.
+      // Whoever calls the sign-in server directly can still find out. See docs/specs/06-accounts.md.
       "template": {
         "confirmation": {
           "subject": "{{ if eq .Data.locale \"en\" }}Your sign-in code{{ else }}קוד הכניסה שלך{{ end }}",

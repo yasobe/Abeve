@@ -5,6 +5,9 @@ const MANAGED_SCHEMAS = `
   '^(pg_.*|information_schema|auth|storage|realtime|_realtime|extensions|graphql|graphql_public|vault|net|cron|pgbouncer|supabase_functions|supabase_migrations|_analytics|_supavisor)$'
 `;
 
+/** Exactly this, and not a longer condition that also lets others in. */
+const OPEN_SESSION = `'( SELECT private.has_open_session() AS has_open_session)'`;
+
 /**
  * Functions that people may call. A new function is open to everyone in Postgres unless a migration
  * closes it, so each one is listed here on purpose.
@@ -14,6 +17,7 @@ const CALLABLE: Record<string, readonly string[]> = {
   authenticated: [
     'private.has_open_session',
     'private.is_admin',
+    'private.my_sign_in_data',
     'public.delete_my_account',
     'public.export_my_data',
     'public.is_admin',
@@ -82,7 +86,8 @@ export async function findAccessProblems(db: Queries): Promise<string[]> {
        and not exists (
          select 1 from pg_policy p
          where p.polrelid = c.oid and not p.polpermissive and p.polcmd = '*'
-           and pg_get_expr(p.polqual, p.polrelid) ~ 'private.has_open_session\\(\\)'
+           and pg_get_expr(p.polqual, p.polrelid) = ${OPEN_SESSION}
+           and coalesce(pg_get_expr(p.polwithcheck, p.polrelid), ${OPEN_SESSION}) = ${OPEN_SESSION}
        )
      order by 1`,
   );

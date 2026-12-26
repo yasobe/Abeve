@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { actAs, createTestDatabase, type Person, type TestDatabase } from './database';
-import { ALICE, BOB, GUEST } from './people';
+import { addAdmin, ADMIN, ALICE, BOB, GUEST } from './people';
 
 let db: TestDatabase;
 
@@ -19,6 +19,14 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(() => db.close());
+
+/** What the sign-in server writes about every sign-in. It has no link to the person's row. */
+const logSignIn = ({ userId }: Person, email: string) =>
+  db.query(
+    `insert into auth.audit_log_entries (id, payload, created_at, ip_address)
+     values (gen_random_uuid(), $1, now(), '192.0.2.1')`,
+    [JSON.stringify({ action: 'login', actor_id: userId, actor_username: email })],
+  );
 
 describe('a new user', () => {
   it('gets a profile and settings, in a language we support', async () => {
@@ -82,8 +90,12 @@ describe('export', () => {
          and connamespace = 'public'::regnamespace
          and has_any_column_privilege('authenticated', conrelid, 'SELECT')`,
     );
-    const { account, ...tables } = (await exportOf(ALICE)) ?? {};
+    const data = await exportOf(ALICE);
+    if (!data) throw new Error('No export');
+    // Two parts come from the sign-in server, and not from a table of ours.
+    const { account, sessions, sign_in_log: log, ...tables } = data;
     expect(account).toMatchObject({ id: ALICE.userId });
+    expect([sessions, log]).toEqual([expect.any(Array), expect.any(Array)]);
     expect(Object.keys(tables).sort()).toEqual(
       rows.map(({ name }) => name.replace(/^public\./, '')).sort(),
     );
@@ -99,9 +111,42 @@ describe('export', () => {
     expect(JSON.stringify(data)).not.toContain(BOB.userId);
   });
 
-  it('is refused to a visitor and after signing out', async () => {
+  it('contains nothing of anyone else for an admin, who may read more', async () => {
+    await addAdmin(db);
+    await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [BOB.userId]);
+    await db.query(`insert into audit_log (actor_id, action) values ($1, 'of_alice')`, [
+      ALICE.userId,
+    ]);
+    const data = await exportOf(ADMIN);
+    await db.query('delete from user_roles where user_id = $1', [BOB.userId]);
+    await db.query('delete from auth.users where id = $1', [ADMIN.userId]);
+    expect(data).toMatchObject({ items: [], user_roles: [{ user_id: ADMIN.userId }] });
+    expect(JSON.stringify(data)).not.toContain(ALICE.userId);
+    expect(JSON.stringify(data)).not.toContain(BOB.userId);
+  });
+
+  it('contains where and when the person signed in, and not where others did', async () => {
+    await db.query(
+      `update auth.sessions set user_agent = 'Phone', ip = '192.0.2.1' where id = $1`,
+      [ALICE.sessionId],
+    );
+    await logSignIn(ALICE, 'alice@test.example.com');
+    await logSignIn(BOB, 'bob@test.example.com');
+    expect(await exportOf(ALICE)).toMatchObject({
+      sessions: [{ user_agent: 'Phone', ip: '192.0.2.1' }],
+      sign_in_log: [{ action: 'login', ip: '192.0.2.1' }],
+    });
+  });
+
+  it('is refused to a visitor, after signing out, and when the session ran out', async () => {
     await expect(exportOf(GUEST)).rejects.toThrow('permission denied');
     await expect(exportOf({ userId: ALICE.userId })).rejects.toThrow('not signed in');
+    const endAt = (time: string | null) =>
+      db.query('update auth.sessions set not_after = $2 where id = $1', [ALICE.sessionId, time]);
+    await endAt('2020-01-01');
+    await expect(exportOf(ALICE)).rejects.toThrow('not signed in');
+    await endAt(null);
+    expect(await exportOf(ALICE)).toBeDefined();
   });
 });
 
@@ -132,6 +177,8 @@ describe('deleting an account', () => {
       carol.sessionId,
       carol.userId,
     ]);
+    await logSignIn(carol, 'carol@test.example.com');
+    await logSignIn(BOB, 'bob@test.example.com');
     // The real local database may hold entries of other accounts.
     const before = await db.query<{ last: number }>(
       'select coalesce(max(id), 0)::int as last from audit_log',
@@ -148,6 +195,16 @@ describe('deleting an account', () => {
       [before.rows[0]?.last],
     );
     expect(rows).toEqual([{ actor_id: null, target_id: null, details: {} }]);
+    // The log of the sign-in server holds addresses, and is not removed together with the user.
+    const logged = async (email: string) =>
+      (
+        await db.query(
+          `select 1 from auth.audit_log_entries where payload ->> 'actor_username' = $1`,
+          [email],
+        )
+      ).rows.length > 0;
+    expect(await logged('carol@test.example.com')).toBe(false);
+    expect(await logged('bob@test.example.com')).toBe(true);
   });
 });
 
@@ -187,8 +244,18 @@ describe('the admin role', () => {
       [ALICE.userId],
     );
     await grant();
+    // A second step that was replaced later does not count, until the role is given again.
+    await db.query(
+      `update user_roles set granted_at = now() - interval '1 day' where user_id = $1`,
+      [ALICE.userId],
+    );
     await grant();
     expect(await roles()).toEqual([{ role: 'admin' }]);
+    const { rows } = await db.query(
+      `select granted_at > now() - interval '1 hour' as is_new from user_roles where user_id = $1`,
+      [ALICE.userId],
+    );
+    expect(rows).toEqual([{ is_new: true }]);
     await db.query(`select private.revoke_admin('alice@test.example.com')`);
     expect(await roles()).toEqual([]);
     await db.query('delete from audit_log');

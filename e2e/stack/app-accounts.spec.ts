@@ -12,6 +12,12 @@ async function signIn(page: Page, email: string, mailCount: number) {
   await expect(page.getByRole('heading', { name: 'Items' })).toBeVisible();
 }
 
+/** The sign-in server keeps its own log, with addresses. */
+const signInLog = (email: string) =>
+  asOwner('select payload from auth.audit_log_entries where strpos(payload::text, $1) > 0', [
+    email,
+  ]);
+
 test('sign up, stay signed in, sign out, sign in again, export, delete', async ({ page }) => {
   const email = newEmail();
 
@@ -46,13 +52,16 @@ test('sign up, stay signed in, sign out, sign in again, export, delete', async (
     account: { id, email },
     items: [{ title }],
     user_settings: [{ locale: 'he' }],
+    sessions: [{ user_agent: expect.stringContaining('Mozilla') as unknown }],
   });
+  expect(await signInLog(email)).not.toEqual([]);
 
   await button(page, 'מחיקת החשבון').click();
   await button(page, 'כן, למחוק לתמיד').click();
   await expect(page.getByLabel('כתובת מייל')).toBeVisible();
   expect(await asOwner('select 1 from auth.users where id = $1', [id])).toEqual([]);
   expect(await asOwner('select 1 from public.items where owner_id = $1', [id])).toEqual([]);
+  expect(await signInLog(email)).toEqual([]);
   // The old token has not expired yet, and still opens nothing.
   expect((await callApi('/rest/v1/items', { token: again.token })).body).toEqual([]);
   const write = { method: 'POST', token: again.token, body: { title: 'x' } };

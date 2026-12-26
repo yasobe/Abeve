@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { asOwner, codeFrom, newEmail } from './local';
 
 /** What an authenticator app shows for this key right now. */
@@ -23,13 +23,39 @@ async function signIn(page: Page, email: string, mailCount: number) {
   await page.getByRole('button', { name: 'כניסה' }).click();
   await expect(page.getByRole('heading', { name: 'אימות דו-שלבי' })).toBeVisible();
 }
+/** The session as the website keeps it: one value, cut into cookies of a limited size. */
+async function sessionCookies(context: BrowserContext) {
+  const parts = (await context.cookies())
+    .filter(({ name }) => /^sb-.*-auth-token(\.\d+)?$/.test(name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const value = parts.map((part) => part.value).join('');
+  const session = JSON.parse(
+    Buffer.from(value.replace('base64-', ''), 'base64url').toString(),
+  ) as Record<string, unknown>;
+  return { parts, session };
+}
+
+/** As if an hour passed. */
+async function expireToken(context: BrowserContext) {
+  const { parts, session } = await sessionCookies(context);
+  const text = JSON.stringify({ ...session, expires_at: 1 });
+  const value = `base64-${Buffer.from(text).toString('base64url')}`;
+  const size = Math.ceil(value.length / parts.length);
+  await context.addCookies(
+    parts.map((part, i) => ({ ...part, value: value.slice(i * size, (i + 1) * size) })),
+  );
+  return session['refresh_token'];
+}
+
 const dashboardStatus = async (page: Page) => (await page.goto('/dashboard'))?.status();
 
 test('only an admin with a second step reaches the dashboard', async ({ page, context }) => {
   const email = newEmail();
   const grant = () => asOwner('select private.grant_admin($1)', [email]);
 
-  expect(await dashboardStatus(page)).toBe(404);
+  const hidden = await page.goto('/dashboard');
+  expect(hidden?.status()).toBe(404);
+  expect(await hidden?.text()).not.toContain('דשבורד');
   await signIn(page, email, 1);
   expect(await dashboardStatus(page)).toBe(404);
   await expect(grant()).rejects.toThrow('no second step');
@@ -53,6 +79,13 @@ test('only an admin with a second step reaches the dashboard', async ({ page, co
   const cookies = (await context.cookies()).filter(({ name }) => name.startsWith('sb-'));
   expect(cookies.length).toBeGreaterThan(0);
   expect(cookies.every(({ httpOnly }) => httpOnly)).toBe(true);
+
+  // The session is renewed on the way, and the browser gets the new one.
+  const usedToken = await expireToken(context);
+  expect(await dashboardStatus(page)).toBe(200);
+  const { session } = await sessionCookies(context);
+  expect(session['refresh_token']).not.toBe(usedToken);
+  expect(session['expires_at']).toBeGreaterThan(Date.now() / 1000);
 
   await page.goto('/two-step');
   await page.getByRole('button', { name: 'יציאה' }).click();
