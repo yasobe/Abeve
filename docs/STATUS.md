@@ -12,7 +12,7 @@
 | 6. משתמשים וכניסה | גמורה. [בקשה 10](https://github.com/yasobe/Abeve/pull/10) מחכה למיזוג שלך |
 | 7. שירותי רקע | גמורה. [בקשה 11](https://github.com/yasobe/Abeve/pull/11) מחכה למיזוג שלך |
 | 8. מעטפת האפליקציה | גמורה. [בקשה 12](https://github.com/yasobe/Abeve/pull/12) מחכה למיזוג שלך. לא נבדקה בטלפון אמיתי |
-| 9. דשבורד למנהל | גמורה. [בקשה PRNUM](https://github.com/yasobe/Abeve/pull/PRNUM) מחכה למיזוג שלך. Sentry ו-PostHog כבויים |
+| 9. דשבורד למנהל | גמורה. [בקשה 14](https://github.com/yasobe/Abeve/pull/14) מחכה למיזוג שלך. Sentry ו-PostHog כבויים |
 
 ## מה גמור
 
