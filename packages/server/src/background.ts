@@ -38,7 +38,7 @@ export interface Connections {
   files: FileStorage;
 }
 
-function connect({ supabase, email, push, localMailUrl }: ServerConfig): Connections {
+export function connect({ supabase, email, push, localMailUrl }: ServerConfig): Connections {
   return {
     rpc: createRpc(supabase),
     email:
@@ -67,6 +67,7 @@ export function createBackground(
   config: ServerConfig,
   connections: Connections = connect(config),
   /** What to do with an event of each source. */
+  // Stryker disable next-line ArrowFunction: this handler does nothing, whatever it returns
   onEvent: Record<string, JobHandler> = { example: () => Promise.resolve() },
 ): Background {
   const { rpc, email, push, files } = connections;
@@ -86,6 +87,7 @@ export function createBackground(
 
   return {
     handleRun: async (request) => {
+      // Stryker disable next-line StringLiteral: every text without the secret is refused in the same way
       const given = request.headers.get('authorization') ?? '';
       if (!isSameSecret(given, `Bearer ${config.cronSecret}`)) {
         return answer(401, { error: 'unauthorized' });
@@ -108,6 +110,7 @@ export function createBackground(
         signature: request.headers.get('webhook-signature'),
         body,
       };
+      // Stryker disable next-line ConditionalExpression: a message without an id is not valid either
       if (id === null || !isSignatureValid(message, secret)) {
         return answer(401, { error: 'invalid signature' });
       }

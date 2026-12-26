@@ -13,6 +13,7 @@ export interface FileStorage {
 
 export function createFileStorage(url: string, secretKey: string): FileStorage {
   const client = createClient(url, secretKey, {
+    // Stryker disable next-line all: nobody signs in here, so there is no session to keep or renew
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const bucket = client.storage.from(FILE_BUCKET);

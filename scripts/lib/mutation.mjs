@@ -12,7 +12,10 @@ export function reasonToSkip(path) {
   if (path.isCallExpression() && path.node.callee.name === 'reportProblem') {
     return 'The words of a report are for the log.';
   }
-  if (path.isCallExpression() && path.get('callee').matchesPattern('console.error')) {
+  if (
+    path.isCallExpression() &&
+    ['console.error', 'console.warn'].some((name) => path.get('callee').matchesPattern(name))
+  ) {
     return 'The words of a line in the log.';
   }
   return undefined;

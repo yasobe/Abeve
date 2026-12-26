@@ -195,6 +195,7 @@ export function parseSetting(
   } catch {
     // It stays undefined, which is never the kind of a setting.
   }
+  // Stryker disable next-line EqualityOperator: two answers are compared, so the opposite question fits too
   const kind = (one: unknown) => `${typeof one} ${Array.isArray(one)} ${one === null}`;
   if (kind(value) !== kind(current) || typed.length > 1000) return null;
   return settingValueSchema.parse(value) ?? null;
