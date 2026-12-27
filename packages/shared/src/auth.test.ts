@@ -154,6 +154,18 @@ describe('supabase', () => {
     });
   });
 
+  it('sends the proof that a person asks, only when there is one', async () => {
+    const { auth, requests } = serviceWith({ '/auth/v1/otp': { status: 200, body: {} } });
+    await auth.requestCode(USER.email, 'he', 'proof');
+    await auth.requestCode(USER.email, 'he');
+    const sent = requests.map(
+      ({ body }) => (body as Record<string, unknown>)['gotrue_meta_security'],
+    );
+    expect(sent).toEqual([{ captcha_token: 'proof' }, {}]);
+    await expect(auth.requestCode(USER.email, 'he', 'x'.repeat(5000))).rejects.toThrow();
+    expect(requests).toHaveLength(2);
+  });
+
   it('sends nothing when the address or the code cannot be right', async () => {
     const { auth, requests } = serviceWith({});
     await expect(auth.requestCode('nobody', 'he')).rejects.toThrow();
@@ -208,6 +220,23 @@ describe('supabase', () => {
     expect(await auth.currentUser()).toEqual(USER);
   });
 
+  it.each([
+    ['there is no internet', {}],
+    ['the server fails', { '/auth/v1/logout': { status: 500, body: { message: 'x' } } }],
+  ])('signs out of this device also when %s', async (_name, logout) => {
+    const { auth } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION }, ...logout });
+    await auth.verifyCode(USER.email, '12345678');
+    await auth.signOut();
+    expect(await auth.currentUser()).toBeNull();
+  });
+
+  it('stays signed in when the other devices could not be signed out', async () => {
+    const { auth } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION } });
+    await auth.verifyCode(USER.email, '12345678');
+    expect(await problemOf(auth.signOutEverywhere())).toBe('offline');
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
   it('keeps the person signed in when deleting the account failed', async () => {
     const { auth } = serviceWith({
       '/auth/v1/verify': { status: 200, body: SESSION },
@@ -243,6 +272,98 @@ describe('supabase', () => {
     expect(requests[0]?.body).toMatchObject({ auth_code: 'abc' });
     expect(await auth.currentUser()).toEqual(USER);
   });
+});
+
+describe('a session that is on the device', () => {
+  const KEY = 'sb-example-auth-token';
+  const keep = (session: unknown) => new Map([[KEY, JSON.stringify(session)]]);
+  /** The client of the app, with a session that ended an hour ago. */
+  function returning(answers: Record<string, { status: number; body: unknown }>, expires_at = 1) {
+    const kept = keep({ ...SESSION, expires_at });
+    const client = createClient<Database>('https://example.supabase.co', 'sb_publishable_example', {
+      auth: {
+        autoRefreshToken: false,
+        storageKey: KEY,
+        storage: {
+          getItem: (key) => kept.get(key) ?? null,
+          setItem: (key, value) => void kept.set(key, value),
+          removeItem: (key) => void kept.delete(key),
+        },
+      },
+      global: {
+        fetch: (input) => {
+          const answer = answers[new URL(new Request(input).url).pathname];
+          if (!answer) return Promise.reject(new TypeError('Failed to fetch'));
+          return Promise.resolve(Response.json(answer.body, { status: answer.status }));
+        },
+      },
+    });
+    const page = { openSignInPage: () => Promise.resolve(null), returnTo: '' };
+    const read = () => Promise.resolve(kept.get(KEY) ?? null);
+    return { auth: createSupabaseAuthService(client, page, read), kept };
+  }
+
+  it('says whose it is before it was renewed, and also when there is no server', async () => {
+    const { auth, kept } = returning({});
+    expect(await auth.rememberedUser()).toEqual(USER);
+    const heard = vi.fn();
+    auth.onChange(heard);
+    // It tries again for half a minute before it gives up.
+    vi.useFakeTimers();
+    const problem = problemOf(auth.currentUser());
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await problem).toBe('offline');
+    vi.useRealTimers();
+    // Not signed out, so nothing of the person is deleted.
+    expect(heard).not.toHaveBeenCalled();
+    expect(kept.size).toBe(1);
+  });
+
+  it('is not signed out while it is still kept, also when the client says that nobody is here', async () => {
+    vi.useFakeTimers();
+    const refused = {
+      status: 429,
+      body: { code: 429, error_code: 'over_request_rate_limit', msg: 'x' },
+    };
+    const { auth, kept } = returning({ '/auth/v1/token': refused }, Date.now() / 1000 + 30);
+    // The server refuses to renew it. It still works for half a minute, so the client keeps it.
+    expect(await auth.currentUser()).toEqual(USER);
+    vi.setSystemTime(Date.now() + 40_000);
+    expect(await auth.currentUser()).toBeNull();
+    expect(await problemOf(auth.signOut())).toBe('too_many_attempts');
+    expect(kept.size).toBe(1);
+    vi.useRealTimers();
+  });
+
+  it('is gone after the account was deleted, also when the internet stopped right after it', async () => {
+    const deleted = { '/rest/v1/rpc/delete_my_account': { status: 200, body: null } };
+    const { auth, kept } = returning(deleted, Date.now() / 1000 + 3600);
+    await auth.deleteAccount();
+    expect(kept.size).toBe(0);
+    expect(await auth.rememberedUser()).toBeNull();
+  });
+
+  it('is gone when the server refuses to renew it', async () => {
+    const { auth } = returning({
+      '/auth/v1/token': {
+        status: 400,
+        body: { code: 400, error_code: 'refresh_token_not_found', msg: 'x' },
+      },
+    });
+    expect(await auth.currentUser()).toBeNull();
+    expect(await auth.rememberedUser()).toBeNull();
+  });
+
+  it.each(['', '{', 'null', '{"user":{"id":"x","email":"a"}}'])(
+    'is nobody when it cannot be read: %j',
+    async (text) => {
+      const { client } = clientWith({});
+      const page = { openSignInPage: () => Promise.resolve(null), returnTo: '' };
+      const auth = createSupabaseAuthService(client, page, () => Promise.resolve(text));
+      expect(await auth.rememberedUser()).toBeNull();
+      expect(await createSupabaseAuthService(client, page).rememberedUser()).toBeNull();
+    },
+  );
 });
 
 describe('switches', () => {

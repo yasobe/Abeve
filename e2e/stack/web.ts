@@ -31,6 +31,8 @@ export async function signInAsAdmin(page: Page): Promise<{ email: string; key: s
   const email = newEmail();
   await signIn(page, email, 1);
   await page.getByRole('button', { name: 'הוספת אימות דו-שלבי' }).click();
+  // The policy of the page has to allow the picture for the authenticator app.
+  await expect(page.getByRole('img')).not.toHaveJSProperty('naturalWidth', 0);
   const key = await page.locator('code').innerText();
   await page.getByLabel('הקוד מאפליקציית האימות').fill(authenticatorCode(key));
   await page.getByRole('button', { name: 'אישור' }).click();

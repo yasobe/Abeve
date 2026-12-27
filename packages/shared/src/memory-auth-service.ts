@@ -38,6 +38,7 @@ export function createMemoryAuthService({ signedInAs }: { signedInAs?: string } 
 
   return {
     currentUser: () => Promise.resolve(current),
+    rememberedUser: () => Promise.resolve(current),
     checkSession: () => Promise.resolve(),
     onChange: (listener) => {
       listeners.add(listener);

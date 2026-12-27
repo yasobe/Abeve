@@ -1,5 +1,5 @@
 import { LEGAL_PAGES } from '@repo/shared';
-import { AppText, Button, Message, spacing } from '@repo/ui/native';
+import { AppText, Button, Line, Message, spacing } from '@repo/ui/native';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Page } from './page';
@@ -38,14 +38,17 @@ export function LegalScreen({ name }: { name: AppLegalPage }) {
 export function LegalLinks() {
   const t = useTranslate();
   return (
-    <View style={styles.links}>
+    <View>
       <Button
+        kind="quiet"
         label={t('privacy.title')}
         onPress={() => {
           router.push('/privacy');
         }}
       />
+      <Line />
       <Button
+        kind="quiet"
         label={t('terms.title')}
         onPress={() => {
           router.push('/terms');
@@ -57,5 +60,4 @@ export function LegalLinks() {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.small },
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
 });

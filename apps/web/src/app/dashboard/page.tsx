@@ -1,5 +1,6 @@
 import { formatDate } from '@repo/shared';
 import { EmptyState, ItemCard, List } from '@repo/ui';
+import Link from 'next/link';
 import { Frame } from '@/dashboard/frame';
 import { adminTitle, requireAdmin } from '@/server/admin';
 import { getLocale, getTranslate } from '@/server/locale';
@@ -15,6 +16,9 @@ export default async function DashboardPage() {
 
   return (
     <Frame title="dashboard.title">
+      <p>
+        {t('dashboard.about')} <Link href="/project">{t('project.title')}</Link>
+      </p>
       <h2>{t('items.title')}</h2>
       <List
         empty={<EmptyState text={t('items.empty')} />}

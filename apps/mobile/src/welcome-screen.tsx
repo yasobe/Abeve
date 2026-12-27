@@ -36,7 +36,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
               }
         }
       />
-      {!isLast && <Button label={t('welcome.skip')} onPress={onDone} />}
+      {!isLast && <Button kind="quiet" label={t('welcome.skip')} onPress={onDone} />}
       <LanguageButtons />
     </Page>
   );

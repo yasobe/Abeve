@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "expo start",
     "build": "pnpm check-env && expo export --platform all --output-dir dist",
+    "build:demo": "export EXPO_PUBLIC_APP_ENV=demo && node --run check-env && expo export --platform web --output-dir dist --clear && cp dist/+not-found.html dist/404.html",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "check-env": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/check-env.mjs",
@@ -15,14 +16,18 @@
     "@expo/metro-runtime": "~58.0.19",
     "@repo/shared": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "5.108.10",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-file-system": "~58.0.18",
+    "expo-font": "~58.0.12",
     "expo-linking": "~58.0.18",
+    "expo-local-authentication": "~58.0.3",
     "expo-network": "~58.0.6",
     "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
+    "expo-screen-capture": "~58.0.6",
     "expo-secure-store": "~58.0.4",
     "expo-sharing": "~58.0.25",
     "expo-status-bar": "~58.0.6",
@@ -35,6 +40,7 @@
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3"
   },
@@ -51,6 +57,9 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/test/environment.ts"
+    ],
     "testMatch": [
       "<rootDir>/test/**/*.test.tsx"
     ],

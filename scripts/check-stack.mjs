@@ -9,7 +9,23 @@ if (!hasDocker()) {
   process.exit(1);
 }
 const stack = startStack();
-const limitedSignInUrl = await startLimitedSignIn();
+/**
+ * Supabase limits attempts by network address only when it knows which header holds the address. In
+ * the cloud it does. The local version does not say it, so nothing is limited. Tests of the limits use a
+ * second sign-in server that knows the header.
+ */
+const limitedSignInUrl = await startSignIn('foundation_sign_in_limits', 54390, {
+  GOTRUE_RATE_LIMIT_HEADER: 'X-Forwarded-For',
+});
+/**
+ * And a third one that blocks robots, as after task 21 in docs/HUMAN-TASKS.md. LOCAL SUBSTITUTE: the
+ * secret is not real, so tests never send it a proof. It would ask the service outside.
+ */
+const captchaSignInUrl = await startSignIn('foundation_sign_in_captcha', 54392, {
+  GOTRUE_SECURITY_CAPTCHA_ENABLED: 'true',
+  GOTRUE_SECURITY_CAPTCHA_PROVIDER: 'turnstile',
+  GOTRUE_SECURITY_CAPTCHA_SECRET: 'not-a-real-secret',
+});
 
 // Public values of the copy on this computer. They are the same everywhere and open nothing else.
 const env = {
@@ -20,6 +36,7 @@ const env = {
   STACK_PUBLISHABLE_KEY: stack.publishableKey,
   STACK_MAIL_URL: stack.mailUrl,
   STACK_LIMITED_SIGN_IN_URL: limitedSignInUrl,
+  STACK_CAPTCHA_SIGN_IN_URL: captchaSignInUrl,
   NEXT_PUBLIC_APP_ENV: 'development',
   NEXT_PUBLIC_SUPABASE_URL: stack.apiUrl,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
@@ -73,25 +90,20 @@ for (const [name, ...args] of STEPS) {
   }
 }
 
-/**
- * Supabase limits attempts by network address only when it knows which header holds the address. In
- * the cloud it does. The local version does not say it, so nothing is limited. This starts a second
- * sign-in server with the same version and settings, plus that header, and tests use it for the limits.
- */
-async function startLimitedSignIn() {
-  const name = 'foundation_sign_in_limits';
+/** Another sign-in server, with the same version, settings and data, plus what is in `extra`. */
+async function startSignIn(name, port, extra) {
   const docker = (...args) => spawnSync('docker', args, { encoding: 'utf8' });
   const [original] = JSON.parse(docker('inspect', 'supabase_auth_foundation').stdout);
   // Always a new one, because it counts attempts in memory.
   docker('rm', '--force', name);
   const { status, stderr } = docker(
     ...['run', '--detach', '--rm', '--name', name, '--network', original.HostConfig.NetworkMode],
-    ...['--publish', '127.0.0.1:54390:9999'],
+    ...['--publish', `127.0.0.1:${port}:9999`],
     ...original.Config.Env.flatMap((value) => ['--env', value]),
-    ...['--env', 'GOTRUE_RATE_LIMIT_HEADER=X-Forwarded-For'],
+    ...Object.entries(extra).flatMap(([key, value]) => ['--env', `${key}=${value}`]),
     ...[original.Config.Image, ...original.Config.Cmd],
   );
-  const url = 'http://127.0.0.1:54390';
+  const url = `http://127.0.0.1:${port}`;
   if (status === 0) {
     process.on('exit', () => docker('rm', '--force', name));
     for (let i = 0; i < 60; i++) {
@@ -99,6 +111,6 @@ async function startLimitedSignIn() {
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }
-  console.error(`The sign-in server for the limits did not start\n${stderr}`);
+  console.error(`The sign-in server ${name} did not start\n${stderr}`);
   process.exit(1);
 }

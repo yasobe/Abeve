@@ -1,4 +1,4 @@
-import { useTheme } from '@repo/ui/native';
+import { useReducedMotion, useTheme } from '@repo/ui/native';
 import { Redirect, Stack, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { onAppActive } from '@/lib/platform';
@@ -15,6 +15,7 @@ export default function ClosedLayout() {
   const { preferences } = usePreferences();
   const { user } = useSession();
   const { colors } = useTheme();
+  const isReduced = useReducedMotion();
   const pathname = usePathname();
   useUsage(usageConsent, onAppActive, user?.id ?? null, pathname);
   // Someone who signs out goes to a plain sign-in: the next person may be someone else.
@@ -26,7 +27,8 @@ export default function ClosedLayout() {
   return (
     <Stack
       screenOptions={{
-        contentStyle: { backgroundColor: colors.background },
+        animation: isReduced ? 'none' : 'default',
+        contentStyle: { backgroundColor: colors.content },
         headerShown: false,
       }}
     />

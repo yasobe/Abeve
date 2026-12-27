@@ -63,7 +63,7 @@ test('without internet nothing that was typed is lost, and it is saved once', as
   await openApp(page);
   await signIn(page, newEmail(), 1);
   const { token } = await sessionOf(page);
-  await button(page, 'Item חדש').click();
+  await button(page, 'פריט חדש').click();
   const name = page.getByLabel('שם', { exact: true });
   await name.fill('בלי אינטרנט');
 
@@ -77,17 +77,22 @@ test('without internet nothing that was typed is lost, and it is saved once', as
 
   // The server saves it, and the answer is lost on the way.
   let lost = 0;
+  const listAnswered = page.waitForResponse('**/rest/v1/rpc/list_items*');
   await page.route('**/rest/v1/items*', async (route) => {
     if (route.request().method() !== 'POST' || lost > 0) return route.fallback();
     lost += 1;
+    // The list asks before the item is there, so only the person can find out by trying again.
+    await listAnswered;
     await route.fetch();
     return route.abort();
   });
   await button(page, 'שמירה').click();
-  await expect(page.getByText(/לא נשמר/)).toBeVisible();
+  // The list is already open, and says what happened.
+  await expect(page.getByRole('heading', { name: 'פריטים' })).toBeVisible();
+  await expect(page.getByText(/בלי אינטרנט.*לא נשמר/)).toBeVisible();
   await button(page, 'ניסיון נוסף').click();
-  await expect(page.getByRole('heading', { name: 'Items' })).toBeVisible();
-  await expect(page.getByText('בלי אינטרנט')).toBeVisible();
+  await expect(page.getByText(/לא נשמר/)).toHaveCount(0);
+  await expect(page.getByText('בלי אינטרנט')).toHaveCount(1);
   expect(lost).toBe(1);
   expect((await callApi('/rest/v1/items?select=title', { token })).body).toEqual([
     { title: 'בלי אינטרנט' },
@@ -100,7 +105,7 @@ test('a list that failed loads by itself when the internet comes back', async ({
 }) => {
   await openApp(page);
   await signIn(page, newEmail(), 1);
-  await expect(page.getByText('אין עדיין Items.')).toBeVisible();
+  await expect(page.getByText('אין עדיין פריטים.')).toBeVisible();
   const { token } = await sessionOf(page);
   await callApi('/rest/v1/items', { method: 'POST', token, body: { title: 'הגיע אחר כך' } });
   await context.setOffline(true);
@@ -130,16 +135,18 @@ test('the decision about usage is kept with the account, and can be taken back',
   expect(await saved()).toEqual([{ usage_consent: false }]);
   await consent.click();
   await expect(consent).toBeChecked();
-  expect(await saved()).toEqual([{ usage_consent: true }]);
+  // Shown at once, and saved a moment later.
+  await expect.poll(saved).toEqual([{ usage_consent: true }]);
   await page.reload();
   await expect(consent).toBeChecked();
   await consent.click();
   await expect(consent).not.toBeChecked();
-  expect(await saved()).toEqual([{ usage_consent: false }]);
+  await expect.poll(saved).toEqual([{ usage_consent: false }]);
 
   // A "no" without a connection, and the app is closed before it could be saved.
   await consent.click();
   await expect(consent).toBeChecked();
+  await expect.poll(saved).toEqual([{ usage_consent: true }]);
   const device = () => page.evaluate(() => localStorage.getItem('usage-device'));
   await page.route('**/rest/v1/**', (route) => route.abort());
   await consent.click();

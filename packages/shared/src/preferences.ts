@@ -4,6 +4,12 @@ import { localeSchema, type Locale } from './i18n';
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type ThemeChoice = (typeof THEMES)[number];
 
+/** What everything looks like: fonts, colors and shapes. The values are in packages/ui/src/tokens.ts. */
+export const LOOKS = ['precise', 'bold', 'friendly'] as const;
+export type LookChoice = (typeof LOOKS)[number];
+export const DEFAULT_LOOK: LookChoice = 'precise';
+export const lookSchema = z.enum(LOOKS).catch(DEFAULT_LOOK);
+
 /** What one device remembers, also before anyone signed in. A value that cannot be read is replaced alone. */
 export const preferencesSchema = z.object({
   /** `null` until someone chose a language on this device. */
@@ -11,6 +17,7 @@ export const preferencesSchema = z.object({
   /** The language of the last account here. Kept apart, so it never changes the next account. */
   accountLocale: localeSchema.nullable().catch(null),
   theme: z.enum(THEMES).catch('system'),
+  look: lookSchema,
   welcomeSeen: z.boolean().catch(false),
 });
 export type Preferences = z.infer<typeof preferencesSchema>;

@@ -67,6 +67,23 @@ it('a list shows its entries, or says that it is empty', () => {
   expect(screen.getByText('Nothing here')).toBeTruthy();
 });
 
+it('a list has a place for more, and a search field is announced as one', () => {
+  render(
+    <>
+      <Field kind="search" label="Search" />
+      <List
+        empty={null}
+        entries={['a']}
+        footer={<button type="button">More</button>}
+        keyOf={(entry) => entry}
+        renderEntry={(entry) => entry}
+      />
+    </>,
+  );
+  expect(screen.getByRole('searchbox', { name: 'Search' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'More' }).closest('ul')).toBeNull();
+});
+
 it('states are announced, and an error can be tried again', () => {
   const onRetry = vi.fn();
   render(

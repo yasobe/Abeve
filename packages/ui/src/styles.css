@@ -1,0 +1,382 @@
+/* The components on a web page. Every value comes from the look: see css.ts. */
+@import './fonts.css';
+
+[data-look] {
+  background: var(--content);
+  color: var(--text);
+}
+
+/* Never on the html element: its size is what every rem is counted from, and the person sets it. */
+body,
+[data-look]:not(:root) {
+  font: var(--weight-regular) var(--size-body) / 1.5 var(--font-regular);
+}
+
+.ui-button,
+.ui-tab,
+.ui-menu-item {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 20px;
+  border: var(--line-control) solid var(--controlBorder);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--weight-strong) var(--size-body) / 1.3 var(--font-strong);
+  cursor: pointer;
+}
+
+.ui-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ui-button[data-kind='main'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--onAccent);
+}
+
+.ui-button[data-kind='danger'] {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--onDanger);
+}
+
+:is(.ui-button, .ui-tab, .ui-menu-item):active:not(:disabled) {
+  opacity: 0.7;
+}
+
+:is(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ui-button[data-kind='quiet'] {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  text-align: start;
+}
+
+.ui-field {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.ui-field + .ui-field {
+  margin-block-start: 16px;
+}
+
+.ui-field label {
+  font-family: var(--font-strong);
+  font-weight: var(--weight-strong);
+}
+
+.ui-field input,
+.ui-field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: var(--line-control) solid var(--controlBorder);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--weight-regular) var(--size-body) / 1.5 var(--font-regular);
+}
+
+.ui-field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.ui-problem {
+  color: var(--danger);
+}
+
+.ui-note {
+  padding: 12px 16px;
+  border-radius: var(--radius-tag);
+  background: var(--noticeBackground);
+  color: var(--noticeText);
+}
+
+.ui-muted {
+  color: var(--textMuted);
+}
+
+.ui-state {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.ui-state > p {
+  margin: 0;
+}
+
+/* Rows of the same kind, with a line between them and not around them. */
+.ui-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-list > li + li {
+  border-block-start: var(--line-row) solid var(--border);
+}
+
+.ui-item {
+  display: flex;
+  flex-flow: var(--row-flow);
+  justify-content: space-between;
+  gap: 0 16px;
+  align-items: var(--row-align);
+  padding-block: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ui-item > strong {
+  font: var(--weight-row) var(--size-row) / 1.25 var(--font-row);
+}
+
+.ui-item > span {
+  color: var(--textMuted);
+  font-size: var(--size-small);
+}
+
+.ui-window {
+  max-width: min(26rem, calc(100% - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-window);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.ui-window::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.ui-window > h2 {
+  margin: 0;
+}
+
+.ui-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Comes from the bottom on a phone, and from the side of the text's end on a computer. */
+.ui-sheet {
+  inset-block: auto 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.ui-sheet > header {
+  display: flex;
+  max-width: none;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 8px;
+  padding: 0;
+}
+
+.ui-sheet > header > h2 {
+  margin: 0;
+}
+
+@media (min-width: 800px) {
+  .ui-sheet {
+    inset-block: 0;
+    inset-inline: auto 0;
+    width: 24rem;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+
+.ui-tabs > [role='tablist'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  border-block-end: var(--line-row) solid var(--border);
+}
+
+.ui-tab {
+  padding-inline: 12px;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--textMuted);
+}
+
+.ui-tab[aria-selected='true'] {
+  border-block-end-color: var(--accent);
+  color: var(--text);
+}
+
+.ui-tabs > [role='tabpanel'] {
+  padding-block: 16px;
+}
+
+.ui-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.ui-menu > .ui-button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ui-menu > [role='menu'] {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin-block-start: 4px;
+  padding-block: 4px;
+  border: var(--line-control) solid var(--controlBorder);
+  border-radius: min(var(--radius-control), 16px);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ui-menu-item {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: var(--weight-regular);
+  font-family: var(--font-regular);
+  text-align: start;
+}
+
+.ui-menu-item:focus-visible {
+  outline-offset: -3px;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ui-table caption {
+  padding-block: 8px;
+  color: var(--textMuted);
+  text-align: start;
+}
+
+.ui-table th,
+.ui-table td {
+  padding: 10px 0;
+  border-block-end: var(--line-row) solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.ui-table :is(th, td) + :is(th, td) {
+  padding-inline-start: 16px;
+}
+
+.ui-table th {
+  font-family: var(--font-strong);
+  font-weight: var(--weight-strong);
+}
+
+.ui-chart {
+  margin: 0;
+}
+
+/* The title belongs to the chart, and not to what is above it. */
+.ui-table + .ui-chart {
+  margin-block-start: 32px;
+}
+
+.ui-chart > figcaption {
+  font-family: var(--font-strong);
+  font-weight: var(--weight-strong);
+}
+
+.ui-chart > ul {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-chart li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: var(--size-small);
+}
+
+.ui-chart li > b {
+  font-family: var(--font-strong);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The bar starts at one line for all of them. */
+.ui-chart li > i {
+  flex-basis: 100%;
+  height: 10px;
+  border-inline-start: 1px solid var(--controlBorder);
+}
+
+.ui-chart li > i::before {
+  display: block;
+  width: var(--part);
+  height: 100%;
+  background: var(--accent);
+  content: '';
+}
+
+.ui-icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentcolor;
+}
+
+/* Movement only answers what the person did, and never for someone who asked for less of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-window[open] {
+    transition:
+      opacity 0.18s ease-out,
+      translate 0.18s ease-out;
+  }
+
+  @starting-style {
+    .ui-window[open] {
+      opacity: 0;
+    }
+
+    .ui-sheet[open] {
+      translate: 0 48px;
+    }
+  }
+}

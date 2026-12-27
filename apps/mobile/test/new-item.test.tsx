@@ -154,7 +154,8 @@ describe('a slow save', () => {
     const next = await show({ storage });
     await type('משהו אחר');
     await act(finish);
-    expect(onClose).not.toHaveBeenCalled();
+    // Only when it was sent. The answer closes nothing.
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(next.onClose).not.toHaveBeenCalled();
     await next.unmount();
     await show({ storage });

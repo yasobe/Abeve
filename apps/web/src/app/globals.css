@@ -4,31 +4,63 @@
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
 }
 
-header,
+body > header,
 main {
-  max-width: 720px;
+  /* About 75 letters on a line. */
+  max-width: 680px;
   margin-inline: auto;
-  padding-inline: 16px;
+  padding-inline: 20px;
 }
 
-header {
-  padding-block-start: 16px;
+/* The color of the title reaches both sides of the window, and its text stays in line with the rest. */
+body > header,
+.band,
+main > h1:first-child {
+  background: var(--background);
+  box-shadow: 0 0 0 100vmax var(--background);
+  clip-path: inset(0 -100vmax);
+}
+
+body > header {
+  padding-block-start: 8px;
 }
 
 main {
-  padding-block: 8px 24px;
+  padding-block: 0 48px;
   /* An address has no spaces, and must not make the page wider than the screen. */
   overflow-wrap: anywhere;
 }
 
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+  line-height: 1.2;
+}
+
 h1 {
-  font-size: 1.75rem;
+  margin: 0;
+  padding-block: 8px 16px;
+  font-size: var(--size-title);
+  line-height: var(--title-line);
+}
+
+h2 {
+  margin-block: 40px 8px;
+  font-size: var(--size-heading);
+}
+
+h3,
+h4 {
+  margin-block: 24px 4px;
+  font: var(--weight-row) var(--size-row) / 1.3 var(--font-row);
+}
+
+strong {
+  font-family: var(--font-strong);
+  font-weight: var(--weight-strong);
 }
 
 a {
@@ -55,54 +87,67 @@ form + form {
 nav {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 16px;
+  column-gap: 20px;
 }
 
-[aria-current='page'] {
+.band {
+  margin-block-end: 24px;
+}
+
+.band nav {
+  border-block-end: var(--line-row) solid var(--border);
+}
+
+.band nav a {
+  border-block-end: 3px solid transparent;
+  color: var(--textMuted);
+  text-decoration: none;
+}
+
+.band nav a:hover {
   color: var(--text);
-  font-weight: bold;
 }
 
-/* The dashboard has many small cards, and room for them on a computer. */
+.band nav [aria-current='page'] {
+  border-block-end-color: var(--accent);
+  color: var(--text);
+  font-family: var(--font-strong);
+  font-weight: var(--weight-strong);
+}
+
+/* The dashboard has room on a computer for the details of a row next to its name. */
 main.wide,
-body:has(main.wide) header {
-  max-width: 1100px;
+body:has(main.wide) > header {
+  max-width: 1040px;
 }
 
-.cards {
+.row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 4px 32px;
+  padding-block: 16px;
 }
 
-.card {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  height: 100%;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
+.row > :is(h2, h3, p) {
+  margin: 0;
 }
 
-.card > h2,
-.card > h3,
-.card > p {
-  margin: 0;
-  font-size: 1rem;
+.row > :is(h2, h3) {
+  font: var(--weight-row) var(--size-row) / 1.3 var(--font-row);
+}
+
+/* A short word about the state, and not a line of its own color. */
+.row > strong {
+  justify-self: start;
 }
 
 .quiet {
   color: var(--textMuted);
-  font-size: 0.875rem;
+  font-size: var(--size-small);
 }
 
 .filters {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
   align-items: end;
   margin-block: 16px;
 }
@@ -115,9 +160,141 @@ body:has(main.wide) header {
 
 .facts dt {
   color: var(--textMuted);
-  font-size: 0.875rem;
+  font-size: var(--size-small);
 }
 
 .facts dd {
   margin: 0;
+}
+
+/* One thing under the other with a line between, for a screen that is read and not only looked at. */
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines > li {
+  padding-block: 12px;
+  border-block-end: var(--line-row) solid var(--border);
+  /* The menu does not cover the task that a link leads to. */
+  scroll-margin-block-start: 16px;
+}
+
+.lines > li:target,
+.lines > li.asked {
+  padding-inline-start: 12px;
+  border-inline-start: 4px solid var(--accent);
+}
+
+.lines h2,
+.lines h3,
+.lines p {
+  margin-block: 0 4px;
+}
+
+.lines h2 {
+  font: var(--weight-row) var(--size-row) / 1.3 var(--font-row);
+}
+
+.numbered {
+  counter-reset: step;
+}
+
+.numbered > li {
+  counter-increment: step;
+}
+
+.numbered > li::before {
+  content: counter(step) '.';
+  margin-inline-end: 8px;
+  font-weight: bold;
+}
+
+/* One layer of the map stands on the next one. */
+.layer {
+  margin-block-start: 24px;
+  border-block-start: 2px solid var(--text);
+}
+
+.layer > h2 {
+  margin-block-start: 12px;
+}
+
+.layer .lines > li:last-child {
+  border-block-end: 0;
+}
+
+.tag {
+  display: inline-block;
+  padding-inline: 8px;
+  border: 1px solid var(--controlBorder);
+  border-radius: var(--radius-tag);
+  font-size: var(--size-small);
+}
+
+.tag[data-tone='attention'] {
+  border-color: var(--highlight);
+  background: var(--highlight);
+  color: var(--onHighlight);
+  font-family: var(--font-strong);
+  font-weight: var(--weight-strong);
+}
+
+.tag[data-tone='unknown'] {
+  border-style: dashed;
+}
+
+summary {
+  min-height: 48px;
+  align-content: center;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--accent);
+}
+
+/* A name with a hyphen that breaks in the middle of a Hebrew line is read in the wrong order. */
+code {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* A command is longer than a phone is wide. A part that scrolls alone is lost without a finger. */
+pre {
+  white-space: pre-wrap;
+}
+
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* A part of the page that is drawn in another look. */
+.sample {
+  margin-block-end: 32px;
+  padding: 20px;
+}
+
+@media (min-width: 800px) {
+  main.wide .row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    row-gap: 0;
+    align-items: baseline;
+  }
+
+  main.wide .row > * {
+    grid-column: 2;
+  }
+
+  /* The name stays next to all of its details. */
+  main.wide .row > :first-child {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+  }
 }

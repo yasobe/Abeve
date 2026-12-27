@@ -51,7 +51,10 @@ export async function requireAdmin(): Promise<Admin> {
 }
 
 /** The title would also tell everyone else that the page exists. */
-export async function adminTitle(key: PlainMessageKey): Promise<Metadata> {
+export async function adminTitle(
+  title: PlainMessageKey | { text: string | undefined },
+): Promise<Metadata> {
   if ((await getAdmin()) === null) return {};
-  return { title: (await getTranslate())(key) };
+  if (typeof title === 'string') return { title: (await getTranslate())(title) };
+  return title.text === undefined ? {} : { title: title.text };
 }

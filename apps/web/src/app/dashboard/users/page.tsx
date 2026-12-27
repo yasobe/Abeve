@@ -26,9 +26,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <p className="quiet">{t('users.logged')}</p>
       <p>{t('dashboard.found', { total })}</p>
       {entries.length === 0 && <EmptyState text={t('users.empty')} />}
-      <ul className="cards">
+      <ul className="ui-list">
         {entries.map((user) => (
-          <li className="card" key={user.id}>
+          <li className="row" key={user.id}>
             <Link href={`/dashboard/users/${user.id}`} prefetch={false}>
               <bdi>{user.email}</bdi>
             </Link>

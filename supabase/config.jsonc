@@ -45,6 +45,9 @@
       // The second step for admins: a code from an authenticator app.
       "totp": { "enroll_enabled": true, "verify_enabled": true },
     },
+    // Blocks robots that ask for codes. Ready and off: without the check on the screens nobody could sign
+    // in. In the cloud it is turned on in the dashboard. See task 21 in docs/HUMAN-TASKS.md.
+    "captcha": { "enabled": false, "provider": "turnstile", "secret": "env(CAPTCHA_SECRET)" },
     // Ready in the app, behind the switches sign_in_google and sign_in_apple. Both sides are off.
     "external": {
       "google": { "enabled": false },

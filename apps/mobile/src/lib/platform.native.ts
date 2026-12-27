@@ -22,14 +22,14 @@ import * as WebBrowser from 'expo-web-browser';
 import { Appearance, AppState, I18nManager, Platform as Phone } from 'react-native';
 import { alignDirection } from './direction';
 import { preferences } from './preferences-store';
-import { secureStorage, secureStoreOptions as options, storage } from './storage.native';
+import { secureStoreOptions as options, storage } from './storage.native';
 
 const INSTALLATION_KEY = 'installation-id';
 
 export const platform: Platform = {
   returnsToPage: false,
   returnTo: Linking.createURL('sign-in'),
-  sessionStorage: secureStorage,
+  sessionStorage: storage,
   openSignInPage: async (url, returnTo) => {
     const result = await WebBrowser.openAuthSessionAsync(url, returnTo);
     return result.type === 'success' ? result.url : null;

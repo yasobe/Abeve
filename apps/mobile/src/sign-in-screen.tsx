@@ -119,9 +119,10 @@ export function SignInScreen({ auth, flags, isSampleData, storage }: SignInScree
       />
       {message}
       <Button disabled={isBusy} kind="main" label={t('signIn.enter')} onPress={enter} />
-      <Button disabled={isBusy} label={t('signIn.newCode')} onPress={sendCode} />
+      <Button disabled={isBusy} kind="quiet" label={t('signIn.newCode')} onPress={sendCode} />
       <Button
         disabled={isBusy}
+        kind="quiet"
         label={t('signIn.otherAddress')}
         onPress={() => {
           setProblem(null);

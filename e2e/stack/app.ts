@@ -16,7 +16,7 @@ export async function signIn(
   page: Page,
   email: string,
   mailCount: number,
-  title = 'Items',
+  title = 'פריטים',
   mailLocale: 'he' | 'en' = 'he',
 ) {
   await page.getByLabel('כתובת מייל').fill(email);

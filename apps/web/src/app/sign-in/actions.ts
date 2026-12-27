@@ -1,6 +1,6 @@
 'use server';
 
-import { emailSchema, type PlainMessageKey } from '@repo/shared';
+import { captchaTokenSchema, emailSchema, type PlainMessageKey } from '@repo/shared';
 import { notFound, redirect } from 'next/navigation';
 import { getLocale } from '@/server/locale';
 import { explain } from '@/server/problem';
@@ -24,7 +24,9 @@ export async function signIn(previous: SignInState, form: FormData): Promise<Sig
 
   try {
     if (form.get('step') === 'email') {
-      await auth.requestCode(email.data, await getLocale());
+      // Nothing on the screen sends it yet. Task 21 in docs/HUMAN-TASKS.md turns the check on.
+      const captcha = captchaTokenSchema.safeParse(form.get('captcha') ?? undefined);
+      await auth.requestCode(email.data, await getLocale(), captcha.data);
       return { sentTo: email.data, problem: null };
     }
     const code = form.get('code');

@@ -14,7 +14,7 @@ test('sign up, stay signed in, sign out, sign in again, export, delete', async (
 
   await openApp(page);
   await signIn(page, email, 1);
-  await expect(page.getByText('אין עדיין Items.')).toBeVisible();
+  await expect(page.getByText('אין עדיין פריטים.')).toBeVisible();
 
   const { id, token } = await sessionOf(page);
   const title = 'Item שנשמר';
@@ -79,7 +79,7 @@ test('signing out everywhere closes the other device at once', async ({
   // Something that was typed there and not saved. Someone else may use that browser next.
   const drafts = () =>
     other.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('draft-item')));
-  await button(other, 'Item חדש').click();
+  await button(other, 'פריט חדש').click();
   await other.getByLabel('שם', { exact: true }).fill('לא נשמר');
   await expect.poll(drafts).toHaveLength(1);
 

@@ -1,7 +1,15 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+/** The same as `turbopack.rules` in next.config.ts. */
+const documentsAsText = {
+  name: 'documents-as-text',
+  /** @param {string} code @param {string} id */
+  transform: (code, id) => (id.endsWith('.md') ? `export default ${JSON.stringify(code)}` : null),
+};
+
 export default defineConfig({
+  plugins: [documentsAsText],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

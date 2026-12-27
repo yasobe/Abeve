@@ -1,44 +1,48 @@
 {
   "app": {
-    "iosCode": 5000000,
-    "androidCode": 5000000,
-    "browserCodeGzip": 700000,
-    "assets": 1000000
+    "iosCode": 4900000,
+    "androidCode": 4900000,
+    "browserCodeGzip": 620000,
+    "assets": 850000
   },
   "website": {
-    "scriptBytesPerPage": 250000,
-    "allBytesPerPage": 400000,
-    "largestContentfulPaintMs": 2500,
+    "scriptBytesPerPage": 225000,
+    "allBytesPerPage": 350000,
+    "largestContentfulPaintMs": 1500,
     "cumulativeLayoutShift": 0.1
   },
   "load": {
     "listItems": {
       "people": 50,
-      "slowMs": 300
+      "slowMs": 200
+    },
+    "listItemsPage": {
+      "people": 50,
+      "slowMs": 200
     },
     "createItem": {
       "people": 50,
-      "slowMs": 300
+      "slowMs": 200
     },
     "readSettings": {
       "people": 50,
-      "slowMs": 300
+      "slowMs": 200
     },
     "readStatus": {
       "people": 50,
-      "slowMs": 300
+      "slowMs": 200
     },
     "exportData": {
       "people": 10,
-      "slowMs": 500
+      "slowMs": 200
     },
     "adminListUsers": {
       "people": 5,
-      "slowMs": 500
+      "slowMs": 200
     },
     "adminReadLog": {
       "people": 5,
-      "slowMs": 500
+      "slowMs": 200
     }
   }
 }

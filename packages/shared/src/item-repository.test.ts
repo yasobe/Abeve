@@ -2,7 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { createItemRepository } from './create-item-repository';
 import type { Database } from './database.types';
-import { newItemSchema } from './item';
+import { ITEM_PAGE_MAX, MAX_ITEMS, newItemSchema, type Item } from './item';
+import { TooManyItemsError } from './item-repository';
 import { createMemoryItemRepository } from './memory-item-repository';
 import { createSupabaseItemRepository } from './supabase-item-repository';
 
@@ -95,7 +96,7 @@ describe('supabase repository', () => {
     const { client, requests } = clientReturning(200, [ROW]);
     const items = await createSupabaseItemRepository(client).list();
     expect(items).toEqual([{ id: ROW.id, title: 'Item', createdAt: ROW.created_at }]);
-    expect(requests[0]?.url).toContain('order=created_at.desc');
+    expect(requests[0]?.url).toContain('order=created_at.desc%2Cid.desc');
   });
 
   it('reports a server error instead of an empty list', async () => {
@@ -109,6 +110,81 @@ describe('supabase repository', () => {
     const { client, requests } = clientReturning(201, ROW);
     await expect(createSupabaseItemRepository(client).create({ title: ' ' })).rejects.toThrow();
     expect(requests).toHaveLength(0);
+  });
+});
+
+const many = (count: number): Item[] =>
+  Array.from({ length: count }, (_, n) => ({
+    id: `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`,
+    title: `Item ${n}`,
+    createdAt: ROW.created_at,
+  }));
+
+describe('one part of the list', () => {
+  const titles = (items: Item[]) => items.map(({ title }) => title);
+
+  it('goes through everything once, and says when there is no more', async () => {
+    const repository = createMemoryItemRepository(many(5));
+    const first = await repository.listPage({ size: 2 });
+    expect([titles(first.items), first.hasMore]).toEqual([['Item 0', 'Item 1'], true]);
+    // Something new meanwhile does not move the next part.
+    await repository.create({ title: 'new' });
+    const second = await repository.listPage({ size: 3, after: first.items[1] });
+    expect([titles(second.items), second.hasMore]).toEqual([['Item 2', 'Item 3', 'Item 4'], false]);
+    expect((await repository.listPage()).items).toHaveLength(6);
+  });
+
+  it('searches in the title, without the difference between large and small letters', async () => {
+    const repository = createMemoryItemRepository(many(12));
+    const page = await repository.listPage({ search: ' ITEM 1 ', size: 2 });
+    expect([titles(page.items), page.hasMore]).toEqual([['Item 1', 'Item 10'], true]);
+    expect(await repository.listPage({ search: '%' })).toEqual({ items: [], hasMore: false });
+  });
+
+  it('asks the server from the last item that is shown', async () => {
+    const { client, requests } = clientReturning(200, { items: [ROW], has_more: true });
+    const after = { id: ROW.id, createdAt: ROW.created_at };
+    const page = await createSupabaseItemRepository(client).listPage({ search: 'a', after });
+    expect(page).toEqual({
+      items: [{ id: ROW.id, title: 'Item', createdAt: ROW.created_at }],
+      hasMore: true,
+    });
+    expect(requests[0]?.url).toContain('/rpc/list_items');
+    // All the digits of the time, or the next part would skip items.
+    expect(await requests[0]?.json()).toEqual({
+      search: 'a',
+      page_size: 20,
+      before_created_at: ROW.created_at,
+      before_id: ROW.id,
+    });
+  });
+
+  it('reports an error, and does not send an invalid request', async () => {
+    const { client, requests } = clientReturning(403, { code: '42501', message: 'no' });
+    const repository = createSupabaseItemRepository(client);
+    await expect(repository.listPage()).rejects.toThrow('Could not load items');
+    await expect(repository.listPage({ size: ITEM_PAGE_MAX + 1 })).rejects.toThrow();
+    await expect(repository.listPage({ after: { id: 'x', createdAt: 'x' } })).rejects.toThrow();
+    expect(requests).toHaveLength(1);
+  });
+});
+
+describe('a full list', () => {
+  it('says so in memory, and still accepts saving again', async () => {
+    const items = many(MAX_ITEMS);
+    const repository = createMemoryItemRepository(items);
+    await expect(repository.create({ title: 'one more' })).rejects.toThrow(TooManyItemsError);
+    const [first] = items;
+    expect(await repository.create({ id: first?.id, title: 'again' })).toEqual(first);
+  });
+
+  it('is told apart from other refusals of the server', async () => {
+    const create = (message: string) =>
+      createSupabaseItemRepository(clientReturning(403, { code: '42501', message }).client).create({
+        title: 'Item',
+      });
+    await expect(create('too many items')).rejects.toThrow(TooManyItemsError);
+    await expect(create('permission denied')).rejects.toThrow('Could not create the item');
   });
 });
 

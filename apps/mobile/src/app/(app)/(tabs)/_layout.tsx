@@ -7,20 +7,28 @@ import { TabButton } from '@/tab-button';
 /** The navigation that is always there. The router reads the list of screens from these triggers. */
 export default function TabsLayout() {
   const t = useTranslate();
-  const { colors } = useTheme();
+  const { colors, line, tabs } = useTheme();
   return (
-    <Tabs style={styles.tabs}>
+    <Tabs style={[styles.tabs, { backgroundColor: colors.content }]}>
       <TabSlot style={styles.screen} />
       <TabList
         aria-label={t('nav.label')}
         role="tablist"
-        style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        style={
+          tabs === 'pill'
+            ? [styles.pill, { backgroundColor: colors.text }]
+            : {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderTopWidth: line.row,
+              }
+        }
       >
         <TabTrigger asChild href="/" name="items">
-          <TabButton label={t('nav.items')} />
+          <TabButton icon="list" label={t('nav.items')} />
         </TabTrigger>
         <TabTrigger asChild href="/settings" name="settings">
-          <TabButton label={t('nav.settings')} />
+          <TabButton icon="settings" label={t('nav.settings')} />
         </TabTrigger>
       </TabList>
     </Tabs>
@@ -31,5 +39,5 @@ const styles = StyleSheet.create({
   tabs: { flex: 1 },
   // Without a fixed height a long screen pushes the navigation off the display.
   screen: { flexBasis: 0, flexGrow: 1, flexShrink: 1 },
-  bar: { borderTopWidth: 1 },
+  pill: { alignSelf: 'center', borderRadius: 32, marginVertical: 8, padding: 4 },
 });

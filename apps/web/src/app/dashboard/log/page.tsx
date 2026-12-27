@@ -1,7 +1,7 @@
 import { formatTime, LOG_KINDS, readLogFilter, type LogKind, type PageQuery } from '@repo/shared';
-import { Button, EmptyState } from '@repo/ui';
+import { Button, DateField, EmptyState } from '@repo/ui';
 import Link from 'next/link';
-import { DateField, Select } from '@/dashboard/fields';
+import { Select } from '@/dashboard/fields';
 import { Frame } from '@/dashboard/frame';
 import { describeDetails } from '@/dashboard/log-details';
 import { Pager } from '@/dashboard/pager';
@@ -32,8 +32,8 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
             ...kinds.map((value) => ({ value, label: t(`log.${value}`) })),
           ]}
         />
-        <DateField defaultValue={from} label={t('log.from')} name="from" />
-        <DateField defaultValue={until} label={t('log.until')} name="until" />
+        <DateField defaultValue={from ?? ''} label={t('log.from')} name="from" />
+        <DateField defaultValue={until ?? ''} label={t('log.until')} name="until" />
         <Button kind="main" label={t('dashboard.filter')} type="submit" />
       </form>
       <Link href="/dashboard/log" prefetch={false}>
@@ -41,9 +41,9 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
       </Link>
       <p>{t('dashboard.found', { total })}</p>
       {entries.length === 0 && <EmptyState text={t('log.empty')} />}
-      <ul className="cards">
+      <ul className="ui-list">
         {entries.map((entry) => (
-          <li className="card" key={entry.id}>
+          <li className="row" key={entry.id}>
             <h2>{entry.kind === null ? <bdi>{entry.action}</bdi> : t(`log.${entry.kind}`)}</h2>
             {describeDetails(t, entry).map((detail) => (
               <p key={detail}>{detail}</p>

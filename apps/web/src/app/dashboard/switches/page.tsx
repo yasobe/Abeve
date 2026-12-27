@@ -19,9 +19,9 @@ export default async function SwitchesPage() {
     <Frame title="dashboard.switches">
       <h2>{t('switches.title')}</h2>
       {switches.length === 0 && <EmptyState text={t('switches.empty')} />}
-      <ul className="cards">
+      <ul className="ui-list">
         {switches.map((one) => (
-          <li className="card" key={one.key}>
+          <li className="row" key={one.key}>
             <About entry={one} locale={locale} t={t} />
             <strong>{t(one.enabled ? 'dashboard.on' : 'dashboard.off')}</strong>
             <ConfirmAction
@@ -39,9 +39,9 @@ export default async function SwitchesPage() {
       </ul>
       <h2>{t('switches.settings')}</h2>
       {settings.length === 0 && <EmptyState text={t('switches.empty')} />}
-      <ul className="cards">
+      <ul className="ui-list">
         {settings.map((one) => (
-          <li className="card" key={one.key}>
+          <li className="row" key={one.key}>
             <About entry={one} locale={locale} t={t} />
             <SettingForm setting={one} />
           </li>
@@ -60,7 +60,7 @@ interface AboutProps {
 /** The names and the descriptions come from the database, in English. */
 function About({ entry, locale, t }: AboutProps) {
   return (
-    <>
+    <div>
       <h3>
         <bdi>{entry.key}</bdi>
       </h3>
@@ -73,6 +73,6 @@ function About({ entry, locale, t }: AboutProps) {
         {t('switches.updated', { date: formatTime(locale, entry.updatedAt) })}
       </p>
       {entry.isPublic && <p className="quiet">{t('switches.public')}</p>}
-    </>
+    </div>
   );
 }

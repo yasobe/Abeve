@@ -44,9 +44,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <Button kind="main" label={t('dashboard.filter')} type="submit" />
       </form>
       {jobs.length === 0 && <EmptyState text={t('jobs.empty')} />}
-      <ul className="cards">
+      <ul className="ui-list">
         {jobs.map((job) => (
-          <li className="card" key={job.id}>
+          <li className="row" key={job.id}>
             <h2>
               <bdi>{job.kind}</bdi>
             </h2>

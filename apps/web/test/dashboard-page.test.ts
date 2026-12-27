@@ -45,6 +45,47 @@ const PAGES = {
     const page = await import('../src/app/dashboard/jobs/page');
     return { open: () => page.default(props), title: page.generateMetadata };
   },
+  project: async () => {
+    const page = await import('../src/app/project/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  stages: async () => {
+    const page = await import('../src/app/project/stages/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  tasks: async () => {
+    const page = await import('../src/app/project/tasks/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  control: async () => {
+    const page = await import('../src/app/project/control/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  design: async () => {
+    const page = await import('../src/app/project/design/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  lessons: async () => {
+    const page = await import('../src/app/learn/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  'one lesson': async () => {
+    const page = await import('../src/app/learn/[lesson]/page');
+    const lesson = { params: Promise.resolve({ lesson: 'app' }) };
+    return { open: () => page.default(lesson), title: () => page.generateMetadata(lesson) };
+  },
+  map: async () => {
+    const page = await import('../src/app/learn/map/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  glossary: async () => {
+    const page = await import('../src/app/learn/glossary/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
+  practice: async () => {
+    const page = await import('../src/app/learn/practice/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
 };
 const PAGE_LIST = Object.entries(PAGES);
 
@@ -54,8 +95,17 @@ const ACTION_INPUTS = {
   setSwitch: { ...SEEN, enabled: true },
   setSetting: { ...SEEN, typed: 'x' },
   retryJob: USER_ID,
+  chooseLook: 'bold',
 };
 const ACTION_LIST = Object.entries(ACTION_INPUTS) as [keyof typeof ACTION_INPUTS, unknown][];
+/** Every file with actions that need an admin, also one that is added later. */
+const ACTION_FILES = import.meta.glob<Record<string, (input: unknown) => Promise<unknown>>>(
+  '../src/app/{dashboard,project,learn}/**/actions.ts',
+);
+async function loadActions() {
+  const files = await Promise.all(Object.values(ACTION_FILES).map((load) => load()));
+  return files.flatMap((file) => Object.entries(file));
+}
 const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
 
 beforeEach(() => {
@@ -86,16 +136,21 @@ describe.each(['staging', 'production'])('without a session in %s', (appEnv) => 
   });
 
   it.each(ACTION_LIST)('the action %s is not found', async (name, input) => {
-    const actions = await import('../src/app/dashboard/actions');
-    await expect(actions[name](input)).rejects.toThrow(NOT_FOUND);
+    const action = Object.fromEntries(await loadActions())[name];
+    await expect(action?.(input)).rejects.toThrow(NOT_FOUND);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
 
+it('every page that needs an admin is tested here', () => {
+  const pages = import.meta.glob('../src/app/{dashboard,project,learn}/**/page.tsx');
+  expect(PAGE_LIST).toHaveLength(Object.keys(pages).length);
+});
+
 it('every action that exists is tested here', async () => {
   vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'production');
-  const actions = await import('../src/app/dashboard/actions');
-  expect(Object.keys(actions).sort()).toEqual(Object.keys(ACTION_INPUTS).sort());
+  const names = (await loadActions()).map(([name]) => name);
+  expect(names.sort()).toEqual(Object.keys(ACTION_INPUTS).sort());
 });
 
 describe('with a session', () => {
@@ -127,7 +182,7 @@ describe('with a session', () => {
   ])('everything stays closed when %s', async (_name, isAdmin) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     fetchSpy.mockImplementation(() => Promise.resolve(isAdmin()));
-    const actions = await import('../src/app/dashboard/actions');
+    const actions = Object.fromEntries(await loadActions());
     const attempts = [
       ...PAGE_LIST.map(
         ([, load]) =>
@@ -137,7 +192,7 @@ describe('with a session', () => {
       ...ACTION_LIST.map(
         ([name, input]) =>
           () =>
-            actions[name](input),
+            actions[name]?.(input),
       ),
     ];
     for (const attempt of attempts) {
@@ -150,11 +205,30 @@ describe('with a session', () => {
     }
   });
 
+  it('no title tells someone who is not an admin that the page exists', async () => {
+    fetchSpy.mockImplementation(() => Promise.resolve(answer(false)));
+    for (const [name, load] of PAGE_LIST) {
+      expect(await (await load()).title(), name).toEqual({});
+    }
+  });
+
   it('opens for an admin', async () => {
     fetchSpy.mockResolvedValueOnce(answer(true)).mockResolvedValueOnce(answer([]));
     const { open } = await PAGES.home();
     await expect(open()).resolves.toBeTruthy();
     expect(requestedPath(1)).toBe('/rest/v1/items');
+  });
+
+  it('opens the project site for an admin, and asks nothing else', async () => {
+    fetchSpy.mockImplementation(() => Promise.resolve(answer(true)));
+    for (const name of ['project', 'tasks', 'one lesson'] as const) {
+      const { open, title } = await PAGES[name]();
+      await expect(open()).resolves.toBeTruthy();
+      expect(await title()).toHaveProperty('title');
+    }
+    expect(fetchSpy.mock.calls.every((_call, i) => requestedPath(i)?.endsWith('is_admin'))).toBe(
+      true,
+    );
   });
 
   it('refuses a value that does not fit, also from an admin', async () => {

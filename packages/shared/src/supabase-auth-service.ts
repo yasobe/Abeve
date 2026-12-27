@@ -1,7 +1,14 @@
-import { isAuthError, type SupabaseClient, type User } from '@supabase/supabase-js';
+import {
+  isAuthError,
+  isAuthRetryableFetchError,
+  type SupabaseClient,
+  type User,
+} from '@supabase/supabase-js';
+import { z } from 'zod';
 import {
   accountExportSchema,
   AuthProblemError,
+  captchaTokenSchema,
   emailSchema,
   signInCodeSchema,
   type AuthProblem,
@@ -37,19 +44,32 @@ function throwIf(error: unknown): void {
 const toUser = (user: User | undefined): SignedInUser | null =>
   user === undefined ? null : { id: user.id, email: user.email ?? '' };
 
+const storedSessionSchema = z.object({ user: z.object({ id: z.uuid(), email: z.string() }) });
+
+/** `readSession` returns the session exactly as the client keeps it on this device. */
 export function createSupabaseAuthService(
   client: SupabaseClient<Database>,
   page: SignInPage,
+  readSession: () => Promise<string | null> = () => Promise.resolve(null),
 ): AuthService {
   const { auth } = client;
-  const signOut = async (scope: 'local' | 'global') => {
-    const { error } = await auth.signOut({ scope });
-    throwIf(error);
-  };
 
   return {
     // Read from this device, only to choose a screen. The database checks the token on every request.
-    currentUser: async () => toUser((await auth.getSession()).data.session?.user),
+    currentUser: async () => {
+      const { data, error } = await auth.getSession();
+      // Not signed out: the session is still here, and the client tries again by itself.
+      if (isAuthRetryableFetchError(error)) throw new AuthProblemError('offline', { cause: error });
+      return toUser(data.session?.user);
+    },
+    rememberedUser: async () => {
+      try {
+        const { user } = storedSessionSchema.parse(JSON.parse((await readSession()) ?? 'null'));
+        return { id: user.id, email: user.email };
+      } catch {
+        return null;
+      }
+    },
     checkSession: async () => {
       if ((await auth.getSession()).data.session === null) return;
       const { error } = await auth.getUser();
@@ -62,18 +82,25 @@ export function createSupabaseAuthService(
       }
     },
     onChange: (listener) => {
-      const { data } = auth.onAuthStateChange((_event, session) => {
+      const { data } = auth.onAuthStateChange((event, session) => {
+        // The first event is also empty when the session could not be renewed. `currentUser` knows why.
+        if (event === 'INITIAL_SESSION' && session === null) return;
         listener(toUser(session?.user));
       });
       return () => {
         data.subscription.unsubscribe();
       };
     },
-    requestCode: async (input, locale) => {
+    requestCode: async (input, locale, captcha) => {
       const email = emailSchema.parse(input);
+      const captchaToken = captchaTokenSchema.parse(captcha);
       const { error } = await auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true, data: { locale } },
+        options: {
+          shouldCreateUser: true,
+          data: { locale },
+          ...(captchaToken !== undefined && { captchaToken }),
+        },
       });
       throwIf(error);
     },
@@ -97,8 +124,19 @@ export function createSupabaseAuthService(
       if (code === null) throw new AuthProblemError('unknown');
       throwIf((await auth.exchangeCodeForSession(code)).error);
     },
-    signOut: () => signOut('local'),
-    signOutEverywhere: () => signOut('global'),
+    signOut: async () => {
+      const { error } = await auth.signOut({ scope: 'local' });
+      if (!error) return;
+      // The client forgets the session before it tells the server. Whoever asked can clean up after
+      // the person when it is gone from here, also if the server did not hear about it.
+      const { data } = await auth.getSession();
+      // The client may say that nobody is here while it still keeps a session it could not renew.
+      if (data.session !== null || (await readSession()) !== null) throwIf(error);
+    },
+    signOutEverywhere: async () => {
+      const { error } = await auth.signOut({ scope: 'global' });
+      throwIf(error);
+    },
     exportData: async () => {
       const { data, error } = await client.rpc('export_my_data');
       throwIf(error);

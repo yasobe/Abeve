@@ -52,7 +52,18 @@ async function measure(page: Page, path: string) {
   return { ...paint, ...bytes };
 }
 
-for (const path of ['/', '/privacy', '/dashboard/users']) {
+const PATHS = [
+  '/',
+  '/privacy',
+  '/dashboard/users',
+  '/project',
+  '/project/tasks',
+  '/project/control',
+  '/learn',
+  '/learn/11',
+  '/learn/glossary',
+];
+for (const path of PATHS) {
   test(`${path} is light, and fast on a slow phone`, async ({ browser, baseURL }) => {
     const runs: Awaited<ReturnType<typeof measure>>[] = [];
     // The middle one of three, because one slow moment of this computer says nothing about the page.

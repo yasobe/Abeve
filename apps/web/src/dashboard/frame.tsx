@@ -23,20 +23,22 @@ export async function Frame({ title, children }: FrameProps) {
   const t = await getTranslate();
   return (
     <main className="wide">
-      <h1>{t(title)}</h1>
-      <nav aria-label={t('dashboard.nav')}>
-        {PAGES.map(([path, name]) => (
-          // Without prefetch: opening the list of people is written to the log.
-          <Link
-            aria-current={name === title ? 'page' : undefined}
-            href={path}
-            key={path}
-            prefetch={false}
-          >
-            {t(name)}
-          </Link>
-        ))}
-      </nav>
+      <div className="band">
+        <h1>{t(title)}</h1>
+        <nav aria-label={t('dashboard.nav')}>
+          {PAGES.map(([path, name]) => (
+            // Without prefetch: opening the list of people is written to the log.
+            <Link
+              aria-current={name === title ? 'page' : undefined}
+              href={path}
+              key={path}
+              prefetch={false}
+            >
+              {t(name)}
+            </Link>
+          ))}
+        </nav>
+      </div>
       {config.supabase === null && <Message>{t('status.sampleData')}</Message>}
       {children}
     </main>

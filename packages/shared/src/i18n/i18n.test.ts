@@ -26,12 +26,10 @@ it('has no Hebrew left in the English texts', () => {
 });
 
 it('has no text that was copied to Hebrew without a translation', () => {
-  // Item is the placeholder name of the entity, and stays in English.
-  const names = new Set(['nav.items', 'items.title']);
-  const left = Object.entries(messages.he).filter(
-    ([key, text]) => !names.has(key) && !/\p{Script=Hebrew}/u.test(text),
-  );
+  const left = Object.entries(messages.he).filter(([, text]) => !/\p{Script=Hebrew}/u.test(text));
   expect(left).toEqual([]);
+  // The placeholder entity has a Hebrew name too.
+  expect(Object.values(messages.he).filter((text) => /\bItems?\b/.test(text))).toEqual([]);
 });
 
 it('puts values in, apart from the direction of the sentence', () => {

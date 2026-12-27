@@ -79,6 +79,11 @@ const someone = (person, turn) => tokens[(person * 37 + turn * 101) % PEOPLE];
 const items = '/items?select=id,title,created_at&order=created_at.desc';
 const QUERIES = {
   listItems: (person, turn) => call(items, { token: someone(person, turn) }),
+  listItemsPage: (person, turn) =>
+    call('/rpc/list_items', {
+      token: someone(person, turn),
+      body: { search: turn % 2 === 0 ? '' : 'load' },
+    }),
   createItem: (person, turn) =>
     call('/items', { token: someone(person, turn), body: { title: 'From the load test' } }),
   readSettings: (person, turn) =>

@@ -1,13 +1,26 @@
 /** Components for the app. */
+export { BarChart } from './bar-chart.native';
 export { Button } from './button.native';
+export { Choice, Toggle } from './choice.native';
 export type * from './component.types';
 export { ConfirmDialog } from './confirm-dialog.native';
+export { CoveredProvider, useCovered } from './covered.native';
+export { DateField } from './date-field.native';
 export { Field } from './field.native';
+export { fontFiles } from './fonts.native';
+export { Icon } from './icon.native';
+export { ICONS, type IconName } from './icons';
 export { ItemCard } from './item-card.native';
 export type { ItemCardProps } from './item-card.types';
+export { Line } from './line.native';
 export { List } from './list.native';
+export { Menu } from './menu.native';
 export { Message } from './message.native';
+export { Sheet } from './sheet.native';
 export { EmptyState, ErrorState, Loading } from './states.native';
+export { Table } from './table.native';
+export { Tabs } from './tabs.native';
 export { AppText } from './text.native';
 export { ThemeProvider, useTheme } from './theme.native';
 export * from './tokens';
+export { useReducedMotion } from './use-reduced-motion.native';

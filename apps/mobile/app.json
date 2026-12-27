@@ -6,6 +6,15 @@
     "orientation": "portrait",
     "scheme": "foundation",
     "userInterfaceStyle": "automatic",
+    "locales": {
+      "he": "./locales/he.json"
+    },
+    "android": {
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
     "web": {
       "output": "static"
     },
@@ -14,6 +23,12 @@
         "expo-router",
         {
           "sitemap": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Opens the app after you turned on the lock in the settings."
         }
       ],
       [

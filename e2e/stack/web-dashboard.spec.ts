@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from '../accessibility';
+import { watchBlocked } from '../policy';
 import { asOwner, callApi, codeFrom, newEmail, signInByApi } from './local';
 import { authenticatorCode, signIn, signInAsAdmin } from './web';
 
@@ -127,12 +128,28 @@ test('an admin does everything, and the same requests are refused to everyone el
   await asOwner('update auth.users set banned_until = null where id = $1', [id]);
   await asOwner(`update private.jobs set status = 'dead' where id = $1`, [JOB]);
   const before = await state();
-  const paths = ['', '/users', `/users/${id}`, '/switches', '/log', '/jobs'];
+  const projectPaths = [
+    ...['', '/stages', '/tasks', '/control'].map((path) => `/project${path}`),
+    ...['', '/app', '/01', '/map', '/glossary', '/practice'].map((path) => `/learn${path}`),
+  ];
+  const paths = [
+    ...['', '/users', `/users/${id}`, '/switches', '/log', '/jobs'].map(
+      (path) => `/dashboard${path}`,
+    ),
+    ...projectPaths,
+  ];
+  // An admin with two steps reads the project site.
+  for (const path of projectPaths) {
+    expect((await page.request.get(path)).status(), path).toBe(200);
+  }
   for (const context of [guest, user, oneStep]) {
     for (const path of paths) {
-      const answer = await context.request.get(`/dashboard${path}`);
+      const answer = await context.request.get(path);
       expect(answer.status(), path).toBe(404);
-      expect(await answer.text()).not.toContain('דשבורד');
+      expect(await answer.text()).not.toMatch(/דשבורד|מצב הפרויקט|שיעורים/);
+      // What the site asks for when a link is pressed.
+      const data = await context.request.get(path, { headers: { RSC: '1' } });
+      expect(await data.text(), path).not.toMatch(/דשבורד|מצב הפרויקט|שיעורים|להחליט מה המוצר/);
     }
     for (const { url, headers, body } of actions) {
       const answer = await context.request.post(url, {
@@ -156,6 +173,7 @@ for (const locale of ['he', 'en'] as const) {
     baseURL,
   }) => {
     test.slow();
+    const blockedByPolicy = await watchBlocked(page);
     const say = (hebrew: string, english: string) => (locale === 'he' ? hebrew : english);
     await context.addCookies([{ name: 'locale', value: locale, url: baseURL ?? '' }]);
     const email = newEmail();
@@ -232,5 +250,6 @@ for (const locale of ['he', 'en'] as const) {
     await button(page, say('כניסה', 'Sign in')).click();
     await expect(page.getByRole('alert').filter({ hasText: say('חסום', 'blocked') })).toBeVisible();
     await expectAccessible(page, { name: 'web-blocked' });
+    expect(blockedByPolicy).toEqual([]);
   });
 }

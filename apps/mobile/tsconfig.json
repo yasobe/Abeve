@@ -5,6 +5,12 @@
     "types": ["jest"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "../../packages/ui/src/font-files.d.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

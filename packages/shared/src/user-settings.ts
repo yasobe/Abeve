@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Database } from './database.types';
 import { DEFAULT_LOCALE, localeSchema } from './i18n';
 
-const userSettingsSchema = z.object({
+export const userSettingsSchema = z.object({
   /** The language of messages that the server sends. */
   locale: localeSchema,
   pushEnabled: z.boolean(),

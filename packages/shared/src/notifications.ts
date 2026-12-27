@@ -5,6 +5,12 @@ import type { Database } from './database.types';
 export type PushAccess =
   { status: 'on'; token: string } | { status: 'blocked' } | { status: 'unavailable' };
 
+/**
+ * For each person. One more takes the place of the one that was not used for the longest time.
+ * Keep in sync with private.limit_devices() and public.register_device() in supabase/migrations.
+ */
+export const MAX_DEVICES = 20;
+
 /** What only a phone can do. A browser leaves it out. */
 export interface PushPlatform {
   os: 'ios' | 'android';

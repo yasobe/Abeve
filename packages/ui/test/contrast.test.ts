@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { palettes, themeCss, type Colors } from '../src';
+import { looks, themeCss, type Colors, type Look } from '../src';
 
 /** The formula of WCAG 2.2, https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio */
 function luminance(hex: string) {
@@ -26,21 +26,33 @@ const TEXT: [keyof Colors, keyof Colors][] = [
   ['noticeText', 'noticeBackground'],
   ['onAccent', 'accent'],
   ['onDanger', 'danger'],
+  ['text', 'content'],
+  ['textMuted', 'content'],
+  ['accent', 'content'],
+  ['danger', 'content'],
+  ['onHighlight', 'highlight'],
 ];
 const CONTROLS: [keyof Colors, keyof Colors][] = [
   ['controlBorder', 'background'],
   ['controlBorder', 'surface'],
   ['accent', 'background'],
   ['danger', 'background'],
+  ['controlBorder', 'content'],
+  ['accent', 'content'],
+  ['danger', 'content'],
 ];
+
+const THEMES = (Object.keys(looks) as Look[]).flatMap((look) =>
+  (['light', 'dark'] as const).map((scheme) => [look, scheme] as const),
+);
 
 it('measures like the standard', () => {
   expect(contrast('#ffffff', '#000000')).toBeCloseTo(21);
   expect(contrast('#777777', '#ffffff')).toBeCloseTo(4.48, 2);
 });
 
-describe.each(['light', 'dark'] as const)('%s', (scheme) => {
-  const colors = palettes[scheme];
+describe.each(THEMES)('%s, %s', (look, scheme) => {
+  const colors = looks[look].colors[scheme];
 
   it.each(TEXT)('%s can be read on %s', (text, behind) => {
     expect(contrast(colors[text], colors[behind])).toBeGreaterThanOrEqual(4.5);
@@ -51,6 +63,7 @@ describe.each(['light', 'dark'] as const)('%s', (scheme) => {
   });
 
   it('reaches the web page', () => {
-    for (const color of Object.values(colors)) expect(themeCss).toContain(color);
+    const [, css = ''] = themeCss.split(`[data-look=${look}]`);
+    for (const color of Object.values(colors)) expect(css.split('\n')[0]).toContain(color);
   });
 });

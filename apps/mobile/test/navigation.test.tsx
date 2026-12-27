@@ -48,8 +48,8 @@ describe('a guest', () => {
 
   it.each([
     ['/settings', 'הגדרות'],
-    ['/items/new', 'Item חדש'],
-    ['/', 'Items'],
+    ['/items/new', 'פריט חדש'],
+    ['/', 'פריטים'],
   ])('who opens %s signs in first, and then arrives there', async (path, title) => {
     const view = await openAt(path);
     expect(await screen.findByRole('heading', { name: 'כניסה' })).toBeTruthy();
@@ -88,13 +88,13 @@ describe('a signed-in person', () => {
 
   it('has the same navigation on every main screen', async () => {
     const view = await openAt('/');
-    expect(await screen.findByRole('tab', { name: 'Items' })).toBeSelected();
+    expect(await screen.findByRole('tab', { name: 'פריטים' })).toBeSelected();
     await fireEvent.press(screen.getByRole('tab', { name: 'הגדרות' }));
     await waitFor(() => {
       expect(view.getPathname()).toBe('/settings');
     });
     expect(screen.getByRole('tab', { name: 'הגדרות' })).toBeSelected();
-    expect(screen.getByRole('tab', { name: 'Items' })).not.toBeSelected();
+    expect(screen.getByRole('tab', { name: 'פריטים' })).not.toBeSelected();
   });
 
   it('does not see sign-in or the introduction again', async () => {
@@ -121,7 +121,7 @@ describe('a signed-in person', () => {
     await openAt('/nothing-here');
     expect(await screen.findByRole('heading', { name: 'הדף לא נמצא' })).toBeTruthy();
     await press('לדף הראשי');
-    expect(await screen.findByRole('heading', { name: 'Items' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'פריטים' })).toBeTruthy();
   });
 });
 

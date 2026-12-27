@@ -2,11 +2,11 @@ import { StyleSheet, View } from 'react-native';
 import type { MessageProps } from './component.types';
 import { AppText } from './text.native';
 import { useTheme } from './theme.native';
-import { radius, spacing } from './tokens';
+import { spacing } from './tokens';
 
 /** `accessible` makes the whole message one stop for a screen reader. */
 export function Message({ kind = 'notice', children }: MessageProps) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   if (kind === 'problem') {
     return (
       <View accessible aria-live="polite" role="alert">
@@ -18,7 +18,10 @@ export function Message({ kind = 'notice', children }: MessageProps) {
     <View
       accessible
       role="note"
-      style={[styles.notice, { backgroundColor: colors.noticeBackground }]}
+      style={[
+        styles.notice,
+        { backgroundColor: colors.noticeBackground, borderRadius: radius.tag },
+      ]}
     >
       <AppText color="noticeText">{children}</AppText>
     </View>
@@ -26,5 +29,5 @@ export function Message({ kind = 'notice', children }: MessageProps) {
 }
 
 const styles = StyleSheet.create({
-  notice: { borderRadius: radius, padding: spacing.medium },
+  notice: { paddingHorizontal: spacing.medium, paddingVertical: 12 },
 });

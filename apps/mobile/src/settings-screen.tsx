@@ -4,6 +4,7 @@ import {
   THEMES,
   type AuthService,
   type NotificationService,
+  type PlainMessageKey,
   type PushAccess,
   type SignedInUser,
   type UserSettings,
@@ -12,23 +13,27 @@ import {
 import {
   AppText,
   Button,
+  Choice,
   ConfirmDialog,
   ErrorState,
+  Line,
   Loading,
   Message,
   spacing,
+  Toggle,
 } from '@repo/ui/native';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Choice, Toggle } from './choices';
+import { useAppLock, useWhenShown } from './app-lock';
+import { AppLockSettings } from './app-lock-settings';
 import type { TextStorage } from './lib/chunked-storage';
 import { LegalLinks } from './legal-screen';
 import { usageRefusalKey, type UsageConsent } from './lib/usage-consent';
 import { Page } from './page';
 import { usePreferences, useTranslate } from './preferences';
+import { useAccountSettings } from './use-account-settings';
 import { useAction } from './use-action';
 import { itemDraftKey } from './use-draft';
-import { useLoad } from './use-load';
 
 interface AccountSettingsProps {
   userId: string;
@@ -45,7 +50,12 @@ interface AccountProps {
   saveTextFile: (name: string, text: string) => Promise<void>;
 }
 
-export function SettingsScreen(props: Omit<AccountSettingsProps, 'userId'> & AccountProps) {
+interface SettingsScreenProps extends Omit<AccountSettingsProps, 'userId'>, AccountProps {
+  /** `null` in the version people get from a store. */
+  onDesign: (() => void) | null;
+}
+
+export function SettingsScreen(props: SettingsScreenProps) {
   const t = useTranslate();
   return (
     <Page title={t('settings.title')}>
@@ -56,6 +66,7 @@ export function SettingsScreen(props: Omit<AccountSettingsProps, 'userId'> & Acc
         usageConsent={props.usageConsent}
         userId={props.user.id}
       />
+      <AppLockSettings />
       <Account
         auth={props.auth}
         saveTextFile={props.saveTextFile}
@@ -63,6 +74,9 @@ export function SettingsScreen(props: Omit<AccountSettingsProps, 'userId'> & Acc
         user={props.user}
       />
       <LegalLinks />
+      {props.onDesign !== null && (
+        <Button kind="quiet" label={t('design.title')} onPress={props.onDesign} />
+      )}
     </Page>
   );
 }
@@ -98,23 +112,15 @@ function Display() {
 /** What is kept with the account, and not on this device: notifications and privacy. */
 function AccountSettings({ userId, settings, notifications, usageConsent }: AccountSettingsProps) {
   const t = useTranslate();
-  const load = useCallback(() => settings.get(), [settings]);
-  const { data, status, retry, setData } = useLoad(load);
+  const { data, status, retry, problems, change } = useAccountSettings(settings, userId);
   const [push, setPush] = useState<PushAccess['status'] | null>(null);
-  const { isBusy, problem, run } = useAction();
+  const { isBusy, problem: pushProblem, run } = useAction();
 
-  const [failedIn, setFailedIn] = useState<'notifications' | 'privacy'>('notifications');
-  const save = (part: typeof failedIn, action: () => Promise<UserSettings>) => {
-    setFailedIn(part);
-    void run(async () => {
-      setData(await action());
-    });
+  const changeNotifications = (changes: Partial<UserSettings>) => {
+    change('notifications', changes, () => settings.update(changes));
   };
-  const change = (changes: Partial<UserSettings>) => {
-    save('notifications', () => settings.update(changes));
-  };
-  const problemIn = (part: typeof failedIn) =>
-    problem !== null && failedIn === part && <Message kind="problem">{t(problem)}</Message>;
+  const problemIn = (problem: PlainMessageKey | null | undefined) =>
+    problem && <Message kind="problem">{t(problem)}</Message>;
 
   return (
     <>
@@ -128,21 +134,20 @@ function AccountSettings({ userId, settings, notifications, usageConsent }: Acco
             text={t('status.loadFailed')}
           />
         )}
-        {data !== null && (
+        {data !== undefined && (
           <>
             <Toggle
-              disabled={isBusy}
               label={t('settings.push')}
               onChange={(pushEnabled) => {
-                change({ pushEnabled });
+                changeNotifications({ pushEnabled });
               }}
               value={data.pushEnabled}
             />
+            <Line />
             <Toggle
-              disabled={isBusy}
               label={t('settings.email')}
               onChange={(emailEnabled) => {
-                change({ emailEnabled });
+                changeNotifications({ emailEnabled });
               }}
               value={data.emailEnabled}
             />
@@ -157,30 +162,30 @@ function AccountSettings({ userId, settings, notifications, usageConsent }: Acco
             disabled={isBusy}
             label={t('settings.pushEnable')}
             onPress={() => {
-              setFailedIn('notifications');
               void run(async () => {
                 setPush(await notifications.register({ ask: true }));
               });
             }}
           />
         )}
-        {problemIn('notifications')}
+        {problemIn(problems.notifications ?? pushProblem)}
       </Section>
-      {data !== null && (
+      {data !== undefined && (
         <Section>
           <AppText kind="heading">{t('settings.privacy')}</AppText>
           <Toggle
-            disabled={isBusy}
             label={t('settings.usage')}
             onChange={(isAgreed) => {
-              save('privacy', () => usageConsent.change(userId, isAgreed));
+              change('privacy', { usageConsent: isAgreed }, () =>
+                usageConsent.change(userId, isAgreed),
+              );
             }}
             value={data.usageConsent}
           />
           <AppText color="textMuted" kind="small">
             {t('settings.usageNote')}
           </AppText>
-          {problemIn('privacy')}
+          {problemIn(problems.privacy)}
         </Section>
       )}
     </>
@@ -189,6 +194,8 @@ function AccountSettings({ userId, settings, notifications, usageConsent }: Acco
 
 function Account({ auth, user, storage, saveTextFile }: AccountProps) {
   const t = useTranslate();
+  const lock = useAppLock();
+  const whenShown = useWhenShown();
   const [isDeleting, setIsDeleting] = useState(false);
   const { isBusy, problem, setProblem, run } = useAction();
 
@@ -197,9 +204,12 @@ function Account({ auth, user, storage, saveTextFile }: AccountProps) {
     void run(async () => {
       await action();
       await storage.removeItem(itemDraftKey(user.id));
+      await lock?.forget();
     });
   const exportData = async () => {
-    await saveTextFile('my-data.json', JSON.stringify(await auth.exportData(), null, 2));
+    const data = JSON.stringify(await auth.exportData(), null, 2);
+    await whenShown();
+    await saveTextFile('my-data.json', data);
   };
 
   return (
@@ -207,29 +217,42 @@ function Account({ auth, user, storage, saveTextFile }: AccountProps) {
       <AppText kind="heading">{t('settings.account')}</AppText>
       <AppText>{user.email}</AppText>
       {problem !== null && !isDeleting && <Message kind="problem">{t(problem)}</Message>}
-      <Button disabled={isBusy} label={t('settings.export')} onPress={() => void run(exportData)} />
-      <Button
-        disabled={isBusy}
-        label={t('action.signOut')}
-        onPress={() => {
-          leave(() => auth.signOut());
-        }}
-      />
-      <Button
-        disabled={isBusy}
-        label={t('settings.signOutEverywhere')}
-        onPress={() => {
-          leave(() => auth.signOutEverywhere());
-        }}
-      />
-      <Button
-        disabled={isBusy}
-        label={t('settings.delete')}
-        onPress={() => {
-          setProblem(null);
-          setIsDeleting(true);
-        }}
-      />
+      <View>
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('settings.export')}
+          onPress={() => void run(exportData)}
+        />
+        <Line />
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('action.signOut')}
+          onPress={() => {
+            leave(() => auth.signOut());
+          }}
+        />
+        <Line />
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('settings.signOutEverywhere')}
+          onPress={() => {
+            leave(() => auth.signOutEverywhere());
+          }}
+        />
+        <Line />
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('settings.delete')}
+          onPress={() => {
+            setProblem(null);
+            setIsDeleting(true);
+          }}
+        />
+      </View>
       <ConfirmDialog
         cancelLabel={t('action.cancel')}
         confirmLabel={t('settings.deleteConfirm')}
@@ -254,5 +277,5 @@ function Account({ auth, user, storage, saveTextFile }: AccountProps) {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.small },
+  section: { gap: spacing.small, paddingTop: spacing.small },
 });

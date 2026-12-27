@@ -171,6 +171,52 @@ test('nobody stores more than the limit, also with many uploads at once and with
   ).toEqual([]);
 });
 
+test('requests that arrive together do not pass the limits of a person', async () => {
+  const user = await signInByApi();
+  const own = async (table: 'items' | 'devices') =>
+    ((await callApi(`/rest/v1/${table}?select=id`, { token: user.token })).body as unknown[])
+      .length;
+  const together = (path: string, body: (n: number) => object) =>
+    Promise.all(
+      Array.from({ length: 12 }, (_, n) =>
+        callApi(path, { method: 'POST', token: user.token, body: body(n) }),
+      ),
+    );
+
+  await asOwner(
+    `insert into public.items (owner_id, title) select $1, 'Item ' || n from generate_series(1, 997) n`,
+    [user.id],
+  );
+  const items = await together('/rest/v1/items', (n) => ({ title: `Together ${n}` }));
+  expect(items.filter(({ status }) => status === 201)).toHaveLength(3);
+  const refused = items.filter(({ status }) => status === 403);
+  expect(refused).toHaveLength(9);
+  expect(refused[0]?.body).toMatchObject({ message: 'too many items' });
+  // Also what an app that is already installed asks for: the whole list, with nothing left out.
+  expect(await own('items')).toBe(1000);
+
+  await asOwner(
+    `insert into public.devices (user_id, installation_id, platform)
+     select $1, gen_random_uuid(), 'ios' from generate_series(1, 17)`,
+    [user.id],
+  );
+  const devices = await together('/rest/v1/devices', () => ({
+    installation_id: randomUUID(),
+    platform: 'ios',
+  }));
+  expect(devices.filter(({ status }) => status === 201)).toHaveLength(3);
+  expect(await own('devices')).toBe(20);
+  // A phone that registers takes a place, so all of them are accepted and the limit still holds.
+  const phones = await together('/rest/v1/rpc/register_device', (n) => ({
+    device_installation_id: randomUUID(),
+    device_platform: 'ios',
+    device_push_token: `ExponentPushToken[${user.id}-${n}]`,
+  }));
+  expect(phones.map(({ status }) => status)).toEqual(phones.map(() => 204));
+  expect(await own('devices')).toBe(20);
+  await callApi('/rest/v1/rpc/delete_my_account', { method: 'POST', token: user.token });
+});
+
 test('a signed upload link does not go around the checks', async () => {
   const user = await signInByApi();
   const path = `${user.id}/link.png`;

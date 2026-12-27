@@ -1,13 +1,14 @@
 import {
   createTranslate,
   DEFAULT_LOCALE,
+  DEFAULT_LOOK,
   directionOf,
   type Locale,
   type Preferences,
   type ThemeChoice,
   type Translate,
 } from '@repo/shared';
-import { palettes, ThemeProvider } from '@repo/ui/native';
+import { looks, ThemeProvider } from '@repo/ui/native';
 import {
   createContext,
   use,
@@ -17,6 +18,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ActivityIndicator, useColorScheme } from 'react-native';
+import { useLookFonts } from './lib/look-fonts';
 import type { PreferencesStore } from './lib/preferences-store';
 
 interface PreferencesValue {
@@ -60,6 +62,8 @@ export function PreferencesProvider({
   }, [store]);
 
   const isReady = preferences !== null;
+  const shown = useLookFonts(preferences?.look ?? null);
+  const look = shown?.look ?? DEFAULT_LOOK;
   const locale = preferences?.locale ?? preferences?.accountLocale ?? DEFAULT_LOCALE;
   const choice = preferences?.theme ?? 'system';
   const system = systemScheme === 'dark' ? 'dark' : 'light';
@@ -69,8 +73,8 @@ export function PreferencesProvider({
     if (isReady) applyLocale(locale);
   }, [isReady, locale, applyLocale]);
   useEffect(() => {
-    if (isReady) applyTheme(choice, palettes[scheme].background);
-  }, [isReady, choice, scheme, applyTheme]);
+    if (isReady) applyTheme(choice, looks[look].colors[scheme].background);
+  }, [isReady, choice, look, scheme, applyTheme]);
 
   const t = useMemo(() => createTranslate(locale), [locale]);
   const { set } = store;
@@ -78,10 +82,16 @@ export function PreferencesProvider({
     () => preferences && { preferences, locale, t, set },
     [preferences, locale, t, set],
   );
-  if (value === null) return <ActivityIndicator accessibilityLabel={t('status.loading')} />;
+  if (value === null || shown === null)
+    return <ActivityIndicator accessibilityLabel={t('status.loading')} />;
   return (
     <PreferencesContext value={value}>
-      <ThemeProvider direction={directionOf(locale)} scheme={scheme}>
+      <ThemeProvider
+        direction={directionOf(locale)}
+        hasFonts={shown.hasFonts}
+        look={look}
+        scheme={scheme}
+      >
         {children}
       </ThemeProvider>
     </PreferencesContext>

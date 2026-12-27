@@ -1,4 +1,5 @@
 import {
+  AuthProblemError,
   reportProblem,
   type AuthService,
   type NotificationService,
@@ -22,6 +23,8 @@ interface SessionProviderProps {
   notifications: NotificationService | null;
   /** Called whenever nobody is signed in. */
   onGuest: () => void;
+  /** Called before the screens of a person open, so what is kept for them is ready. */
+  onUser: (userId: string) => Promise<void>;
   children: ReactNode;
 }
 
@@ -32,15 +35,23 @@ export function SessionProvider({
   setActive,
   notifications,
   onGuest,
+  onUser,
   children,
 }: SessionProviderProps) {
   const [session, setSession] = useState<Session>({ status: 'loading', user: null });
 
   useEffect(() => {
     let isOpen = true;
-    const show = (user: SignedInUser | null) => {
+    // Counts what we were told about the person. Only the last one counts.
+    let news = 0;
+    const show = async (user: SignedInUser | null) => {
       if (!isOpen) return;
-      if (user === null) {
+      const own = ++news;
+      const isOld = () => !isOpen || own !== news;
+      if (user !== null) {
+        await onUser(user.id);
+        if (isOld()) return;
+      } else {
         try {
           onGuest();
         } catch (error) {
@@ -55,11 +66,21 @@ export function SessionProvider({
         reportProblem('Checking the session failed', error);
       });
     };
-    const stopListening = auth.onChange(show);
-    auth.currentUser().then(show, (error: unknown) => {
-      reportProblem('Reading the session failed', error);
-      show(null);
-    });
+    const start = async () => {
+      // Renewing an old session waits for the server. Until then the person sees what is already here.
+      const remembered = await auth.rememberedUser();
+      if (remembered !== null && news === 0) await show(remembered);
+      try {
+        await show(await auth.currentUser());
+      } catch (error) {
+        const isOffline = error instanceof AuthProblemError && error.problem === 'offline';
+        if (isOffline && remembered !== null) return;
+        reportProblem('Reading the session failed', error);
+        await show(null);
+      }
+    };
+    const stopListening = auth.onChange((user) => void show(user));
+    void start();
     check();
     const stopWatching = onAppActive((isActive) => {
       setActive(isActive);
@@ -70,7 +91,7 @@ export function SessionProvider({
       stopListening();
       stopWatching();
     };
-  }, [auth, onAppActive, onGuest, setActive]);
+  }, [auth, onAppActive, onGuest, onUser, setActive]);
 
   // Notifications belong to one session, so a phone that already allowed them says so after every sign-in.
   const userId = session.user?.id;

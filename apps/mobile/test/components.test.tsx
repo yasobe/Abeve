@@ -8,11 +8,12 @@ import {
   List,
   Loading,
   Message,
-  palettes,
+  Sheet,
+  looks,
   ThemeProvider,
   touchSize,
 } from '@repo/ui/native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
@@ -49,10 +50,10 @@ it.each(['light', 'dark'] as const)('text and controls use the %s colors', async
     </>,
     scheme,
   );
-  expect(styleOf(screen.getByText('Text'))['color']).toBe(palettes[scheme].text);
+  expect(styleOf(screen.getByText('Text'))['color']).toBe(looks.precise.colors[scheme].text);
   expect(styleOf(screen.getByLabelText('Name'))).toMatchObject({
-    backgroundColor: palettes[scheme].surface,
-    color: palettes[scheme].text,
+    backgroundColor: looks.precise.colors[scheme].surface,
+    color: looks.precise.colors[scheme].text,
   });
 });
 
@@ -102,6 +103,42 @@ it('a window opens without movement for people who asked for that', async () => 
   });
 });
 
+it('windows move for everyone else, and stop as soon as the person asks', async () => {
+  const listeners: ((isReduced: boolean) => void)[] = [];
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation((_name, listener) => {
+    listeners.push(listener);
+    return { remove: jest.fn() };
+  });
+  await show(
+    <>
+      <ConfirmDialog
+        cancelLabel="No"
+        confirmLabel="Yes"
+        isOpen
+        onCancel={jest.fn()}
+        onConfirm={jest.fn()}
+        text="Sure?"
+        title="Delete"
+      />
+      <Sheet closeLabel="Close" isOpen onClose={jest.fn()} title="More">
+        <AppText>Text</AppText>
+      </Sheet>
+    </>,
+  );
+  await waitFor(() => {
+    expect(screen.getByLabelText('Delete')).toHaveProp('animationType', 'fade');
+  });
+  expect(screen.getByLabelText('More')).toHaveProp('animationType', 'slide');
+  await act(() => {
+    listeners.forEach((listener) => {
+      listener(true);
+    });
+  });
+  expect(screen.getByLabelText('Delete')).toHaveProp('animationType', 'none');
+  expect(screen.getByLabelText('More')).toHaveProp('animationType', 'none');
+});
+
 it('states have names, and an error can be tried again', async () => {
   const onRetry = jest.fn();
   await show(
@@ -133,6 +170,22 @@ it('a list shows its entries, or says that it is empty', async () => {
   await unmount();
   await show(list([]));
   expect(screen.getByText('Nothing here')).toBeTruthy();
+});
+
+it('a list has a place for more, and a search field does not correct what is typed', async () => {
+  await show(
+    <List
+      empty={null}
+      entries={['a']}
+      footer={<AppText>More</AppText>}
+      header={<Field kind="search" label="Search" value="" />}
+      keyOf={(entry) => entry}
+      renderEntry={(entry) => <AppText>{entry}</AppText>}
+    />,
+  );
+  expect(screen.getByText('More')).toBeTruthy();
+  const search = screen.getByLabelText('Search');
+  expect(search.props).toMatchObject({ returnKeyType: 'search', autoCorrect: false });
 });
 
 it('a dialog asks before it acts, and does not close in the middle', async () => {

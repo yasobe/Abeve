@@ -19,7 +19,11 @@ export default defineConfig({
     launchOptions: executablePath ? { executablePath } : {},
   },
   projects: [
-    { name: 'web', testMatch: 'web.spec.ts', use: { baseURL: WEB_URL } },
+    {
+      name: 'web',
+      testMatch: ['web.spec.ts', 'web-project.spec.ts', 'web-security.spec.ts'],
+      use: { baseURL: WEB_URL },
+    },
     // Alone and after the others, so nothing else slows down what it measures.
     {
       name: 'performance',

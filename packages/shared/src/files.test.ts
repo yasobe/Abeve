@@ -1,3 +1,5 @@
+import { MAX_ITEMS } from './item';
+import { MAX_DEVICES } from './notifications';
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
@@ -80,7 +82,8 @@ describe('the room of a person', () => {
       expect(texts[fileProblemKey('too_many_files')]).toContain(`${MAX_FILES}`);
       expect(texts[fileProblemKey('storage_full')]).toContain(`${MAX_TOTAL_BYTES / 1024 ** 2}`);
       expect(texts[fileProblemKey('too_large')]).toContain(`${MAX_FILE_BYTES / 1024 ** 2}`);
-      expect(texts['terms.content.limits']).toMatch(/100.*5.*100/);
+      expect([MAX_ITEMS, MAX_DEVICES]).toEqual([1000, 20]);
+      expect(texts['terms.content.limits']).toMatch(/1,000.*20.*100.*5.*100/);
     }
   });
 

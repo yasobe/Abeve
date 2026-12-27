@@ -154,6 +154,7 @@ describe('session', () => {
         }}
         notifications={{ register }}
         onGuest={onGuest}
+        onUser={() => Promise.resolve()}
         setActive={setActive}
       >
         <Who />
@@ -171,5 +172,46 @@ describe('session', () => {
     expect(onGuest).toHaveBeenCalled();
     // Once for this sign-in, and without asking a question.
     expect(register.mock.calls).toEqual([[{ ask: false }]]);
+  });
+
+  describe('when an old session has to be renewed', () => {
+    const REMEMBERED = { id: 'user-1', email: EMAIL };
+    async function open(currentUser: AuthService['currentUser']) {
+      const auth = createMemoryAuthService();
+      const onGuest = jest.fn();
+      const onUser = jest.fn<Promise<void>, [string]>().mockResolvedValue();
+      await render(
+        <SessionProvider
+          auth={{ ...auth, currentUser, rememberedUser: () => Promise.resolve(REMEMBERED) }}
+          notifications={null}
+          onAppActive={() => () => undefined}
+          onGuest={onGuest}
+          onUser={onUser}
+          setActive={jest.fn()}
+        >
+          <Who />
+        </SessionProvider>,
+      );
+      return { onGuest, onUser };
+    }
+
+    it('opens at once for the person whose session it is', async () => {
+      const { onGuest, onUser } = await open(() => new Promise(() => undefined));
+      expect(await screen.findByText(EMAIL)).toBeTruthy();
+      expect(onUser).toHaveBeenCalledWith('user-1');
+      expect(onGuest).not.toHaveBeenCalled();
+    });
+
+    it('stays open without internet', async () => {
+      const { onGuest } = await open(() => Promise.reject(new AuthProblemError('offline')));
+      expect(await screen.findByText(EMAIL)).toBeTruthy();
+      expect(onGuest).not.toHaveBeenCalled();
+    });
+
+    it('closes when the server refuses', async () => {
+      const { onGuest } = await open(() => Promise.resolve(null));
+      expect(await screen.findByText('nobody')).toBeTruthy();
+      expect(onGuest).toHaveBeenCalled();
+    });
   });
 });

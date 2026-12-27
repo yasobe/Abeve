@@ -9,8 +9,9 @@ export interface SecureStore {
 const CHUNK_LENGTH = 1800;
 
 /**
- * Splits a long value over several entries. The first one holds only their number, and it is written
- * last, so a value that was cut in the middle is never read.
+ * Splits a long value over several entries. The first one holds only their number. It is written
+ * first and deleted last, so when the phone stops in the middle, the next delete still finds every part.
+ * A value that misses a part is never read.
  */
 export function createChunkedStorage(store: SecureStore) {
   const part = (key: string, index: number) => `${key}.${index}`;
@@ -18,8 +19,8 @@ export function createChunkedStorage(store: SecureStore) {
 
   const removeItem = async (key: string) => {
     const count = await countOf(key);
-    await store.deleteItemAsync(key);
     for (let i = 0; i < count; i++) await store.deleteItemAsync(part(key, i));
+    await store.deleteItemAsync(key);
   };
 
   return {
@@ -39,11 +40,11 @@ export function createChunkedStorage(store: SecureStore) {
       // Only plain characters, so a chunk has as many bytes as characters.
       const encoded = encodeURIComponent(value);
       const count = Math.ceil(encoded.length / CHUNK_LENGTH);
+      await store.setItemAsync(key, String(count));
       for (let i = 0; i < count; i++) {
         const chunk = encoded.slice(i * CHUNK_LENGTH, (i + 1) * CHUNK_LENGTH);
         await store.setItemAsync(part(key, i), chunk);
       }
-      await store.setItemAsync(key, String(count));
     },
     removeItem,
   };
@@ -52,15 +53,24 @@ export function createChunkedStorage(store: SecureStore) {
 /** How the key of every draft of an item starts. After it comes the person. */
 export const ITEM_DRAFTS = 'draft-item.';
 
+/** One entry for the whole device: only the last person who signed in has kept data. */
+export const KEPT_DATA = 'kept-data';
+
 export interface TextStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
 }
 
-/** One action at a time, in order. Someone who types fast causes many writes, and the last must win. */
-export function inOrder(storage: TextStorage): TextStorage {
-  let last: Promise<unknown> = Promise.resolve();
+/**
+ * One action at a time, in order. Someone who types fast causes many writes, and the last must win.
+ * Everything waits for `first`, which never fails.
+ */
+export function inOrder(
+  storage: TextStorage,
+  first: Promise<void> = Promise.resolve(),
+): TextStorage {
+  let last: Promise<unknown> = first;
   const wait = <T>(action: () => Promise<T>): Promise<T> => {
     const next = last.then(action);
     // A write that failed is reported to whoever asked for it, and does not stop the next one.
