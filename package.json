@@ -40,7 +40,7 @@
     "@stryker-mutator/api": "10.2.0",
     "@stryker-mutator/core": "10.2.0",
     "@stryker-mutator/vitest-runner": "10.2.0",
-    "@types/node": "^22.13.0",
+    "@types/node": "^26.6.12",
     "@types/pg": "8.23.1",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
