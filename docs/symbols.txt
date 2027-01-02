@@ -29,6 +29,7 @@ AACP|Apogee Acquisition Corp|NASDAQ|
 AADR|AdvisorShares Dorsey Wright ADR ETF|NASDAQ|E
 AADX|Applied Aerospace & Defense, Inc.|NYSE|
 AAEQ|Alpha Architect US Equity 2 ETF|NASDAQ|E
+AAIB|Direxion AAPL Defined Income Boost ETF|Cboe|E
 AAL|American Airlines Group, Inc.|NASDAQ|
 AALG|Leverage Shares 2X Long AAL Daily ETF|NASDAQ|E
 AAME|Atlantic American Corporation|NASDAQ|
@@ -50,7 +51,9 @@ AAPW|Roundhill AAPL WeeklyPay ETF|Cboe|E
 AAPX|T-Rex 2X Long Apple Daily Target ETF|Cboe|E
 AAPY|Kurv Yield Premium Strategy Apple (AAPL) ETF|Cboe|E
 AARD|Aardvark Therapeutics, Inc.|NASDAQ|
+AASE|Agassi Sports Entertainment Corp.|NASDAQ|
 AAT|American Assets Trust, Inc.|NYSE|
+AATD|Serapha Bio, Inc.|NASDAQ|
 AAUA|Alpha Architect US Equity 3 ETF|Cboe|E
 AAUB|Alpha Architect US Equity 4 ETF|NASDAQ|E
 AAUC|Allied Gold Corporation|NYSE|
@@ -140,6 +143,7 @@ ACNT|Ascent Industries Co.|NASDAQ|
 ACOG|Alpha Cognition Inc.|NASDAQ|
 ACOM|Harbor Active Commodity ETF|NYSE Arca|E
 ACON|Aclarion, Inc.|NASDAQ|
+ACOR|Allspring Large Cap Core Fund|NASDAQ|E
 ACP|abrdn Income Credit Strategies Fund|NYSE|
 ACQQ|ProShares Nasdaq-100 Autocallable Income ETF|NASDAQ|E
 ACR|ACRES Commercial Realty Corp.|NYSE|
@@ -207,6 +211,7 @@ ADXN|Addex Therapeutics Ltd|NASDAQ|
 AEAQ|Activate Energy Acquisition Corp.|NASDAQ|
 AEBI|Aebi Schmidt Holding AG|NASDAQ|
 AEC|Anfield Energy Inc.|NASDAQ|
+AECO|Wedbush Analog Economy ETF|F|E
 AEE|Ameren Corporation|NYSE|
 AEF|abrdn Emerging Markets ex-China Fund, Inc.|NYSE American|
 AEG|Aegon Ltd. New York Registry Shares|NYSE|
@@ -245,7 +250,6 @@ AFG|American Financial Group, Inc.|NYSE|
 AFGR|First Trust Multi-Manager Large Growth ETF|NYSE Arca|E
 AFIF|Anfield Universal Fixed Income ETF|Cboe|E
 AFIX|Allspring Broad Market Core Bond ETF|NYSE Arca|E
-AFJK|Aimei Health Technology Co., Ltd|NASDAQ|
 AFK|VanEck Africa Index ETF|NYSE Arca|E
 AFL|AFLAC Incorporated|NYSE|
 AFLG|First Trust Active Factor Large Cap ETF|NYSE Arca|E
@@ -308,7 +312,6 @@ AHLT|AHL Trend ETF|NYSE Arca|E
 AHMA|Ambitions Enterprise Management Co. L.L.C|NASDAQ|
 AHR|American Healthcare REIT, Inc.|NYSE|
 AHRT|AH Realty Trust, Inc.|NYSE|
-AHT|Ashford Hospitality Trust Inc|NYSE|
 AHYB|American Century Select High Yield ETF|NYSE Arca|E
 AHYM|Allspring High Yield Municipal Bond Fund ETF|NASDAQ|E
 AI|C3.ai, Inc.|NYSE|
@@ -322,6 +325,7 @@ AIBN|Defiance AI Infrastructure Bond ETF|NYSE Arca|E
 AIBU|Direxion Daily AI and Big Data Bull 2X ETF|NYSE Arca|E
 AIBZ|Bitzero Holdings Inc.|NASDAQ|
 AICH|China AI ETF|NASDAQ|E
+AIDI|Vident International Equity Strategy ETF|NYSE Arca|E
 AIDX|20/20 Biolabs, Inc.|NASDAQ|
 AIED|Defiance LLM Catalyst Momentum ETF|NYSE Arca|E
 AIEQ|Amplify AI Powered Equity ETF|NYSE Arca|E
@@ -342,7 +346,7 @@ AIM|AIM ImmunoTech Inc.|NYSE American|
 AIMD|Ainos, Inc.|NASDAQ|
 AIMG|Defiance AI Magnificent 10 ETF|NASDAQ|E
 AIMS|Acuitas Small Cap Active ETF|NASDAQ|E
-AIN|Albany International Corporation|NYSE|
+AIN|Albany Innovative Materials, Inc.|NYSE|
 AINF|Defiance Inference AI Chip ETF|NASDAQ|E
 AINP|Allspring Income Plus ETF|NYSE Arca|E
 AINT|FINQ DOLLAR NEUTRAL U.S. Large Cap AI-Managed Equity ETF|NYSE Arca|E
@@ -382,7 +386,6 @@ AJAN|Innovator Equity Defined Protection ETF|Cboe|E
 AJG|Arthur J. Gallagher & Co.|NYSE|
 AJUL|Innovator Equity Defined Protection ETF|Cboe|E
 AKA|a.k.a. Brands Holding Corp.|NYSE|
-AKAF|The Frontier Economic Fund|NYSE|E
 AKAL|T-REX 2X Long AKAM Daily Target ETF|Cboe|E
 AKAM|Akamai Technologies, Inc.|NASDAQ|
 AKAN|Akanda Corp.|NASDAQ|
@@ -410,7 +413,6 @@ ALGT|Allegiant Travel Company|NASDAQ|
 ALH|Alliance Laundry Holdings Inc.|NYSE|
 ALHC|Alignment Healthcare, Inc.|NASDAQ|
 ALIL|Argent Focused Small Cap ETF|NASDAQ|E
-ALIS|Calisa Acquisition Corp|NASDAQ|
 ALIT|Alight, Inc.|NYSE|
 ALK|Alaska Air Group, Inc.|NYSE|
 ALKS|Alkermes plc|NASDAQ|
@@ -464,6 +466,7 @@ AMBO|Ambow Education Holding Ltd. American Depository Shares (each representing 
 AMBP|Ardagh Metal Packaging S.A.|NYSE|
 AMBQ|Ambiq Micro, Inc.|NYSE|
 AMBR|Amber International Holding Limited|NASDAQ|
+AMBX|Ambros Therapeutics, Inc.|NASDAQ|
 AMC|AMC Entertainment Holdings, Inc.|NYSE|
 AMCI|AMC Robotics Corporation|NASDAQ|
 AMCR|Amcor plc|NYSE|
@@ -483,10 +486,10 @@ AMGN|Amgen Inc.|NASDAQ|
 AMGR|Amana Growth ETF|NASDAQ|E
 AMH|American Homes 4 Rent|NYSE|
 AMHI|American Beacon Aberdeen Municipal High Income ETF|NYSE Arca|E
+AMIB|Direxion AMZN Defined Income Boost ETF|Cboe|E
 AMID|Argent Mid Cap ETF|NASDAQ|E
 AMIX|Autonomix Medical, Inc.|NASDAQ|
 AMJB|Alerian MLP Index ETN|NYSE Arca|E
-AMKL|Defiance Daily Target 2X Long AMKR ETF|Cboe|E
 AMKR|Amkor Technology, Inc.|NASDAQ|
 AMKX|Corgi AMKR 2x Daily ETF|Cboe|E
 AMLP|Alerian MLP ETF|NYSE Arca|E
@@ -498,7 +501,6 @@ AMP|Ameriprise Financial, Inc.|NYSE|
 AMPG|Amplitech Group, Inc.|NASDAQ|
 AMPH|Amphastar Pharmaceuticals, Inc.|NASDAQ|
 AMPL|Amplitude, Inc.|NASDAQ|
-AMPU|Defiance Daily Target 2X Long AMPX ETF|Cboe|E
 AMPX|Amprius Technologies, Inc.|NYSE|
 AMPY|Amplify Energy Corp.|NYSE|
 AMR|Alpha Metallurgical Resources, Inc.|NYSE|
@@ -541,11 +543,13 @@ ANEL|Defiance Daily Target 2x Long ANET ETF|NASDAQ|E
 ANET|Arista Networks, Inc.|NYSE|
 ANF|Abercrombie & Fitch Company|NYSE|
 ANG|Corgi FTSE Fallen Angels Bond ETF|Cboe|E
+ANGG|SEI Ang Research Enhanced U.S. Large Cap Growth ETF|NASDAQ|E
 ANGH|Anghami Inc.|NASDAQ|
 ANGI|Angi Inc.|NASDAQ|
 ANGL|VanEck Fallen Angel High Yield Bond ETF|NASDAQ|E
 ANGO|AngioDynamics, Inc.|NASDAQ|
 ANGU|SEI Ang Research Enhanced U.S. Large Cap ETF|NASDAQ|E
+ANGV|SEI Ang Research Enhanced U.S. Large Cap Value ETF|NASDAQ|E
 ANGX|Angel Studios, Inc.|NYSE|
 ANIK|Anika Therapeutics Inc.|NASDAQ|
 ANIP|ANI Pharmaceuticals, Inc.|NASDAQ|
@@ -578,6 +582,7 @@ AOD|abrdn Total Dynamic Dividend Fund|NYSE|
 AOHY|Angel Oak High Yield Opportunities ETF|NASDAQ|E
 AOK|iShares Core 30/70 Conservative Allocation ETF|NYSE Arca|E
 AOM|iShares Core 40/60 Moderate Allocation ETF|NYSE Arca|E
+AOMC|American Ocean Minerals Corporation|NASDAQ|
 AOMR|Angel Oak Mortgage REIT, Inc.|NYSE|
 AON|Aon plc|NYSE|
 AOR|iShares Core 60/40 Balanced Allocation ETF|NYSE Arca|E
@@ -604,6 +609,7 @@ API|Agora, Inc.|NASDAQ|
 APIE|ActivePassive International Equity ETF|NYSE Arca|E
 APLD|Applied Digital Corporation|NASDAQ|
 APLE|Apple Hospitality REIT, Inc.|NYSE|
+APLG|Allspring Premier Large Company Growth Fund|NASDAQ|E
 APLM|Apollomics Inc.|NASDAQ|
 APLU|Allspring Core Plus ETF|NYSE Arca|E
 APLX|Tradr 2X Long APLD Daily ETF|Cboe|E
@@ -661,7 +667,7 @@ ARCB|ArcBest Corporation|NASDAQ|
 ARCC|Ares Capital Corporation|NASDAQ|
 ARCI|Archimedes Tech SPAC Partners III Co.|NASDAQ|
 ARCL|ARC Group Acquisition I Corp|NASDAQ|
-ARCM|Arrow Reserve Capital Management ETF|Cboe|E
+ARCM|Arrow Reserve Capital Management ETF|F|E
 ARCO|Arcos Dorados Holdings Inc. Class A Shares|NYSE|
 ARCP|Aristotle Core Plus Income ETF|NYSE Arca|E
 ARCT|Arcturus Therapeutics Holdings Inc.|NASDAQ|
@@ -677,11 +683,11 @@ ARGX|argenx SE|NASDAQ|
 ARHS|Arhaus, Inc.|NASDAQ|
 ARIA|ARIA Opportunities ETF|NYSE Arca|E
 ARIS|Aris Mining Corporation|NYSE|
-ARKB|ARK 21Shares Bitcoin ETF|Cboe|E
 ARKD|ARK DIET Q1 Buffer ETF|Cboe|E
 ARKE|ARK DIET Q3 Buffer ETF|Cboe|E
 ARKF|ARK Blockchain & Fintech Innovation ETF|Cboe|E
 ARKG|ARK Genomic Revolution ETF|Cboe|E
+ARKH|ARK Biotech Innovation ETF|Cboe|E
 ARKI|ARK DIET Q2 Buffer ETF|Cboe|E
 ARKK|ARK Innovation ETF|Cboe|E
 ARKO|ARKO Corp.|NASDAQ|
@@ -758,7 +764,6 @@ ASMU|Direxion Daily ASML Bull 2X ETF|NASDAQ|E
 ASMZ|Corgi ASML 2x Daily ETF|Cboe|E
 ASND|Ascendis Pharma A/S|NASDAQ|
 ASO|Academy Sports and Outdoors, Inc.|NASDAQ|
-ASPC|A SPAC III Acquisition Corp.|NASDAQ|
 ASPE|Aspen Neuroscience, Inc.|NASDAQ|
 ASPI|ASP Isotopes Inc.|NASDAQ|
 ASPN|Aspen Aerogels, Inc.|NYSE|
@@ -777,7 +782,6 @@ ASTM|Allspring Strategic Municipal Bond Fund ETF|NASDAQ|E
 ASTS|AST SpaceMobile, Inc.|NASDAQ|
 ASTT|Corgi ASTS 2x Daily ETF|Cboe|E
 ASTX|Tradr 2X Long ASTS Daily ETF|Cboe|E
-ASTY|Defiance Daily Target 2X Long ASTS ETF|Cboe|E
 ASUR|Asure Software Inc|NASDAQ|
 ASX|ASE Technology Holding Co., Ltd. American Depositary Shares (each representing Two|NYSE|
 ASYS|Amtech Systems, Inc.|NASDAQ|
@@ -840,6 +844,8 @@ AUPH|Aurinia Pharmaceuticals Inc|NASDAQ|
 AUR|Aurora Innovation, Inc.|NASDAQ|
 AURA|Aura Biosciences, Inc.|NASDAQ|
 AURE|Aurelion Inc.|NASDAQ|
+AUSB|Vident U.S. Bond Strategy ETF|NYSE Arca|E
+AUSE|Vident U.S. Equity Strategy ETF|NYSE Arca|E
 AUSF|Global X Adaptive U.S. Factor ETF|NYSE Arca|E
 AUSM|Allspring Ultra Short Municipal ETF|NYSE Arca|E
 AUST|Austin Gold Corp.|NYSE American|
@@ -895,6 +901,7 @@ AVOS|Avos Global Equities ETF|NASDAQ|E
 AVPT|AvePoint, Inc.|NASDAQ|
 AVR|Anteris Technologies Global Corp.|NASDAQ|
 AVRE|Avantis Real Estate ETF|NYSE Arca|E
+AVRX|Avere Therapeutics, Inc.|NASDAQ|
 AVRY|Avory Foundational ETF|Cboe|E
 AVS|Direxion Daily AVGO Bear 1X ETF|NASDAQ|E
 AVSC|Avantis U.S Small Cap Equity ETF|NYSE Arca|E
@@ -920,7 +927,7 @@ AWAY|Amplify Travel Tech ETF|NYSE Arca|E
 AWF|Alliancebernstein Global High Income Fund|NYSE|
 AWI|Armstrong World Industries Inc|NYSE|
 AWK|American Water Works Company, Inc.|NYSE|
-AWP|abrdn Global Premier Properties Fund|NYSE|
+AWP|Aberdeen World Property Fund|NYSE|
 AWR|American States Water Company|NYSE|
 AWRE|Aware, Inc.|NASDAQ|
 AWX|Avalon Holdings Corporation|NYSE American|
@@ -929,6 +936,7 @@ AXG|Solowin Holdings|NASDAQ|
 AXGN|Axogen, Inc.|NASDAQ|
 AXIL|AXIL Brands, Inc.|NYSE American|
 AXIN|Axiom Intelligence Acquisition Corp 1|NASDAQ|
+AXMVV|Axiom Solutions International, Inc.|NASDAQ|
 AXNX|Axonex AI Group Limited|NASDAQ|
 AXON|Axon Enterprise, Inc.|NASDAQ|
 AXP|American Express Company|NYSE|
@@ -944,7 +952,6 @@ AXTU|T-REX 2X Long AXTI Daily Target ETF|Cboe|E
 AXTX|Tradr 2X Long AXTI Daily ETF|Cboe|E
 AYA|Aya Gold & Silver Inc.|NASDAQ|
 AYI|Acuity Inc.|NYSE|
-AYTU|Aytu BioPharma, Inc.|NASDAQ|
 AZ|A2Z Cust2Mate Solutions Corp.|NASDAQ|
 AZI|Autozi Internet Technology (Global) Ltd.|NASDAQ|
 AZIO|Azio AI Holdings, Inc.|NASDAQ|
@@ -964,7 +971,6 @@ BABA|Alibaba Group Holding Limited American Depositary Shares each representing 
 BABC|Corgi BABA 2x Daily ETF|Cboe|E
 BABO|YieldMax BABA Option Income Strategy ETF|NYSE Arca|E
 BABU|Direxion Daily BABA Bull 2X ETF|NASDAQ|E
-BABW|Roundhill BABA WeeklyPay ETF|Cboe|E
 BABX|GraniteShares 2x Long BABA Daily ETF|NASDAQ|E
 BAC|Bank of America Corporation|NYSE|
 BACC|Blue Acquisition Corp.|NASDAQ|
@@ -1065,7 +1071,6 @@ BBVA|Banco Bilbao Vizcaya Argentaria S.A.|NYSE|
 BBW|Build-A-Bear Workshop, Inc.|NYSE|
 BBWI|Bath & Body Works, Inc.|NYSE|
 BBY|Best Buy Co., Inc.|NYSE|
-BBYY|GraniteShares YieldBOOST BABA ETF|NASDAQ|E
 BC|Brunswick Corporation|NYSE|
 BCAL|California BanCorp|NASDAQ|
 BCAT|BlackRock Capital Allocation Term Trust|NYSE|
@@ -1073,7 +1078,6 @@ BCAX|Bicara Therapeutics Inc.|NASDAQ|
 BCBP|BCB Bancorp, Inc. (NJ)|NASDAQ|
 BCC|Boise Cascade, L.L.C.|NYSE|
 BCCC|Global X Bitcoin Covered Call ETF|Cboe|E
-BCCQ|Bleichroeder Acquisition Corp. III|NASDAQ|
 BCD|abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF|NYSE Arca|E
 BCDA|BioCardia, Inc.|NASDAQ|
 BCDF|Horizon Kinetics Blockchain Development ETF|NYSE Arca|E
@@ -1113,8 +1117,6 @@ BDAI|Biddance AI Systems, Inc.|NASDAQ|
 BDBT|Bluemonte Core Bond ETF|NYSE Arca|E
 BDC|Belden Inc|NYSE|
 BDCI|BTC Development Corp.|NASDAQ|
-BDCX|ETRACS Quarterly Pay 1.5x Leveraged MarketVector BDC Liquid Index ETN due June 10, 2050|NYSE Arca|E
-BDCZ|ETRACS MarketVector Business Development Companies Liquid Index ETN due April 26, 2041|NYSE Arca|
 BDEC|Innovator U.S. Equity Buffer ETF|Cboe|E
 BDGS|Bridges Capital Tactical ETF|NASDAQ|E
 BDIV|AAM Brentview Dividend Growth ETF|NYSE Arca|E
@@ -1146,12 +1148,14 @@ BEGS|Rareview 2x Bull Cryptocurrency & Precious Metals ETF|Cboe|E
 BEKE|KE Holdings Inc American Depositary Shares (each representing three|NYSE|
 BELFA|Bel Fuse Inc.|NASDAQ|
 BELFB|Bel Fuse Inc.|NASDAQ|
+BELW|Airo Bellwether ETF|NASDAQ|E
 BEMB|iShares J.P. Morgan Broad USD Emerging Markets Bond ETF|Cboe|E
 BEMD|BNY Mellon Emerging Markets Debt ETF|Cboe|E
 BEN|Franklin Templeton, Inc.|NYSE|
 BENF|Beneficient|NASDAQ|
 BENJ|Horizon Landmark ETF|NYSE Arca|E
-BEPC|Brookfield Renewable Corporation Brookfield Renewable Corporation Class A Subordinate Voting Shares|NYSE|
+BEP|Brookfield Renewable Partners Inc. Class A Subordinate Voting Shares|NYSE|
+BERK|VistaShares Berkshire Select ETF|NYSE Arca|E
 BERZ|MicroSectors FANG & Innovation -3x Inverse Leveraged ETN|NYSE Arca|E
 BESF|Bastion Energy ETF|Cboe|E
 BESO|GSR Crypto Core3 ETF|NASDAQ|E
@@ -1173,7 +1177,6 @@ BFIX|Build Bond Innovation ETF|NYSE Arca|E
 BFJA|FT Vest Bitcoin Strategy Floor15 ETF|NYSE Arca|E
 BFJL|FT Vest Bitcoin Strategy Floor15 ETF July|NYSE Arca|E
 BFLB|BufferLABS US Equity Dynamic Buffer ETF|Cboe|E
-BFLR|BlueFlare, Inc.|NASDAQ|
 BFLX|iShares Flexible Equity Active ETF|NASDAQ|E
 BFLY|Butterfly Network, Inc.|NYSE|
 BFOC|FT Vest Bitcoin Strategy Floor15 ETF|NYSE Arca|E
@@ -1214,6 +1217,7 @@ BGUS|Baillie Gifford U.S. Equity Growth ETF|NASDAQ|E
 BGX|Blackstone Long Short Credit Income Fund|NYSE|
 BGY|Blackrock Enhanced International Dividend Trust|NYSE|
 BH|Biglari Holdings Inc.|NYSE|
+BHAI|BHAV Acquisition Corp II|NASDAQ|
 BHAV|BHAV Acquisition Corp|NASDAQ|
 BHB|Bar Harbor Bankshares, Inc.|NYSE American|
 BHC|Bausch Health Companies Inc.|NYSE|
@@ -1237,6 +1241,7 @@ BID|Tribeca Strategic Acquisition Corp.|NASDAQ|
 BIDD|iShares International Dividend Active ETF|NYSE Arca|E
 BIDG|Leverage Shares 2X Long BIDU Daily ETF|NASDAQ|E
 BIDU|Baidu, Inc.|NASDAQ|
+BIEQ|BNY Mellon Active International Equity ETF|Cboe|E
 BIGY|YieldMax Target 12 Big 50 Option Income ETF|NYSE Arca|E
 BIIB|Biogen Inc.|NASDAQ|
 BIII|Black Spade Acquisition III Co|NYSE|
@@ -1263,6 +1268,7 @@ BIT|BlackRock Multi-Sector Income Trust|NYSE|
 BITA|iShares Bitcoin Premium Income ETF|NASDAQ|E
 BITB|Bitwise Bitcoin ETF|NYSE Arca|E
 BITC|Bitwise Trendwise Bitcoin and Treasuries Rotation Strategy ETF|NYSE Arca|E
+BITH|3x Bitcoin ETF|Cboe|E
 BITI|ProShares Short Bitcoin ETF|NYSE Arca|E
 BITO|ProShares Bitcoin ETF|NYSE Arca|E
 BITQ|Bitwise Crypto Industry Innovators ETF|NYSE Arca|E
@@ -1332,7 +1338,7 @@ BLLN|BillionToOne, Inc.|NASDAQ|
 BLMN|Bloomin' Brands, Inc.|NASDAQ|
 BLND|Blend Labs, Inc.|NYSE|
 BLNE|Beeline Holdings, Inc.|NASDAQ|
-BLNK|Blink Charging Co.|NASDAQ|
+BLNK|Blink Energy Co.|NASDAQ|
 BLOK|Amplify Blockchain Technology ETF|NYSE Arca|E
 BLOX|Nicholas Crypto Income ETF|NYSE Arca|E
 BLRK|Bluerock Acquisition Corp.|NASDAQ|
@@ -1378,7 +1384,7 @@ BMRN|BioMarin Pharmaceutical Inc.|NASDAQ|
 BMSI|BNY Mellon Muti-Sector Income ETF|Cboe|E
 BMVP|Invesco Bloomberg MVP Multi-factor ETF|NYSE Arca|E
 BMY|Bristol-Myers Squibb Company|NYSE|
-BN|Brookfield Corporation Class A Limited Voting Shares|NYSE|
+BN|Brookfield Corporation Ltd. Class A Limited Voting Shares|NYSE|
 BNAI|Brand Engagement Network Inc.|NASDAQ|
 BNAV|Amplify Fairlead Tactical Bitcoin ETF|Cboe|E
 BNC|BNB Standard Corporation|NASDAQ|
@@ -1403,7 +1409,6 @@ BNO|United States Brent Oil Fund, LP ETV|NYSE Arca|E
 BNOV|Innovator U.S. Equity Buffer ETF|Cboe|E
 BNR|Burning Rock Biotech Limited|NASDAQ|
 BNS|Bank Nova Scotia Halifax Pfd 3|NYSE|
-BNT|Brookfield Wealth Solutions Ltd. Class A Exchangeable Limited Voting Shares|NYSE|
 BNTC|Benitec Biopharma Inc.|NASDAQ|
 BNTX|BioNTech SE|NASDAQ|
 BNY|The Bank of New York Mellon Corporation|NYSE|
@@ -1420,7 +1425,6 @@ BOF|BranchOut Food Inc.|NASDAQ|
 BOH|Bank of Hawaii Corporation|NYSE|
 BOIL|ProShares Ultra Bloomberg Natural Gas|NYSE Arca|E
 BOKF|BOK Financial Corporation|NASDAQ|
-BOLD|Boundless Bio, Inc.|NASDAQ|
 BOLT|Bolt Biotherapeutics, Inc.|NASDAQ|
 BON|Bon Natural Life Limited|NASDAQ|
 BOND|PIMCO Active Bond Exchange-Traded Fund Exchange-Traded Fund|NYSE|E
@@ -1448,7 +1452,6 @@ BPRN|Princeton Bancorp, Inc.|NASDAQ|
 BPRO|Bitwise Proficio Currency Debasement ETF|NYSE Arca|E
 BQ|Boqii Holding Limited|NYSE American|
 BR|Broadridge Financial Solutions, Inc.|NYSE|
-BRAG|Bragg Gaming Group Inc.|NASDAQ|
 BRAI|Braiin Limited|NASDAQ|
 BRAZ|Global X Brazil Active ETF|NYSE Arca|E
 BRBI|BRBI BR Partners S.A.|NASDAQ|
@@ -1476,7 +1479,6 @@ BRKH|Burtech Acquisition Corp II|NASDAQ|
 BRKL|Corgi BRKB 2x Daily ETF|Cboe|E
 BRKR|Bruker Corporation|NASDAQ|
 BRKU|Direxion Daily BRKB Bull 2X ETF|NASDAQ|E
-BRKW|Roundhill BRKB WeeklyPay ETF|Cboe|E
 BRLN|iShares Floating Rate Loan Active ETF|Cboe|E
 BRLS|Borealis Foods Inc.|NASDAQ|
 BRLT|Brilliant Earth Group, Inc.|NASDAQ|
@@ -1488,7 +1490,7 @@ BROL|Baron Risk Optimized Large Cap ETF|NYSE|E
 BROS|Dutch Bros Inc.|NYSE|
 BRRK|Bluerock Acquisition Corp. II|NASDAQ|
 BRRR|Coinshares Bitcoin ETF|NASDAQ|E
-BRSL|Brightstar Lottery PLC Trading under the Legal Name to begin at the market open on July 21, 2025.|NYSE|
+BRSL|Brightstar Lottery PLC|NYSE|
 BRSM|MFS Blended Research Small-Mid Cap ETF|NYSE Arca|E
 BRSP|BrightSpire Capital, Inc.|NYSE|
 BRSV|EA Bridgeway Select Small-Cap Value ETF|Cboe|E
@@ -1509,7 +1511,6 @@ BSAA|BEST SPAC I Acquisition Corp.|NASDAQ|
 BSAC|Banco Santander|NYSE|
 BSBK|Bogota Financial Corp.|NASDAQ|
 BSCA|Invesco BulletShares 2036 Corporate Bond ETF|NASDAQ|E
-BSCQ|Invesco BulletShares 2026 Corporate Bond ETF|NASDAQ|E
 BSCR|Invesco BulletShares 2027 Corporate Bond ETF|NASDAQ|E
 BSCS|Invesco BulletShares 2028 Corporate Bond ETF|NASDAQ|E
 BSCT|Invesco BulletShares 2029 Corporate Bond ETF|NASDAQ|E
@@ -1525,7 +1526,6 @@ BSET|Bassett Furniture Industries, Incorporated|NASDAQ|
 BSGR|Invesco BulletShares 2027 Treasury Bond ETF|NASDAQ|E
 BSGT|Invesco BulletShares 2029 Treasury Bond ETF|NASDAQ|E
 BSIN|Big Sky Industrial Inc.|NASDAQ|
-BSJQ|Invesco BulletShares 2026 High Yield Corporate Bond ETF|NASDAQ|E
 BSJR|Invesco BulletShares 2027 High Yield Corporate Bond ETF|NASDAQ|E
 BSJS|Invesco BulletShares 2028 High Yield Corporate Bond ETF|NASDAQ|E
 BSJT|Invesco BulletShares 2029 High Yield Corporate Bond ETF|NASDAQ|E
@@ -1537,7 +1537,7 @@ BSJY|Invesco BulletShares 2034 High Yield Corporate Bond ETF|NASDAQ|E
 BSL|Blackstone Senior Floating Rate 2027 Term Fund|NYSE|
 BSMA|Invesco BulletShares 2036 Municipal Bond ETF|NASDAQ|E
 BSMC|Brandes U.S. Small-Mid Cap Value ETF|Cboe|E
-BSMQ|Invesco BulletShares 2026 Municipal Bond ETF|NASDAQ|E
+BSML|BNY Mellon Small Cap ETF|NASDAQ|E
 BSMR|Invesco BulletShares 2027 Municipal Bond ETF|NASDAQ|E
 BSMS|Invesco BulletShares 2028 Municipal Bond ETF|NASDAQ|E
 BSMT|Invesco BulletShares 2029 Municipal Bond ETF|NASDAQ|E
@@ -1626,12 +1626,11 @@ BULL|Webull Corporation|NASDAQ|
 BULZ|MicroSectors FANG & Innovation 3x Leveraged ETN|NYSE Arca|E
 BUR|Burford Capital Limited|NYSE|
 BURL|Burlington Stores, Inc.|NYSE|
-BURU|Nuburu, Inc.|NYSE American|
 BUSA|Brandes U.S. Value ETF|Cboe|E
 BUSE|First Busey Corporation|NASDAQ|
 BUSM|EA Bridgeway Ultra-Small Company Market ETF|Cboe|E
 BUUU|BUUU Group Limited|NASDAQ|
-BUXX|Strive Enhanced Income Short Maturity ETF|NYSE|E
+BUXX|Strive Enhanced Income Short Maturity ETF|NYSE Arca|E
 BUYB|ProShares S&P 500 Buyback Aristocrats ETF|NYSE Arca|E
 BUYO|KraneShares Man Buyout Beta Index ETF|NYSE Arca|E
 BUYW|Main BuyWrite ETF|Cboe|E
@@ -1647,6 +1646,7 @@ BW|Babcock & Wilcox Enterprises, Inc.|NYSE|
 BWA|BorgWarner Inc.|NYSE|
 BWAY|BrainsWay Ltd.|NASDAQ|
 BWB|Bridgewater Bancshares, Inc.|NASDAQ|
+BWEM|Brickworks Extended Market ETF|NASDAQ|E
 BWEN|Broadwind, Inc.|NASDAQ|
 BWET|Breakwave Tanker Shipping ETF|NYSE Arca|E
 BWFG|Bankwell Financial Group, Inc.|NASDAQ|
@@ -1688,9 +1688,7 @@ CAAA|First Trust AAA CMBS ETF|NYSE Arca|E
 CAAP|Corporacion America Airports SA|NYSE|
 CAAS|China Automotive Systems, Inc.|NASDAQ|
 CABA|Cabaletta Bio, Inc.|NASDAQ|
-CABO|Cable One, Inc.|NYSE|
 CABR|Caring Brands, Inc.|NASDAQ|
-CABZ|Roundhill Robotaxi, Autonomous Vehicles & Technology ETF|Cboe|E
 CAC|Camden National Corporation|NASDAQ|
 CACC|Credit Acceptance Corporation|NASDAQ|
 CACI|CACI International, Inc.|NYSE|
@@ -1702,6 +1700,7 @@ CAFG|Pacer US Small Cap Cash Cows Growth Leaders ETF|NASDAQ|E
 CAFX|Congress Intermediate Bond ETF|NYSE Arca|E
 CAG|ConAgra Brands, Inc.|NYSE|
 CAGE|Calamos Autocallable Growth ETF|NYSE Arca|E
+CAGQ|Calamos Nasdaq Autocallable Growth ETF|NASDAQ|E
 CAH|Cardinal Health, Inc.|NYSE|
 CAI|Caris Life Sciences, Inc.|NASDAQ|
 CAIE|Calamos Autocallable Income ETF|NYSE Arca|E
@@ -1762,6 +1761,7 @@ CATO|Cato Corporation (The)|NYSE|
 CATX|Perspective Therapeutics, Inc.|NYSE American|
 CATY|Cathay General Bancorp|NASDAQ|
 CAUG|Corgi U.S. Equities 15% Structured Buffer ETF|Cboe|E
+CAV|VanEck California 0-5 Year Muni Ladder ETF|Cboe|E
 CAVA|CAVA Group, Inc.|NYSE|
 CAYN|Calamos Least-Of Autocallable Income ETF|NYSE Arca|E
 CB|Chubb Limited|NYSE|
@@ -1769,6 +1769,7 @@ CBAN|Colony Bankcorp, Inc.|NYSE|
 CBAT|CBAK Energy Technology Limited|NASDAQ|
 CBC|Central Bancompany, Inc.|NASDAQ|
 CBFV|CB Financial Services, Inc.|NASDAQ|
+CBIF|Manning & Napier Callodine BDC Income ETF|NYSE Arca|E
 CBIL|Corgi 3-12 Month T-Bill ETF|Cboe|E
 CBIO|Crescent Biopharma, Inc.|NASDAQ|
 CBK|Commercial Bancgroup, Inc.|NASDAQ|
@@ -1822,7 +1823,6 @@ CCEL|Cryo-Cell International, Inc.|NYSE American|
 CCEP|Coca-Cola Europacific Partners plc|NASDAQ|
 CCFE|Concourse Capital Focused Equity ETF|NASDAQ|E
 CCG|Cheche Group Inc.|NASDAQ|
-CCHH|CCH Holdings Ltd|NASDAQ|
 CCHP|Global X China Semiconductor ETF|NASDAQ|E
 CCI|Crown Castle Inc.|NYSE|
 CCIF|Carlyle Credit Income Fund|NYSE|
@@ -1831,6 +1831,7 @@ CCJ|Cameco Corporation|NYSE|
 CCK|Crown Holdings, Inc.|NYSE|
 CCL|Carnival Corporation Ltd.|NYSE|
 CCLD|CareCloud, Inc.|NASDAQ|
+CCLO|Carbon Collective Long Horizon Core Equity ETF|NASDAQ|E
 CCM|Concord Medical Services Holdings Limited American Depositary Shares (Each represents thirty (30)|NYSE|
 CCML|Roundhill MLCC & Electronic Components ETF|NASDAQ|E
 CCNE|CNB Financial Corporation|NASDAQ|
@@ -1875,7 +1876,6 @@ CE|Celanese Corporation|NYSE|
 CECO|CECO Environmental Corp.|F|
 CEE|The Central and Eastern Europe Fund, Inc. (The)|NYSE|
 CEFA|Global X S&P Catholic Values Developed ex-U.S. ETF|NASDAQ|E
-CEFD|ETRACS Monthly Pay 1.5X Leveraged Closed-End Fund Index ETN|NYSE Arca|E
 CEFS|Saba Opportunistically Hedged Closed-End Funds ETF|Cboe|E
 CEFZ|RiverNorth Active Income ETF|Cboe|E
 CEG|Constellation Energy Corporation|NASDAQ|
@@ -1985,7 +1985,6 @@ CHIP|REX AI Chipmaking ETF|NASDAQ|E
 CHIQ|Global X MSCI China Consumer Discretionary ETF|NYSE Arca|E
 CHKP|Check Point Software Technologies Ltd. · צ'ק פוינט|NASDAQ|
 CHMG|Chemung Financial Corp|NASDAQ|
-CHMI|Cherry Hill Mortgage Investment Corporation|NYSE|
 CHNL|Chainlink ETF|Cboe|E
 CHNR|China Natural Resources, Inc.|NASDAQ|
 CHNU|2x Chainlink ETF|Cboe|E
@@ -2060,7 +2059,6 @@ CLF|Cleveland-Cliffs Inc.|NYSE|
 CLFD|Clearfield, Inc.|NASDAQ|
 CLH|Clean Harbors, Inc.|NYSE|
 CLIK|Click Holdings Limited|NASDAQ|
-CLIM|Climate Global|NYSE Arca|E
 CLIP|Global X 1-3 Month T-Bill ETF|NYSE Arca|E
 CLIR|ClearSign Technologies Corporation|NASDAQ|
 CLLS|Cellectis S.A.|NASDAQ|
@@ -2113,7 +2111,7 @@ CMCSA|Comcast Corporation|NASDAQ|
 CMCT|Creative Media|NASDAQ|
 CMDB|Costamare Bulkers Holdings Limited|NYSE|
 CMDT|PIMCO Commodity and Bond Strategy Active Exchange-Traded Fund|NYSE Arca|E
-CMDY|iShares Bloomberg Roll Select Commodity Strategy ETF|NYSE Arca|E
+CMDY|iShares Bloomberg Enhanced Roll Yield Commodity Strategy ETF|NYSE Arca|E
 CME|CME Group Inc.|NASDAQ|
 CMF|iShares California Muni Bond ETF|NYSE Arca|E
 CMG|Chipotle Mexican Grill, Inc.|NYSE|
@@ -2232,7 +2230,6 @@ CORZ|Core Scientific, Inc.|NASDAQ|
 COSM|Cosmos Health Inc.|NASDAQ|
 COSO|CoastalSouth Bancshares, Inc.|NYSE|
 COST|Costco Wholesale Corporation|NASDAQ|
-COSW|Roundhill COST WeeklyPay ETF|Cboe|E
 COTG|Leverage Shares 2X Long COST Daily ETF|NASDAQ|E
 COTY|Coty Inc.|NYSE|
 COUR|Coursera, Inc.|NYSE|
@@ -2244,7 +2241,6 @@ COYY|GraniteShares YieldBOOST COIN ETF|NASDAQ|E
 COZX|Tradr 2X Long CORZ Daily ETF|Cboe|E
 CP|Canadian Pacific Kansas City Limited|NYSE|
 CPA|Copa Holdings, S.A.|NYSE|
-CPAC|Cementos Pacasmayo S.A.A. American Depositary Shares (Each representing five|NYSE|
 CPAG|F/m Compoundr U.S. Aggregate Bond ETF|NASDAQ|E
 CPAI|Counterpoint Quantitative Equity ETF|NYSE|E
 CPAY|Corpay, Inc.|NYSE|
@@ -2254,18 +2250,19 @@ CPER|United States Copper Index Fund ETV|NYSE Arca|E
 CPF|Central Pacific Financial Corp New|NYSE|
 CPHC|Canterbury Park Holding Corporation|NASDAQ|
 CPHI|China Pharma Holdings, Inc.|NYSE American|
-CPHY|F/m Compoundr High Yield Bond ETF|NASDAQ|E
 CPII|American Beacon Ionic Inflation Protection ETF|NYSE Arca|E
 CPIX|Cumberland Pharmaceuticals Inc.|NASDAQ|
 CPK|Chesapeake Utilities Corporation|NYSE|
 CPLB|NYLIM MacKay Core Plus Bond ETF|NYSE Arca|E
 CPLS|AB Core Plus Bond ETF|NASDAQ|E
+CPMN|WisdomTree Efficient Copper Plus Copper Miners Fund|Cboe|E
 CPNG|Coupang, Inc.|NYSE|
 CPNJ|Calamos Nasdaq|NYSE Arca|E
 CPNM|Calamos Nasdaq-100 Structured Alt Protection ETF|NYSE Arca|E
 CPNQ|Calamos Nasdaq-100 Structured Alt Protection ETF December|NYSE Arca|E
 CPNS|Calamos Nasdaq-100 Structured Alt Protection ETF  September|NYSE Arca|E
 CPOP|Pop Culture Group Co., Ltd|NASDAQ|
+CPQI|Counterpoint Quantitative International Equity ETF|NYSE Arca|E
 CPQL|Counterpoint Quantitative Large Equity ETF|NYSE Arca|E
 CPRA|Calamos Russell 2000 Structured Alt Protection ETF|NYSE Arca|E
 CPRI|Capri Holdings Limited|NYSE|
@@ -2331,7 +2328,6 @@ CRGY|Crescent Energy Company|NYSE|
 CRH|CRH PLC|NYSE|
 CRI|Carter's, Inc.|NYSE|
 CRIB|Russell Investments Global Real Estate ETF|NYSE Arca|E
-CRIS|Curis, Inc.|NASDAQ|
 CRK|Comstock Resources, Inc.|NYSE|
 CRL|Charles River Laboratories International, Inc.|NYSE|
 CRM|Salesforce, Inc.|NYSE|
@@ -2395,7 +2391,6 @@ CSQR|Csquare, Inc.|NYSE|
 CSR|D/B/A Centerspace|NYSE|
 CSRA|Cohen & Steers Real Assets Active ETF|NYSE Arca|E
 CSRE|Cohen & Steers Real Estate Active ETF|NYSE Arca|E
-CSTE|Caesarstone Ltd.|NASDAQ|
 CSTK|Invesco Comstock Contrarian Equity ETF|Cboe|E
 CSTL|Castle Biosciences, Inc.|NASDAQ|
 CSTM|Constellium SE|NYSE|
@@ -2490,9 +2485,11 @@ CWBC|Community West Bancshares|NASDAQ|
 CWCO|Consolidated Water Co. Ltd.|NASDAQ|
 CWD|CaliberCos Inc.|NASDAQ|
 CWEB|Direxion Daily CSI China Internet Index Bull 2X ETF|NYSE Arca|E
+CWEM|Causeway Emerging Markets Equity ETF|NYSE Arca|E
 CWEN|Clearway Energy, Inc.|NYSE|
 CWH|Camping World Holdings, Inc.|NYSE|
 CWI|State Street SPDR MSCI ACWI ex-US ETF|NYSE Arca|E
+CWIE|Causeway International Equity ETF|NYSE Arca|E
 CWK|Cushman & Wakefield Ltd.|NYSE|
 CWPD|CWP Premium Dividend ETF|NASDAQ|E
 CWPG|CWP Premium Growth ETF|NASDAQ|E
@@ -2500,7 +2497,6 @@ CWS|AdvisorShares Focused Equity ETF|NYSE Arca|E
 CWST|Casella Waste Systems, Inc.|NASDAQ|
 CWT|Watermark Utilities|NYSE|
 CWVX|Tradr 2X Long CRWV Daily ETF|Cboe|E
-CWY|GraniteShares YieldBOOST CRWV ETF|NASDAQ|E
 CX|Cemex, S.A.B. de C.V. Sponsored ADR|NYSE|
 CXAI|CXApp Inc.|NASDAQ|
 CXDO|Crexendo, Inc.|NASDAQ|
@@ -2613,6 +2609,7 @@ DDLS|WisdomTree Dynamic International SmallCap Equity Fund|Cboe|E
 DDM|ProShares Ultra Dow30|NYSE Arca|E
 DDNQ|Innovator Growth-100 Dual Directional 5 Buffer ETF|Cboe|E
 DDOG|Datadog, Inc.|NASDAQ|
+DDRX|Themes Memory ETF|Cboe|E
 DDS|Dillard's, Inc.|F|
 DDSQ|Innovator Equity Dual Directional 5 Buffer ETF|Cboe|E
 DDT|Dillard's Capital Trust I|F|
@@ -2645,7 +2642,6 @@ DECW|AllianzIM U.S. Large Cap Buffer20 Dec ETF|Cboe|E
 DECZ|TrueShares Structured Outcome (December) ETF|Cboe|E
 DEED|First Trust Securitized Plus ETF|NYSE Arca|E
 DEEF|Xtrackers FTSE Developed ex US Multifactor ETF|NYSE Arca|E
-DEEP|Acquirers Small and Micro Deep Value ETF|NYSE Arca|E
 DEFR|Aptus Deferred Income ETF|Cboe|E
 DEFT|Defi Technologies, Inc.|NASDAQ|
 DEHP|Dimensional Emerging Markets High Profitability ETF|NYSE Arca|E
@@ -2747,6 +2743,7 @@ DHSB|Day Hagan Smart Buffer ETF|NYSE Arca|E
 DHT|DHT Holdings, Inc.|NYSE|
 DHX|DHI Group, Inc.|NYSE|
 DHY|UBS Asset Management High Yield Credit Fund|NYSE American|
+DI|Corgi Bloomberg 500 Dividend ETF|Cboe|E
 DIA|State Street SPDR Dow Jones Industrial Average ETF Trust|NYSE Arca|E
 DIAL|Columbia Diversified Fixed Income Allocation ETF|NYSE Arca|E
 DIBS|1stdibs.com, Inc.|NASDAQ|
@@ -2762,6 +2759,7 @@ DINT|Davis Select International ETF|Cboe|E
 DIOD|Diodes Incorporated|NASDAQ|
 DIPR|Corgi Space & Satellite Communications ETF|Cboe|E
 DIPS|YieldMax Short NVDA Option Income Strategy ETF|NYSE Arca|E
+DIRT|Northern Trust Rare Earth & Critical Metals ETF|NASDAQ|E
 DIS|Walt Disney Company (The)|NYSE|
 DISK|Tema Memory ETF|NYSE Arca|E
 DISV|Dimensional International Small Cap Value ETF|Cboe|E
@@ -2780,7 +2778,7 @@ DIVO|Amplify CWP Enhanced Dividend Income ETF|NYSE Arca|E
 DIVP|Cullen Enhanced Equity Income ETF|NYSE Arca|E
 DIVS|Guinness Atkinson Dividend Builder ETF|NYSE Arca|E
 DIVY|Sound Equity Dividend Income ETF|NYSE|E
-DIVZ|Polen Dividend Income ETF|NYSE Arca|E
+DIVZ|Pathfinder Quality Dividend ETF|NYSE Arca|E
 DJAN|FT Vest U.S. Equity Deep Buffer ETF|Cboe|E
 DJCO|Daily Journal Corp. (S.C.)|NASDAQ|
 DJD|Invesco Dow Jones Industrial Average Dividend ETF|NYSE Arca|E
@@ -2869,6 +2867,7 @@ DPST|Direxion Daily Regional Banks Bull 3X ETF|NYSE Arca|E
 DPU|Nexpu Ltd.|NASDAQ|
 DPZ|Domino's Pizza Inc|NASDAQ|
 DQ|DAQO New Energy Corp. American Depositary Shares, each representing five|NYSE|
+DQDE|FT Vest Nasdaq-100 Dual Directional Buffer ETF|Cboe|E
 DQJN|FT Vest Nasdaq-100 Dual Directional Buffer ETF|Cboe|E
 DQSE|FT Vest Nasdaq-100 Dual Directional Buffer ETF|Cboe|E
 DRAC|GraniteShares Autocallable DRAM ETF|NASDAQ|E
@@ -2888,15 +2887,17 @@ DRIP|Direxion Daily S&P Oil & Gas Exp. & Prod. Bear 2X ETF|NYSE Arca|E
 DRIV|Global X Autonomous & Electric Vehicles ETF|NASDAQ|E
 DRK|DarkHorse Technologies Inc.|NASDAQ|
 DRKY|VistaShares Target 15 DRUKMacro Distribution ETF|NYSE Arca|E
-DRLL|Strive U.S. Energy ETF|NYSE|E
-DRMA|Dermata Therapeutics, Inc.|NASDAQ|
+DRLL|Strive U.S. Energy ETF|NYSE Arca|E
 DRMP|Tuttle Capital Memory Stack Income Blast ETF|Cboe|E
 DRMY|XFUNDS Memory Income ETF|NYSE Arca|E
 DRN|Direxion Daily Real Estate Bull 3X ETF|NYSE Arca|E
 DRNZ|REX Drone ETF|NASDAQ|E
 DRS|Leonardo DRS, Inc.|NASDAQ|
 DRSK|Aptus Defined Risk ETF|Cboe|E
+DRTG|WisdomTree Structured Gold Fund|NASDAQ|E
 DRTS|Alpha Tau Medical Ltd.|NASDAQ|
+DRTU|WisdomTree Unconstrained Defined Outcome Fund|NASDAQ|E
+DRTW|WisdomTree U.S. Core Defined Outcome Fund|NASDAQ|E
 DRUG|Bright Minds Biosciences Inc.|NASDAQ|
 DRUP|GraniteShares Nasdaq Select Disruptors ETF|NYSE Arca|E
 DRV|Direxion Daily Real Estate Bear 3X ETF|NYSE Arca|E
@@ -2980,6 +2981,7 @@ DWM|WisdomTree International Equity Fund|NYSE Arca|E
 DWMF|WisdomTree International Multifactor Fund|NYSE Arca|E
 DWSH|AdvisorShares Dorsey Wright Short ETF|NASDAQ|E
 DWSN|Dawson Geophysical Company|NASDAQ|
+DWTS|Medium-Term Senior Notes, Series N, REX 3x Inverse Crude Oil No K-1 ETNs linked to the MerQube WTI Crude Futures Enhanced Index due December 7, 2046|NYSE Arca|E
 DWTX|Dogwood Therapeutics, Inc.|NASDAQ|
 DWUS|AdvisorShares Dorsey Wright FSM US Core ETF|NASDAQ|E
 DWWN|Principal Long Duration ETF|Cboe|E
@@ -3127,6 +3129,7 @@ EGG|Enigmatig Limited|NYSE American|
 EGGQ|NestYield Visionary ETF|NASDAQ|E
 EGGS|NestYield Total Return Guard ETF|NYSE Arca|E
 EGGY|NestYield Dynamic Income ETF|NYSE Arca|E
+EGGZ|NestYield Active Treasury Income ETF|NASDAQ|E
 EGHA|EGH Acquisition Corp.|NASDAQ|
 EGHT|8x8 Inc|NASDAQ|
 EGLE|Global X S&P 500 U.S. Revenue Leaders ETF|NYSE Arca|E
@@ -3137,7 +3140,7 @@ EGY|VAALCO Energy, Inc.|NYSE|
 EH|EHang Holdings Limited|NASDAQ|
 EHC|Encompass Health Corporation|NYSE|
 EHCC|Global X Ethereum Covered Call ETF|Cboe|E
-EHGO|Eshallgo Inc.|NASDAQ|
+EHGO|Eshallgo International Inc|NASDAQ|
 EHI|Western Asset Global High Income Fund Inc|NYSE|
 EHLD|Euroholdings Ltd.|NASDAQ|
 EHLS|Even Herd Long Short ETF|NASDAQ|E
@@ -3146,6 +3149,7 @@ EHY|Amplify Ethereum Max Income Covered Call ETF|Cboe|E
 EIC|Eagle Point Income Company|NYSE|
 EIDO|iShares MSCI Indonesia ETF|NYSE Arca|E
 EIG|Employers Holdings Inc|NYSE|
+EIGQ|EigenQ Holdings, Inc.|NASDAQ|
 EIKN|Eikon Therapeutics, Inc.|NASDAQ|
 EIM|Eaton Vance Municipal Bond Fund|NYSE American|
 EINC|VanEck Energy Income ETF|NYSE Arca|E
@@ -3181,6 +3185,7 @@ ELOL|Leverage Shares 100% TSLA AND 100% SPCX Daily ETF|NASDAQ|E
 ELOX|Eloxx Pharmaceuticals, Inc.|NASDAQ|
 ELPC|Companhia Paranaense de Energia (COPEL) American Depositary Shares (each representing four (4)|NYSE|
 ELPW|Elong Power Holding Limited|NASDAQ|
+ELRY|Elroy Air, Inc.|NASDAQ|
 ELS|Equity Lifestyle Properties, Inc.|NYSE|
 ELTK|Eltek Ltd.|NASDAQ|
 ELTX|Elicio Therapeutics, Inc.|NASDAQ|
@@ -3249,6 +3254,7 @@ ENDW|Cambria Endowment Style ETF|NASDAQ|E
 ENFR|Alerian Energy Infrastructure ETF|NYSE Arca|E
 ENGN|enGene Therapeutics Inc.|NASDAQ|
 ENGS|Energys Group Limited|NASDAQ|
+ENGY|Expion Energy, Inc.|NASDAQ|
 ENHA|Enhanced Group Inc.|NYSE|
 ENHE|iShares Enhanced Emerging Markets Active ETF|NASDAQ|E
 ENHI|iShares Enhanced International Active ETF|NASDAQ|E
@@ -3329,6 +3335,7 @@ EQRR|ProShares Equities for Rising Rates ETF|NASDAQ|E
 EQS|Equus Total Return, Inc.|NYSE|
 EQT|EQT Corporation|NYSE|
 EQTY|Kovitz Core Equity ETF|NYSE Arca|E
+EQW|Corgi Bloomberg 500 Equal Weight ETF|Cboe|E
 EQWL|Invesco S&P 100 Equal Weight ETF|NYSE Arca|E
 EQX|Equinox Gold Corp.|NYSE American|
 ERAS|Erasca, Inc.|NASDAQ|
@@ -3390,6 +3397,7 @@ ETHA|iShares Ethereum Trust ETF|NASDAQ|E
 ETHB|iShares Staked Ethereum Trust ETF|NASDAQ|E
 ETHD|ProShares UltraShort Ether ETF|NYSE Arca|E
 ETHE|Grayscale Ethereum Staking ETF Shares|NYSE Arca|E
+ETHK|3x Ether ETF|Cboe|E
 ETHO|Amplify Etho Climate Leadership U.S. ETF|NYSE Arca|E
 ETHT|ProShares Ultra Ether ETF|NYSE Arca|E
 ETHU|2x Ether ETF|Cboe|E
@@ -3522,6 +3530,7 @@ EYES|Corgi Data & Surveillance ETF|Cboe|E
 EYLD|Cambria Emerging Shareholder Yield ETF|Cboe|E
 EYPT|EyePoint, Inc.|NASDAQ|
 EZA|iShares MSCI South Africa Index Fund|NYSE Arca|E
+EZAI|AlphaDroid NextGen Defensive Momentum ETF|NASDAQ|E
 EZBC|Franklin Templeton Digital Holdings Trust Shares of Franklin Bitcoin ETF|Cboe|E
 EZET|Franklin Ethereum ETF|Cboe|E
 EZGO|EZGO Technologies Ltd.|NASDAQ|
@@ -3531,6 +3540,7 @@ EZMO|AlphaDroid Broad Markets Momentum ETF|NASDAQ|E
 EZPW|EZCORP, Inc.|NASDAQ|
 EZPZ|Franklin Crypto Index ETF|Cboe|E
 EZRO|AlphaDroid Defensive Sector Rotation ETF|NASDAQ|E
+EZSX|AlphaDroid Sweet 16 Stocks & Defensive Asset Rotation ETF|NASDAQ|E
 EZU|iShares MSCI Eurozone ETF|Cboe|E
 F|Ford Motor Company|NYSE|
 FA|First Advantage Corporation|NASDAQ|
@@ -3569,7 +3579,7 @@ FBIZ|First Business Financial Services, Inc.|NASDAQ|
 FBK|FB Financial Corporation|NYSE|
 FBL|GraniteShares 2x Long META Daily ETF|NASDAQ|E
 FBLA|FB Bancorp, Inc.|NASDAQ|
-FBLG|FibroBiologics, Inc.|NASDAQ|
+FBLL|Football Manager SPAC Inc.|NASDAQ|
 FBNC|First Bancorp|NASDAQ|
 FBND|Fidelity Total Bond ETF|NYSE Arca|E
 FBOT|Fidelity Disruptive Automation ETF|NASDAQ|E
@@ -3581,7 +3591,6 @@ FBUF|Fidelity Dynamic Buffered Equity ETF|Cboe|E
 FBX|Corgi META 2x Daily ETF|Cboe|E
 FBY|YieldMax META Option Income Strategy ETF|NYSE Arca|E
 FBYD|Falcon's Beyond Global, Inc.|NASDAQ|
-FBYY|GraniteShares YieldBOOST META ETF|NASDAQ|E
 FC|Franklin Covey Company|NYSE|
 FCA|First Trust China AlphaDEX Fund|NASDAQ|E
 FCAL|First Trust California Municipal High income ETF|NASDAQ|E
@@ -3593,6 +3602,7 @@ FCCO|First Community Corporation|NASDAQ|
 FCDH|Forcendra Holding Limited|NASDAQ|
 FCEF|First Trust Income Opportunities ETF|NASDAQ|E
 FCEL|FuelCell Energy, Inc.|NASDAQ|
+FCEX|Tradr 2X Long FCEL Daily ETF|Cboe|E
 FCF|First Commonwealth Financial Corporation|NYSE|
 FCFS|FirstCash Holdings, Inc.|NASDAQ|
 FCFY|First Trust S&P 500 Diversified Free Cash Flow ETF|NYSE Arca|E
@@ -3649,6 +3659,7 @@ FDTS|First Trust Developed Markets ex-US Small Cap AlphaDEX Fund|NASDAQ|E
 FDTX|Fidelity Disruptive Technology ETF|NASDAQ|E
 FDUS|Fidus Investment Corporation|NASDAQ|
 FDV|Federated Hermes U.S. Strategic Dividend ETF|NYSE Arca|E
+FDVS|Foodverse Holding Limited|NASDAQ|
 FDVV|Fidelity High Dividend ETF|NYSE Arca|E
 FDX|FedEx Corporation|NYSE|
 FDXF|FedEx Freight Holding Company, Inc.|NYSE|
@@ -3715,6 +3726,7 @@ FFLG|Fidelity Fundamental Large Cap Growth ETF|Cboe|E
 FFLS|The Future Fund Long/Short ETF|NYSE Arca|E
 FFLV|Fidelity Fundamental Large Cap Value ETF|Cboe|E
 FFLX|First Trust Flexible Income ETF|NYSE Arca|E
+FFM|Fairmount Biotech Opportunities Corp.|NASDAQ|
 FFND|One Global ETF|NYSE Arca|E
 FFOG|Franklin Focused Growth ETF|Cboe|E
 FFOX|FundX Future Fund Opportunities ETF|NYSE Arca|E
@@ -3770,7 +3782,6 @@ FINT|Frontier Asset Total International Equity ETF|NYSE Arca|E
 FINV|FinVolution Group American Depositary Shares|NYSE|
 FINW|FinWise Bancorp|NASDAQ|
 FINX|Global X FinTech ETF|NASDAQ|E
-FINY|GraniteShares YieldBOOST Financials ETF|NASDAQ|E
 FIP|FTAI Infrastructure Inc.|NASDAQ|
 FIRY|Firy Inc.|NYSE|
 FIS|Fidelity National Information Services, Inc.|NYSE|
@@ -3781,16 +3792,18 @@ FISV|Fiserv, Inc.|NASDAQ|
 FITB|Fifth Third Bancorp|NYSE|
 FITE|State Street SPDR S&P Kensho Future Security ETF|NYSE Arca|E
 FITZ|Fitz-Gerald Must Have Portfolio ETF|NYSE Arca|E
+FIV|Corgi Bloomberg 500 ETF|Cboe|E
 FIVA|Fidelity International Value Factor ETF|NYSE Arca|E
 FIVE|Five Below, Inc.|NASDAQ|
+FIVG|Corgi Bloomberg 500 Growth ETF|Cboe|E
 FIVN|Five9, Inc.|NASDAQ|
+FIVV|Corgi Bloomberg 500 Value ETF|Cboe|E
 FIW|First Trust Water ETF|NYSE Arca|E
 FIX|Comfort Systems USA, Inc.|NYSE|
 FIXD|First Trust Smith Opportunistic Fixed Income ETF|NASDAQ|E
 FIXP|FolioBeyond Enhanced Fixed Income Premium ETF|NYSE Arca|E
 FIXT|TCW Core Plus Bond ETF|NYSE|E
 FIXX|Leverage Shares 2X Long FIX Daily ETF|Cboe|E
-FIYY|GraniteShares YieldBOOST 20Y Treasuries ETF|NASDAQ|E
 FIZY|Fitz-Gerald Must Have Portfolio and Options Overlay ETF|NYSE Arca|E
 FIZZ|National Beverage Corp.|NASDAQ|
 FJAN|FT Vest U.S. Equity Buffer ETF|Cboe|E
@@ -3824,6 +3837,7 @@ FLEE|Franklin FTSE Europe ETF|NYSE Arca|E
 FLEL|Leverage Shares 2X Long FLEX Daily ETF|Cboe|E
 FLEU|Franklin FTSE Eurozone ETF|NYSE Arca|E
 FLEX|Flex Ltd.|NASDAQ|
+FLEXV|Flex Ltd.|NASDAQ|
 FLG|Flagstar Bank, N.A.|NYSE|
 FLGB|Franklin FTSE United Kingdom ETF|NYSE Arca|E
 FLGR|Franklin FTSE Germany ETF|NYSE Arca|E
@@ -3902,6 +3916,7 @@ FMIG|FMI Global Equity ETF|NYSE Arca|E
 FMKT|The Free Markets ETF|NYSE Arca|E
 FMN|Federated Hermes Premier Municipal Income Fund|NYSE|
 FMNB|Farmers National Banc Corp.|NASDAQ|
+FMND|Formind Group Inc.|NASDAQ|
 FMNY|First Trust New York Municipal High Income ETF|NYSE Arca|E
 FMQQ|FMQQ The Next Frontier Internet ETF|NYSE Arca|E
 FMS|Fresenius Medical Care AG American Depositary Shares (Each representing 1/2 of an Ordinary Share)|NYSE|
@@ -4065,7 +4080,6 @@ FTHA|Forefront Tech Holdings Acquisition Corp|NASDAQ|
 FTHB|FIS Faith Income ETF|NYSE Arca|E
 FTHF|First Trust Emerging Markets Human Flourishing ETF|NYSE Arca|E
 FTHI|First Trust BuyWrite Income ETF|NASDAQ|E
-FTHM|Fathom Holdings Inc.|NASDAQ|
 FTHY|First Trust High Yield Opportunities 2027 Term Fund|NYSE|
 FTI|TechnipFMC plc Ordinary Share|NYSE|
 FTIF|First Trust Bloomberg Inflation Sensitive Equity ETF|NYSE Arca|E
@@ -4095,7 +4109,7 @@ FTSL|First Trust Senior Loan Fund|NASDAQ|E
 FTSM|First Trust Enhanced Short Maturity ETF|NASDAQ|E
 FTV|Fortive Corporation|NYSE|
 FTW|Presidio Production Company|NYSE|
-FTWO|Strive Natural Resources and Security ETF|NYSE|E
+FTWO|Strive Natural Resources and Security ETF|NYSE Arca|E
 FTXG|First Trust Nasdaq Food & Beverage ETF|NASDAQ|E
 FTXH|First Trust Nasdaq Pharmaceuticals ETF|NASDAQ|E
 FTXL|First Trust Nasdaq Semiconductor ETF|NASDAQ|E
@@ -4105,7 +4119,6 @@ FTXR|First Trust Nasdaq Transportation ETF|NASDAQ|E
 FUBO|FuboTV Inc.|NYSE|
 FUFU|BitFuFu Inc.|NASDAQ|
 FUL|H. B. Fuller Company|NYSE|
-FULC|Fulcrum Therapeutics, Inc.|NASDAQ|
 FULT|Fulton Financial Corporation|NASDAQ|
 FUMB|First Trust Ultra Short Duration Municipal ETF|NYSE Arca|E
 FUN|Six Flags Entertainment Corporation|NYSE|
@@ -4158,6 +4171,7 @@ FXY|Invesco CurrencyShares Japanese Yen Trust|NYSE Arca|E
 FXZ|First Trust Materials AlphaDEX Fund|NYSE Arca|E
 FYC|First Trust Small Cap Growth AlphaDEX Fund|NASDAQ|E
 FYEE|Fidelity Yield Enhanced Equity ETF|Cboe|E
+FYEG|Fidelity Yield Enhanced Gold ETF|Cboe|E
 FYLD|Cambria Foreign Shareholder Yield ETF|Cboe|E
 FYT|First Trust Small Cap Value AlphaDEX Fund|NASDAQ|E
 FYX|First Trust Small Cap Core AlphaDEX Fund|NASDAQ|E
@@ -4185,6 +4199,7 @@ GARP|iShares MSCI USA Quality GARP ETF|Cboe|E
 GARY|Mango Growth ETF|NASDAQ|E
 GASS|StealthGas, Inc.|NASDAQ|
 GASZ|Corgi Natural Gas Power & Turbines ETF|Cboe|E
+GATR|Gator Capital Long/Short ETF|NYSE Arca|E
 GATX|GATX Corporation|NYSE|
 GAU|Galiano Gold Inc.|NYSE American|
 GAUG|FT Vest U.S. Equity Moderate Buffer ETF|Cboe|E
@@ -4195,7 +4210,6 @@ GBC|Georgia Banking Company, Inc.|NASDAQ|
 GBCI|Glacier Bancorp, Inc.|NYSE|
 GBDC|Golub Capital BDC, Inc.|NASDAQ|
 GBFH|GBank Financial Holdings Inc.|NASDAQ|
-GBHI|Gabelli High Income ETF|NYSE Arca|E
 GBIL|Goldman Sachs Access Treasury 0-1 Year ETF|NYSE Arca|E
 GBLI|Global Indemnity Group, LLC|NASDAQ|
 GBND|Goldman Sachs Core Bond ETF|NYSE Arca|E
@@ -4305,7 +4319,7 @@ GGR|Gogoro Inc.|NASDAQ|
 GGRW|Gabelli Growth Innovators ETF|NYSE Arca|E
 GGT|Gabelli Multi-Media Trust, Inc. (The)|NYSE|
 GGTL|Gabelli Global Technology Leaders ETF|NYSE Arca|E
-GGUS|Goldman Sachs MarketBeta Russell 1000 Growth Equity ETF|NYSE Arca|E
+GGUS|Goldman Sachs MarketBeta Russell 1000 Growth Equity ETF|F|E
 GGZ|Gabelli Global Small and Mid Cap Value Trust (The)|NYSE|
 GH|Guardant Health, Inc.|NASDAQ|
 GHC|Graham Holdings Company|NYSE|
@@ -4321,6 +4335,7 @@ GIAX|Nicholas Global Equity and Income ETF|NYSE Arca|E
 GIB|CGI Inc.|NYSE|
 GIBO|GIBO Holdings Limited|NASDAQ|
 GIC|Global Industrial Company|NYSE|
+GICP|Guggenheim Core Plus Bond ETF|NYSE Arca|E
 GIEQ|Goldman Sachs Data Enhanced International Equity ETF|NASDAQ|E
 GIFT|Giftify, Inc.|NASDAQ|
 GIGB|Goldman Sachs Access Investment Grade Corporate Bond ETF|NYSE Arca|E
@@ -4361,14 +4376,13 @@ GLAS|Glass House Brands Inc. Subordinate Voting Shares|NYSE|
 GLBE|Global-E Online Ltd. · גלובל אי|NASDAQ|
 GLBL|Pacer MSCI World Industry Advantage ETF|Cboe|E
 GLBS|Globus Maritime Limited|NASDAQ|
-GLCR|GlacierShares Nasdaq Iceland ETF|NASDAQ|E
 GLD|SPDR Gold Shares|NYSE Arca|E
 GLDB|IDX Alternative FIAT ETF|NASDAQ|E
 GLDG|GoldMining Inc.|NYSE American|
 GLDI|ETRACS Gold Shares Covered Call ETNs due February 2, 2033|NASDAQ|E
 GLDM|SPDR Gold MiniShares Trust|NYSE Arca|E
 GLDN|Nicholas Gold Income ETF|NYSE Arca|E
-GLDW|Roundhill Gold WeeklyPay ETF|Cboe|E
+GLDU|3x Gold ETF|Cboe|E
 GLE|Global Engine Group Holding Limited|NASDAQ|
 GLED|GalaxyEdge Acquisition Corporation|NYSE|
 GLIBA|Liberty Capital Corporation|NASDAQ|
@@ -4390,6 +4404,7 @@ GLQ|Clough Global Equity Fund Clough Global Equity Fund|NYSE American|
 GLRE|Greenlight Reinsurance, Ltd.|NASDAQ|
 GLRY|Inspire Growth ETF|NYSE Arca|E
 GLSI|Greenwich LifeSciences, Inc.|NASDAQ|
+GLTK|GlobalTech Corporation|NASDAQ|
 GLTR|abrdn Physical Precious Metals Basket Shares ETF|NYSE Arca|E
 GLU|Gabelli Global Utility|NYSE American|
 GLUE|Monte Rosa Therapeutics, Inc.|NASDAQ|
@@ -4487,7 +4502,6 @@ GPI|Group 1 Automotive, Inc.|NYSE|
 GPIQ|Goldman Sachs Nasdaq-100 Premium Income ETF|NASDAQ|E
 GPIX|Goldman Sachs S&P 500 Premium Income ETF|NASDAQ|E
 GPK|Graphic Packaging Holding Company|NYSE|
-GPMT|Granite Point Mortgage Trust Inc.|NYSE|
 GPN|Global Payments Inc.|NYSE|
 GPOR|Gulfport Energy Corporation|NYSE|
 GPRE|Green Plains, Inc.|NASDAQ|
@@ -4576,7 +4590,7 @@ GSSC|GS ActiveBeta U.S. Small Cap Equity ETF|NYSE Arca|E
 GSST|Goldman Sachs Ultra Short Bond ETF|Cboe|E
 GSUI|Grayscale Sui Staking ETF|NYSE Arca|E
 GSUN|Golden Sun Technology Group Limited|NASDAQ|
-GSUS|Goldman Sachs MarketBeta U.S. Equity ETF|Cboe|E
+GSUS|Goldman Sachs MarketBeta U.S. Equity ETF|F|E
 GSVF|GuideStone Funds Value Equity Index ETF|NYSE Arca|E
 GSWO|Goldman Sachs ActiveBeta World Equity ETF|Cboe|E
 GSXF|GuideStone Funds International Equity Index ETF|NYSE Arca|E
@@ -4619,16 +4633,18 @@ GUSH|Direxion Daily S&P Oil & Gas Exp. & Prod. Bull 2X ETF|NYSE Arca|E
 GUT|Gabelli Utility Trust (The)|NYSE|
 GUTS|Fractyl Health, Inc.|NASDAQ|
 GVA|Granite Construction Incorporated|NYSE|
+GVAI|Goodvision AI Holding Limited|NASDAQ|
 GVAL|Cambria Global Value ETF|Cboe|E
 GVH|Globavend Holdings Limited|NASDAQ|
 GVI|iShares Intermediate Government/Credit Bond ETF|Cboe|E
 GVIP|Goldman Sachs Hedge Industry VIP ETF|NYSE Arca|E
 GVLE|Goldman Sachs Value Opportunities ETF|NASDAQ|E
 GVLU|Gotham 1000 Value ETF|NYSE Arca|E
-GVUS|Goldman Sachs MarketBeta Russell 1000 Value Equity ETF|NYSE Arca|E
+GVUS|Goldman Sachs MarketBeta Russell 1000 Value Equity ETF|F|E
 GWAV|Greenwave Technology Solutions, Inc.|NASDAQ|
 GWRE|Guidewire Software, Inc.|NYSE|
 GWRS|Global Water Resources, Inc.|NASDAQ|
+GWTT|Northern Trust US Gigawatt ETF|NASDAQ|E
 GWW|W.W. Grainger, Inc.|NYSE|
 GWX|State Street SPDR S&P International Small Cap ETF|NYSE Arca|E
 GXAI|Gaxos.ai Inc.|NASDAQ|
@@ -4681,7 +4697,6 @@ HBCP|Home Bancorp, Inc.|NASDAQ|
 HBDC|Hilton BDC Corporate Bond ETF|NASDAQ|E
 HBIL|Harbor Short Term Treasury ETF|NYSE Arca|E
 HBIO|Harvard Bioscience, Inc.|NASDAQ|
-HBIT|Hedgeye Hedged Bitcoin ETF|NYSE Arca|E
 HBM|Hudbay Minerals Inc.|NYSE|
 HBMX|Tuttle Capital Concentrated Memory Stack ETF|Cboe|E
 HBNB|Hotel101 Global Holdings Corp.|NASDAQ|
@@ -4714,7 +4729,6 @@ HDEF|Xtrackers MSCI EAFE High Dividend Yield Equity ETF|NYSE Arca|E
 HDG|ProShares Hedge Replication ETF|NYSE Arca|E
 HDGE|Ranger Equity Bear Bear ETF|NYSE Arca|E
 HDL|SUPER HI INTERNATIONAL HOLDING LTD.|NASDAQ|
-HDLB|ETRACS Monthly Pay 2xLeveraged US High Dividend Low Volatility ETN Series B due September 30, 2044|NYSE Arca|E
 HDMV|First Trust Horizon Managed Volatility Developed International ETF|NYSE Arca|E
 HDRN|Hadron Energy, Inc.|NASDAQ|
 HDSN|Hudson Technologies, Inc.|NASDAQ|
@@ -4748,6 +4762,7 @@ HESM|Hess Midstream LP Class A Representing Limited Partner Interests|NYSE|
 HEWJ|iShares Currency Hedged MSCI Japan ETF|NYSE Arca|E
 HEZU|iShares Currency Hedged MSCI Eurozone ETF|NYSE Arca|E
 HF|DGA Core Plus Absolute Return ETF|NYSE|E
+HFA|NAA Allocation ETF|Cboe|E
 HFBL|Home Federal Bancorp, Inc. of Louisiana|NASDAQ|
 HFEQ|Unlimited HFEQ Equity Long/Short ETF|NYSE|E
 HFFG|HF Foods Group Inc.|NASDAQ|
@@ -4823,7 +4838,6 @@ HMN|Horace Mann Educators Corporation|NYSE|
 HMOP|Hartford Municipal Opportunities ETF|NYSE Arca|E
 HMR|Heidmar Maritime Holdings Corp.|NASDAQ|
 HMY|Harmony Gold Mining Company Limited|NYSE|
-HMYY|GraniteShares YieldBoost HIMS ETF|NASDAQ|E
 HNDL|Strategy Shares Nasdaq 7HANDL Index ETF|NASDAQ|E
 HNGE|Hinge Health, Inc.|NYSE|
 HNI|HNI Corporation|NYSE|
@@ -4855,7 +4869,6 @@ HOST|Host Digital Inc.|NYSE American|
 HOUR|Hour Loop, Inc.|NASDAQ|
 HOV|Hovnanian Enterprises, Inc.|NYSE|
 HOVR|New Horizon Aircraft Ltd.|NASDAQ|
-HOWL|Werewolf Therapeutics, Inc.|NASDAQ|
 HOYY|GraniteShares YieldBOOST HOOD ETF|NASDAQ|E
 HP|Helmerich & Payne, Inc.|NYSE|
 HPAI|Helport AI Limited|NASDAQ|
@@ -4867,7 +4880,6 @@ HPP|Hudson Pacific Properties, Inc.|NYSE|
 HPQ|HP Inc.|NYSE|
 HQ|Horizon Quantum Holdings Ltd.|NASDAQ|
 HQDG|Raub Brock Dividend Growth ETF|NASDAQ|E
-HQGO|Hartford US Quality Growth ETF|NASDAQ|E
 HQH|abrdn Healthcare Investors|NYSE|
 HQI|HireQuest, Inc.|NASDAQ|
 HQL|abrdn Life Sciences Investors|NYSE|
@@ -4900,7 +4912,6 @@ HSY|The Hershey Company|NYSE|
 HTAB|Hartford Schroders Tax-Aware Bond ETF|NYSE Arca|E
 HTAX|Nomura National High-Yield Municipal Bond ETF|NYSE Arca|E
 HTB|HomeTrust Bancshares, Inc.|NYSE|
-HTCO|High-Trend International Group|NASDAQ|
 HTCR|Heartcore Enterprises, Inc.|NASDAQ|
 HTD|John Hancock Tax Advantaged Dividend Income Fund|NYSE|
 HTEC|ROBO Global Healthcare Technology and Innovation ETF|NYSE Arca|E
@@ -4908,6 +4919,7 @@ HTFL|Heartflow, Inc.|NASDAQ|
 HTGC|Hercules Capital, Inc.|NYSE|
 HTH|Hilltop Holdings Inc.|NYSE|
 HTHT|H World Group Limited|NASDAQ|
+HTI|High-Trend International Group|NASDAQ|
 HTLD|Heartland Express, Inc.|NASDAQ|
 HTLM|HomesToLife Ltd|NASDAQ|
 HTO|H2O America|NASDAQ|
@@ -4943,6 +4955,7 @@ HVT|Haverty Furniture Companies, Inc.|NYSE|
 HWBK|Hawthorn Bancshares, Inc.|NASDAQ|
 HWC|Hancock Whitney Corporation|NASDAQ|
 HWGV|Hotchkis & Wiley Global Value Fund|NASDAQ|E
+HWHY|Hotchkis & Wiley High Yield Fund|NASDAQ|E
 HWIV|Hotchkis & Wiley International Value Fund|NASDAQ|E
 HWKN|Hawkins, Inc.|NASDAQ|
 HWM|Howmet Aerospace Inc.|NYSE|
@@ -4998,6 +5011,7 @@ HYSD|Columbia Short Duration High Yield ETF|NYSE Arca|E
 HYT|Blackrock Corporate High Yield Fund, Inc.|NYSE|
 HYTI|FT Vest High Yield & Target Income ETF|NYSE Arca|E
 HYTR|Counterpoint High Yield Trend ETF|NYSE|E
+HYUG|Leverage Shares Hyundai Group ETF|Cboe|E
 HYUP|Xtrackers High Beta High Yield Bond ETF|NYSE Arca|E
 HYXF|iShares ESG Advanced High Yield Corporate Bond ETF|NASDAQ|E
 HYZD|WisdomTree Interest Rate Hedged High Yield Bond Fund|NASDAQ|E
@@ -5029,7 +5043,6 @@ IBCA|iShares iBonds Dec 2035 Term Corporate ETF|NYSE Arca|E
 IBCB|iShares iBonds Dec 2036 Term Corporate ETF|NYSE Arca|E
 IBCP|Independent Bank Corporation|NASDAQ|
 IBD|Inspire Corporate Bond ETF|NYSE Arca|E
-IBDR|iShares iBonds Dec 2026 Term Corporate ETF|NYSE Arca|E
 IBDS|iShares iBonds Dec 2027 Term Corporate ETF|NYSE Arca|E
 IBDT|iShares iBonds Dec 2028 Term Corporate ETF|NYSE Arca|E
 IBDU|iShares iBonds Dec 2029 Term Corporate ETF|NYSE Arca|E
@@ -5047,7 +5060,6 @@ IBGC|iShares iBonds Dec 2046 Term Treasury ETF|NASDAQ|E
 IBGK|iShares iBonds Dec 2054 Term Treasury ETF|NASDAQ|E
 IBGL|iShares iBonds Dec 2055 Term Treasury ETF|NASDAQ|E
 IBGM|iShares iBonds Dec 2056 Term Treasury ETF|NASDAQ|E
-IBHF|iShares iBonds 2026 Term High Yield and Income ETF|Cboe|E
 IBHG|iShares iBonds 2027 Term High Yield and Income ETF|Cboe|E
 IBHH|iShares iBonds 2028 Term High Yield and Income ETF|Cboe|E
 IBHI|iShares iBonds 2029 Term High Yield and Income ETF|Cboe|E
@@ -5088,7 +5100,6 @@ IBP|Installed Building Products, Inc.|NYSE|
 IBRN|iShares Neuroscience and Healthcare ETF|NYSE Arca|E
 IBRX|ImmunityBio, Inc.|NASDAQ|
 IBTA|Ibotta, Inc.|NYSE|
-IBTG|iShares iBonds Dec 2026 Term Treasury ETF|NASDAQ|E
 IBTH|iShares iBonds Dec 2027 Term Treasury ETF|NASDAQ|E
 IBTI|iShares iBonds Dec 2028 Term Treasury ETF|NASDAQ|E
 IBTJ|iShares iBonds Dec 2029 Term Treasury ETF|NASDAQ|E
@@ -5155,7 +5166,7 @@ IDUB|Aptus International Enhanced Yield ETF|Cboe|E
 IDV|iShares International Select Dividend ETF|Cboe|E
 IDVO|Amplify CWP International Enhanced Dividend Income ETF|NYSE Arca|E
 IDVY|First Trust International Rising Dividend Achievers ETF|NASDAQ|E
-IDVZ|Polen International Dividend Income Fund|Cboe|E
+IDVZ|Pathfinder International Quality Dividend ETF|Cboe|E
 IDX|VanEck Indonesia Index ETF|NYSE Arca|E
 IDXX|IDEXX Laboratories, Inc.|NASDAQ|
 IDYA|IDEAYA Biosciences, Inc.|NASDAQ|
@@ -5176,7 +5187,6 @@ IEX|IDEX Corporation|NYSE|
 IEZ|iShares U.S. Oil Equipment & Services ETF|NYSE Arca|E
 IFBD|Infobird Co., Ltd|NASDAQ|
 IFEB|Innovator International Developed Power Buffer ETF  February|NYSE Arca|E
-IFED|ETRACS IFED Invest with the Fed TR Index ETN|NYSE Arca|E
 IFF|International Flavors & Fragrances, Inc.|NYSE|
 IFGL|iShares International Developed Real Estate ETF|NASDAQ|E
 IFLN|Invesco Bloomberg Enhanced Fallen Angels ETF|NYSE Arca|E
@@ -5362,7 +5372,6 @@ INTU|Intuit Inc.|NASDAQ|
 INTW|GraniteShares 2x Long INTC Daily ETF|NASDAQ|E
 INTZ|Intrusion Inc.|NASDAQ|
 INUV|Inuvo, Inc.|NYSE American|
-INV|Innventure, Inc.|NASDAQ|
 INVA|Innoviva, Inc.|NASDAQ|
 INVE|INVE Technologies, Inc.|NASDAQ|
 INVG|GMO Systematic Investment Grade Credit ETF|NYSE Arca|E
@@ -5411,7 +5420,7 @@ IPVV|InterPrivate Investment Partners V, Inc.|NASDAQ|
 IPW|iPower Inc.|NASDAQ|
 IPWR|Ideal Power Inc.|NASDAQ|
 IPX|IperionX Limited|NASDAQ|
-IPXG|Inection Point Acquisition Corp. VII|NASDAQ|
+IPXX|Inflection Point Mach X Bleichroeder Corp|NASDAQ|
 IQ|iQIYI, Inc.|NASDAQ|
 IQDF|Northern Trust International Quality Dividend ETF|NYSE Arca|E
 IQDG|WisdomTree International Quality Dividend Growth Fund|Cboe|E
@@ -5439,7 +5448,6 @@ IQV|IQVIA Holdings, Inc.|NYSE|
 IR|Ingersoll Rand Inc.|NYSE|
 IRAB|Iris Acquisition Corp II|NYSE|
 IRD|Opus Genetics, Inc.|NASDAQ|
-IRDM|Iridium Communications Inc|NASDAQ|
 IRE|Defiance Daily Target 2X Long IREN ETF|NYSE Arca|E
 IREC|Corgi IREN 2x Daily ETF|Cboe|E
 IREG|Leverage Shares 2X Long IREN Daily ETF|NASDAQ|E
@@ -5464,6 +5472,7 @@ ISCF|iShares International Small-Cap Equity Factor ETF|NYSE Arca|E
 ISCG|iShares Morningstar Small-Cap Growth ETF|NYSE Arca|E
 ISCV|iShares Morningstar Small-Cap Value ETF|NYSE Arca|E
 ISD|PGIM High Yield Bond Fund, Inc.|NYSE|
+ISEM|IncomeQ Semiconductor Premium Income ETF|Cboe|E
 ISEP|Innovator International Developed Power Buffer ETF  September|NYSE Arca|E
 ISHG|iShares 1-3 Year International Treasury Bond ETF|NASDAQ|E
 ISHP|First Trust S-Network E-Commerce ETF|NASDAQ|E
@@ -5592,7 +5601,6 @@ JA|Janus Henderson AA-A CLO ETF|NYSE Arca|E
 JAAA|Janus Henderson AAA CLO ETF|NYSE Arca|E
 JABS|Janus Henderson Asset-Backed Securities ETF|NYSE Arca|E
 JACK|Jack In The Box Inc.|NASDAQ|
-JACS|Jackson Acquisition Company II|NYSE|
 JADB|Aptus January Deep Buffer ETF|Cboe|E
 JADE|JPMorgan Active Developing Markets Equity ETF|NYSE Arca|E
 JAGU|Jaguar Uranium Corp.|NYSE American|
@@ -5613,11 +5621,10 @@ JANW|AllianzIM U.S. Large Cap Buffer20 Jan ETF|Cboe|E
 JANX|Janux Therapeutics, Inc.|NASDAQ|
 JANZ|TrueShares Structured Outcome (January) ETF|Cboe|E
 JAPN|Horizon Kinetics Japan Owner Operator ETF|NASDAQ|E
-JATT|JATT II Acquisition Corp|NASDAQ|
 JAVA|JPMorgan Active Value ETF|NYSE Arca|E
 JAZZ|Jazz Pharmaceuticals plc|NASDAQ|
+JBAI|Bitwise Janus Henderson AI Infrastructure Credit ETF|NYSE Arca|E
 JBBB|Janus Henderson B-BBB CLO ETF|Cboe|E
-JBDI|JBDI Holdings Limited|NASDAQ|
 JBGS|JBG SMITH Properties|NYSE|
 JBHT|J.B. Hunt Transport Services, Inc.|NASDAQ|
 JBI|Janus International Group, Inc.|NYSE|
@@ -5626,7 +5633,7 @@ JBK|Lehman ABS 3.50 3.50% Adjustable Corp Backed Tr Certs GS Cap I|NYSE|
 JBL|Jabil Inc.|NYSE|
 JBLG|Leverage Shares 2X Long JBL Daily ETF|Cboe|E
 JBLU|JetBlue Airways Corporation|NASDAQ|
-JBND|JPMorgan Active Bond ETF|NYSE|E
+JBND|JPMorgan Active Bond ETF|NYSE Arca|E
 JBS|JBS N.V.|NYSE|
 JBSS|John B. Sanfilippo & Son, Inc.|NASDAQ|
 JBTM|JBT Marel Corporation|NYSE|
@@ -5645,6 +5652,7 @@ JDOC|JPMorgan Healthcare Leaders ETF|NASDAQ|E
 JDST|Direxion Daily Junior Gold Miners Index Bear 2X ETF|NYSE Arca|E
 JDVI|John Hancock Disciplined Value International Select ETF|NYSE Arca|E
 JDVL|John Hancock Disciplined Value Select ETF|NYSE Arca|E
+JDVM|John Hancock Disciplined Value Mid Cap Select ETF|NYSE Arca|E
 JDZG|JIADE LIMITED|NASDAQ|
 JEDI|Defiance Drone and Modern Warfare ETF|NYSE Arca|E
 JEF|Jefferies Financial Group Inc.|NYSE|
@@ -5654,6 +5662,7 @@ JELM|Janus Henderson Equity Linked Moderate Income ETF|Cboe|E
 JEM|707 Cayman Holdings Limited|NASDAQ|
 JEMA|JPMorgan ActiveBuilders Emerging Markets Equity ETF|NASDAQ|E
 JEMB|Janus Henderson Emerging Markets Debt Hard Currency ETF|NYSE Arca|E
+JEMP|JOHCM Emerging Markets ETF|NYSE|E
 JENA|Jena Acquisition Corporation II|NYSE|
 JEPI|JPMorgan Equity Premium Income ETF|NYSE Arca|E
 JEPQ|JPMorgan Nasdaq Equity Premium Income ETF|NASDAQ|E
@@ -5667,7 +5676,7 @@ JFLX|JPMorgan Flexible Debt ETF|NYSE Arca|E
 JFR|Nuveen Floating Rate Income Fund|NYSE|
 JFU|9F Inc.|NASDAQ|
 JG|Aurora Mobile Limited|NASDAQ|
-JGH|Nuveen Global High Income Fund|NYSE|
+JGH|Nuveen Global Credit Income Fund|NYSE|
 JGLO|JPMorgan Global Select Equity ETF|NASDAQ|E
 JGRO|JPMorgan Active Growth ETF|NYSE Arca|E
 JGRW|Jensen Quality Growth ETF|NYSE Arca|E
@@ -5684,6 +5693,7 @@ JHI|John Hancock Investors Trust|NYSE|
 JHID|John Hancock International High Dividend ETF|NYSE Arca|E
 JHLN|John Hancock Global Senior Loan ETF|NYSE Arca|E
 JHMB|John Hancock Mortgage-Backed Securities ETF|NYSE Arca|E
+JHMC|John Hancock Multi Asset Credit ETF|NYSE Arca|E
 JHMD|John Hancock Multifactor Developed International ETF|NYSE Arca|E
 JHML|John Hancock Multifactor Large Cap ETF|NYSE Arca|E
 JHMM|John Hancock Multifactor Mid Cap ETF|NYSE Arca|E
@@ -5692,6 +5702,7 @@ JHS|John Hancock Income Securities Trust|NYSE|
 JHSC|John Hancock Multifactor Small Cap ETF|NYSE Arca|E
 JHX|James Hardie Industries plc.|NYSE|
 JIDE|JPMorgan International Dynamic ETF|NYSE Arca|E
+JIDG|John Hancock International Dynamic Growth Select ETF|NYSE Arca|E
 JIG|JPMorgan International Growth ETF|NYSE Arca|E
 JIII|Janus Henderson Income ETF|NYSE Arca|E
 JILL|J. Jill, Inc.|NYSE|
@@ -5733,6 +5744,7 @@ JOBY|Joby Aviation, Inc.|NYSE|
 JOE|St. Joe Company (The)|NYSE|
 JOET|Virtus NYSE Terranova U.S. Quality Momentum ETF|NYSE Arca|E
 JOF|Japan Smaller Capitalization Fund Inc|NYSE|
+JOHI|JOHCM International Opportunities ETF|NYSE|E
 JOJO|ATAC Credit Rotation ETF|NYSE Arca|E
 JONE|Jones Ventures INTL Acquisition1 Corp|NASDAQ|
 JOUL|Corgi High Voltage Grid Equipment ETF|Cboe|E
@@ -5801,6 +5813,7 @@ JUNT|AllianzIM U.S. Large Cap Buffer10 Jun ETF|Cboe|E
 JUNW|AllianzIM U.S. Large Cap Buffer20 Jun ETF|Cboe|E
 JUNZ|TrueShares Structured Outcome (June) ETF|Cboe|E
 JUSA|JPMorgan U.S. Research Enhanced Large Cap ETF|NYSE Arca|E
+JUSE|JPMorgan U.S. Analyst ETF|NASDAQ|E
 JUST|Goldman Sachs JUST U.S. Large Cap Equity ETF|NYSE Arca|E
 JVA|Coffee Holding Co., Inc.|NASDAQ|
 JVAL|JPMorgan U.S. Value Factor ETF|NYSE Arca|E
@@ -5858,6 +5871,7 @@ KDVD|Keeley Dividend ETF|NYSE Arca|E
 KE|Kimball Electronics, Inc.|NASDAQ|
 KEAT|Keating Active ETF|NASDAQ|E
 KEEL|Keel Infrastructure Corp.|NASDAQ|
+KEI|Kayne Energy Equity ETF|NYSE Arca|E
 KELYA|Kelly Services, Inc.|NASDAQ|
 KELYB|Kelly Services, Inc.|NASDAQ|
 KEMQ|KraneShares Public-Private Emerging Markets Internet and Technology ETF|NYSE Arca|E
@@ -5882,6 +5896,7 @@ KG|Kestrel Group, Ltd.|NASDAQ|
 KGC|Kinross Gold Corporation|NYSE|
 KGEI|Kolibri Global Energy Inc.|NASDAQ|
 KGLD|Kurv Gold Enhanced Income ETF|Cboe|E
+KGRD|Kayne Power Equity ETF|NYSE Arca|E
 KGRN|KraneShares MSCI China Clean Technology Index ETF|NYSE Arca|E
 KGS|Kodiak Gas Services, Inc.|NYSE|
 KHC|The Kraft Heinz Company|NYSE|
@@ -5962,7 +5977,6 @@ KPRO|KraneShares 100% KWEB Defined Outcome January 2027 ETF|NYSE Arca|E
 KPRX|Kiora Pharmaceuticals, Inc.|NASDAQ|
 KQQQ|Kurv Technology Titans Select ETF|NASDAQ|E
 KR|Kroger Company (The)|NYSE|
-KRAQ|KRAKacquisition Corp|NASDAQ|
 KRBN|KraneShares Global Carbon Strategy ETF|NYSE Arca|E
 KRC|Kilroy Realty Corporation|NYSE|
 KRE|State Street SPDR S&P Regional Banking ETF|NYSE Arca|E
@@ -6026,7 +6040,6 @@ KYNB|Kyntra Bio, Inc.|NASDAQ|
 KYTX|Kyverna Therapeutics, Inc.|NASDAQ|
 KZIA|Kazia Therapeutics Limited|NASDAQ|
 L|Loews Corporation|NYSE|
-LAB|Standard BioTools Inc.|NASDAQ|
 LABD|Direxion Daily S&P Biotech Bear 3X ETF|NYSE Arca|E
 LABT|Lakewood-Amedex Biotherapeutics Inc.|NASDAQ|
 LABU|Direxion Daily S&P Biotech Bull 3X ETF|NYSE Arca|E
@@ -6052,7 +6065,6 @@ LATA|Galata Acquisition Corp. II|NASDAQ|
 LATR|Corgi Buy Now Pay Later ETF|Cboe|E
 LAUR|Laureate Education, Inc.|NASDAQ|
 LAW|CS Disco, Inc.|NYSE|
-LAWR|Robot Consulting Co., Ltd.|NASDAQ|
 LAZ|Lazard, Inc.|NYSE|
 LAZR|Tema Photonics & Optical ETF|NYSE Arca|E
 LB|LandBridge Corporation|NYSE|
@@ -6073,7 +6085,7 @@ LCFY|Locafy Limited|NASDAQ|
 LCID|Lucid Group, Inc.|NASDAQ|
 LCII|LCI Industries|NYSE|
 LCIV|Logan Capital International ETF|NYSE|E
-LCLG|Logan Capital Large Cap Growth ETF|NYSE Arca|E
+LCLG|Logan Capital Large Cap Growth ETF|NYSE|E
 LCLN|Lincoln International, Inc.|NYSE|
 LCNB|LCNB Corporation|NASDAQ|
 LCO|LOGIQ Contrarian Opportunities ETF|NYSE Arca|E
@@ -6136,7 +6148,7 @@ LFUS|Littelfuse, Inc.|NASDAQ|
 LFVN|Lifevantage Corporation|NASDAQ|
 LFWD|Lifeward Ltd.|NASDAQ|
 LGCL|Lucas GC Limited|NASDAQ|
-LGCY|Legacy Education Inc.|NYSE American|
+LGCY|Legacy Education Inc.|NASDAQ|
 LGDS|JPMorgan Fundamental Data Science Large Growth ETF|NASDAQ|E
 LGDX|Intech S&P Large Cap Diversified Alpha ETF|NYSE Arca|E
 LGH|HCM Defender 500 Index ETF|NYSE Arca|E
@@ -6182,6 +6194,7 @@ LINK|Interlink Electronics, Inc.|NASDAQ|
 LINT|Direxion Daily INTC Bull 2X ETF|NASDAQ|E
 LION|Lionsgate Studios Corp|NYSE|
 LIQT|LiqTech International, Inc.|NASDAQ|
+LIS|LIS Technologies Inc.|NASDAQ|
 LIT|Global X Lithium & Battery Tech ETF|NYSE Arca|E
 LITB|LightInTheBox Holding Co., Ltd. American Depositary Shares, each representing twelve|NYSE|
 LITC|Corgi LITE 2x Daily ETF|Cboe|E
@@ -6228,11 +6241,11 @@ LNSR|LENSAR, Inc.|NASDAQ|
 LNT|Alliant Energy Corporation|NASDAQ|
 LNTH|Lantheus Holdings, Inc.|NASDAQ|
 LNZA|LanzaTech Global, Inc.|NASDAQ|
+LO|Corgi Bloomberg U.S. Low Volatility ETF|Cboe|E
 LOAN|Manhattan Bridge Capital, Inc|NASDAQ|
 LOAR|Loar Holdings Inc.|NYSE|
 LOB|Live Oak Bancshares, Inc.|NYSE|
 LOBO|LOBO TECHNOLOGIES LTD.|NASDAQ|
-LOCL|Local Bounti Corporation|NYSE|
 LOCO|El Pollo Loco Holdings, Inc.|NASDAQ|
 LOCT|Innovator Premium Income 15 Buffer ETF|Cboe|E
 LODE|Comstock Inc.|NYSE American|
@@ -6284,7 +6297,6 @@ LQTI|FT Vest Investment Grade & Target Income ETF|NYSE Arca|E
 LRCC|Corgi LRCX 2x Daily ETF|Cboe|E
 LRCU|Tradr 2X Long LRCX Daily ETF|Cboe|E
 LRCX|Lam Research Corporation|NASDAQ|
-LRE|Lead Real Estate Co., Ltd|NASDAQ|
 LRGC|AB US Large Cap Strategic Equities ETF|NYSE Arca|E
 LRGE|ClearBridge Large Cap Growth Select ETF|NASDAQ|E
 LRGF|iShares U.S. Equity Factor ETF|NYSE Arca|E
@@ -6348,7 +6360,6 @@ LVLN|State Street SPDR S&P Leveraged Loan ETF|NYSE Arca|E
 LVLU|Lulu's Fashion Lounge Holdings, Inc.|NASDAQ|
 LVO|LiveOne, Inc.|NASDAQ|
 LVS|Las Vegas Sands Corp.|NYSE|
-LVWR|LiveWire Group, Inc.|NYSE|
 LW|Lamb Weston Holdings, Inc.|NYSE|
 LWAC|LightWave Acquisition Corp.|NASDAQ|
 LWAY|Lifeway Foods, Inc.|NASDAQ|
@@ -6383,7 +6394,6 @@ MAAY|GraniteShares YieldBOOST MARA ETF|NASDAQ|E
 MAC|Macerich Company (The)|NYSE|
 MADE|iShares U.S. Manufacturing ETF|NYSE Arca|E
 MAGA|Truth Social America First ETF|NYSE Arca|E
-MAGC|Roundhill China Magnificent Seven ETF|Cboe|E
 MAGG|Madison Aggregate Bond ETF|NYSE Arca|E
 MAGH|Magnitude International Ltd|NASDAQ|
 MAGN|Magnera Corporation|NYSE|
@@ -6462,6 +6472,7 @@ MBVI|M3-Brigade Acquisition VI Corp.|NASDAQ|
 MBWM|Mercantile Bank Corporation|NASDAQ|
 MBX|MBX Biosciences, Inc.|NASDAQ|
 MC|Moelis & Company|NYSE|
+MCA|Corgi Bloomberg U.S. Mid Cap ETF|Cboe|E
 MCAH|Mountain Crest Acquisition 6 Corp.|NASDAQ|
 MCB|Metropolitan Bank Holding Corp.|NYSE|
 MCBS|MetroCity Bankshares, Inc.|NASDAQ|
@@ -6475,7 +6486,6 @@ MCHG|Leverage Shares 2X Long MCHP Daily ETF|Cboe|E
 MCHI|iShares MSCI China ETF|NASDAQ|E
 MCHP|Microchip Technology Incorporated|NASDAQ|
 MCHS|Matthews China Innovators Active ETF|NASDAQ|E
-MCHU|Tradr 2X Long MCHP Daily ETF|Cboe|E
 MCHX|Marchex, Inc.|NASDAQ|
 MCI|Barings Corporate Investors|NYSE|
 MCK|McKesson Corporation|NYSE|
@@ -6533,6 +6543,7 @@ MEM|Matthews Emerging Markets Equity Active ETF|NYSE Arca|E
 MEMA|Man Active Emerging Markets Alternative ETF|NASDAQ|E
 MEME|Roundhill Meme Stock ETF|NYSE Arca|E
 MEMS|Matthews Emerging Markets Discovery Active ETF|NASDAQ|E
+MEMT|Tradr Triple Threat 2X Long Memory Daily ETF|Cboe|E
 MEMX|Matthews Emerging Markets ex China Active ETF|NYSE Arca|E
 MENS|Jyong Biotech Ltd.|NASDAQ|
 MEOH|Methanex Corporation|NASDAQ|
@@ -6655,7 +6666,6 @@ MKOR|Matthews Korea Active ETF|NYSE Arca|E
 MKSI|MKS Inc.|NASDAQ|
 MKTN|Federated Hermes MDT Market Neutral ETF|NYSE Arca|E
 MKTW|MarketWise, Inc.|NASDAQ|
-MKTX|MarketAxess Holdings, Inc.|NASDAQ|
 MKZR|MacKenzie Realty Capital, Inc.|NASDAQ|
 MLAA|Mountain Lake Acquisition Corp. II|NASDAQ|
 MLAB|Mesa Laboratories, Inc.|NASDAQ|
@@ -6673,10 +6683,10 @@ MLPA|Global X MLP ETF|NYSE Arca|E
 MLPB|ETRACS Alerian MLP Infrastructure Index ETN Series B due April 2, 2040|NYSE Arca|
 MLPD|Global X MLP & Energy Infrastructure Covered Call ETF|NYSE Arca|E
 MLPI|NEOS MLP & Energy Infrastructure High Income ETF|Cboe|E
-MLPR|ETRACS Quarterly Pay 1.5X Leveraged Alerian MLP Index ETN|NYSE Arca|E
 MLPX|Global X MLP & Energy Infrastructure ETF|NYSE Arca|E
 MLR|Miller Industries, Inc.|NYSE|
 MLRG|iShares MSCI USA ETF|NYSE Arca|E
+MLRX|iShares MSCI USA Select Screened ETF|NYSE Arca|E
 MLSS|Milestone Scientific, Inc.|NYSE American|
 MLTX|MoonLake Immunotherapeutics|NASDAQ|
 MLYS|Mineralys Therapeutics, Inc.|NASDAQ|
@@ -6742,6 +6752,7 @@ MODL|VictoryShares WestEnd U.S. Sector ETF|NASDAQ|E
 MOGU|MOGU Inc. American Depositary Shares (each  representing 25|NYSE|
 MOH|Molina Healthcare Inc|NYSE|
 MOLN|Molecular Partners AG|NASDAQ|
+MOME|Corgi Bloomberg U.S. Momentum ETF|Cboe|E
 MOMO|Hello Group Inc.|NASDAQ|
 MOO|VanEck Agribusiness ETF|NYSE Arca|E
 MOOD|Relative Sentiment Tactical Allocation ETF|NASDAQ|E
@@ -6779,7 +6790,6 @@ MQY|Blackrock MuniYield Quality Fund, Inc.|NYSE|
 MRA|GraniteShares Autocallable MARA ETF|NASDAQ|E
 MRAL|GraniteShares 2x Long MARA Daily ETF|NASDAQ|E
 MRAM|Everspin Technologies, Inc.|NASDAQ|
-MRAX|Tradr 2X Long MRAM Daily ETF|Cboe|E
 MRBK|Meridian Corporation|NASDAQ|
 MRCO|Mercator Acquisition Corp.|NASDAQ|
 MRCP|PGIM S&P 500 Buffer 12 ETF|Cboe|E
@@ -6802,6 +6812,7 @@ MRT|Marti Technologies, Inc.|NYSE American|
 MRTN|Marten Transport, Ltd.|NASDAQ|
 MRVI|Maravai LifeSciences Holdings, Inc.|NASDAQ|
 MRVL|Marvell Technology, Inc.|NASDAQ|
+MRVQ|Tradr 2X Short MRVL Daily ETF|Cboe|E
 MRVU|Direxion Daily MRVL Bull 2X ETF|NASDAQ|E
 MRVX|Corgi MRVL 2x Daily ETF|Cboe|E
 MRX|Marex Group Limited|NASDAQ|
@@ -6830,6 +6841,7 @@ MSGK|MSG Knickerbockers Corp.|NYSE|
 MSGM|Motorsport Games Inc.|NASDAQ|
 MSGR|MSG Rangers Corp.|NYSE|
 MSI|Motorola Solutions, Inc.|NYSE|
+MSIB|Direxion MSFT Defined Income Boost ETF|Cboe|E
 MSIF|MSC Income Fund, Inc.|NYSE|
 MSIX|Corgi MSI 2x Daily ETF|Cboe|E
 MSLC|Morgan Stanley Pathway Large Cap Equity ETF|NYSE Arca|E
@@ -6878,6 +6890,7 @@ MTGG|MayTech Global Growth ETF|NASDAQ|E
 MTGP|WisdomTree Mortgage Plus Bond Fund|NYSE Arca|E
 MTH|Meritage Homes Corporation|NYSE|
 MTLS|Materialise NV|NASDAQ|
+MTLX|Direxion Daily Rare Earth & Strategic Metals Bull 2X ETF|NYSE Arca|E
 MTN|Vail Resorts, Inc.|NYSE|
 MTNB|Matinas Biopharma Holdings, Inc.|NYSE American|
 MTNE|CH4 Natural Solutions Corporation|NYSE|
@@ -6893,7 +6906,7 @@ MTUS|Metallus Inc.|NYSE|
 MTVA|MetaVia Inc.|NASDAQ|
 MTW|Manitowoc Company, Inc. (The)|NYSE|
 MTX|Minerals Technologies Inc.|NYSE|
-MTYY|GraniteShares YieldBOOST MSTR ETF|NASDAQ|E
+MTXL|Eos SENOLYTIX, Inc.|NASDAQ|
 MTZ|MasTec, Inc.|NYSE|
 MU|Micron Technology, Inc.|NASDAQ|
 MUA|Blackrock MuniAssets Fund, Inc|NYSE|
@@ -6904,6 +6917,7 @@ MUFG|Mitsubishi UFJ Financial Group, Inc.|NYSE|
 MUG|Leverage Shares 2X Long MU Daily ETF|Cboe|E
 MUIB|Direxion MU Defined Income Boost ETF|Cboe|E
 MUJ|Blackrock MuniHoldings New Jersey Quality Fund, Inc.|NYSE|
+MUL|Corgi Bloomberg U.S. Multifactor ETF|Cboe|E
 MULL|GraniteShares 2x Long MU Daily ETF|NASDAQ|E
 MUNA|Northern Trust 2030 Tax-Exempt Distributing Ladder ETF|NYSE Arca|E
 MUNB|Northern Trust 2035 Tax-Exempt Distributing Ladder ETF|NYSE Arca|E
@@ -6934,7 +6948,6 @@ MVIS|MicroVision, Inc.|NASDAQ|
 MVLL|GraniteShares 2x Long MRVL Daily ETF|NASDAQ|E
 MVPA|Miller Value Partners Appreciation ETF|NYSE|E
 MVPL|Miller Value Partners Leverage ETF|NYSE Arca|E
-MVRL|ETRACS Monthly Pay 1.5X Leveraged Mortgage REIT ETN|NYSE Arca|E
 MVST|Microvast Holdings, Inc.|NASDAQ|
 MVV|ProShares Ultra MidCap400|NYSE Arca|E
 MWA|MUELLER WATER PRODUCTS|NYSE|
@@ -6951,7 +6964,6 @@ MXF|Mexico Fund, Inc. (The)|NYSE|
 MXI|iShares Global Materials ETF|NYSE Arca|E
 MXL|MaxLinear, Inc|NASDAQ|
 MXLL|Leverage Shares 2X Long MXL Daily ETF|Cboe|E
-MYCF|State Street My2026 Corporate Bond ETF|NASDAQ|E
 MYCG|State Street My2027 Corporate Bond ETF|NASDAQ|E
 MYCH|State Street My2028 Corporate Bond ETF|NASDAQ|E
 MYCI|State Street My2029 Corporate Bond ETF|NASDAQ|E
@@ -6973,7 +6985,6 @@ MYHE|State Street My2031 High Yield Corporate Bond ETF|NASDAQ|E
 MYHF|State Street My2032 High Yield Corporate Bond ETF|NASDAQ|E
 MYI|Blackrock MuniYield Quality Fund III, Inc|NYSE|
 MYLD|Cambria Micro and SmallCap Shareholder Yield ETF|Cboe|E
-MYMF|State Street My2026 Municipal Bond ETF|NASDAQ|E
 MYMG|State Street My2027 Municipal Bond ETF|NASDAQ|E
 MYMH|State Street My2028 Municipal Bond ETF|NASDAQ|E
 MYMI|State Street My2029 Municipal Bond ETF|NASDAQ|E
@@ -6981,7 +6992,7 @@ MYMJ|State Street My2030 Municipal Bond ETF|NASDAQ|E
 MYMK|State Street My2031 Municipal Bond ETF|NASDAQ|E
 MYML|State Street My2032 Municipal Bond ETF|NASDAQ|E
 MYN|Blackrock MuniYield New York Quality Fund, Inc.|NYSE|
-MYND|Mynd.ai, Inc. American Depositary Shares|NYSE American|
+MYND|Mynd.ai, Inc. American Depositary Shares, each representing seventy-five (75)|NYSE American|
 MYO|Myomo Inc.|NYSE American|
 MYPS|PLAYSTUDIOS, Inc.|NASDAQ|
 MYRG|MYR Group, Inc.|NASDAQ|
@@ -6996,8 +7007,9 @@ NA|Nano Labs Ltd|NASDAQ|
 NAAS|NaaS Technology Inc.|NASDAQ|
 NABL|N-able, Inc.|NYSE|
 NAC|Nuveen California Quality Municipal Income Fund|NYSE|
+NACB|National Capital Bancorp, Inc.|NASDAQ|
 NACP|Impact Shares NAACP Minority Empowerment ETF|NYSE Arca|E
-NAD|Nuveen Quality Municipal Income Fund|NYSE|
+NAD|Nuveen Municipal Income Fund|NYSE|
 NAGE|Niagen Bioscience, Inc.|NASDAQ|
 NAII|Natural Alternatives International, Inc.|NASDAQ|
 NAIL|Direxion Daily Homebuilders & Supplies Bull 3X ETF|NYSE Arca|E
@@ -7017,6 +7029,7 @@ NAT|Nordic American Tankers Limited|NYSE|
 NATL|NCR Atleos Corporation|NYSE|
 NATO|Themes Transatlantic Defense ETF|NASDAQ|E
 NATR|Nature's Sunshine Products, Inc.|NASDAQ|
+NATX|3x Natural Gas ETF|Cboe|E
 NAUG|Innovator Growth-100 Power Buffer ETF|Cboe|E
 NAUT|Nautilus Biotechnology, Inc.|NASDAQ|
 NAVI|Navient Holdings, Inc.|NASDAQ|
@@ -7087,7 +7100,7 @@ NDOW|Anydrus Advantage ETF|Cboe|E
 NDRA|ENDRA Life Sciences Inc.|NASDAQ|
 NDSN|Nordson Corporation|NASDAQ|
 NE|Noble Corporation plc A|NYSE|
-NEA|Nuveen AMT-Free Quality Municipal Income Fund|NYSE|
+NEA|Nuveen AMT-Free Municipal Income Fund|NYSE|
 NEAR|iShares Short Duration Bond Active ETF|Cboe|E
 NEBX|Tradr 2X Long NBIS Daily ETF|Cboe|E
 NECB|NorthEast Community Bancorp, Inc.|NASDAQ|
@@ -7103,7 +7116,6 @@ NEOG|Neogen Corporation|NASDAQ|
 NEON|Neonode Inc.|NASDAQ|
 NEOV|NeoVolta Inc.|NASDAQ|
 NEPH|Nephros, Inc.|NASDAQ|
-NERD|Roundhill Video Games ETF|Cboe|E
 NERV|Minerva Neurosciences, Inc|NASDAQ|
 NESR|National Energy Services Reunited Corp|NASDAQ|
 NET|Cloudflare, Inc.|NYSE|
@@ -7127,7 +7139,6 @@ NFJ|Virtus Dividend, Interest & Premium Strategy Fund|NYSE|
 NFLP|Kurv Yield Premium Strategy Netflix (NFLX) ETF|Cboe|E
 NFLT|Virtus Newfleet Multi-Sector Bond ETF|NYSE Arca|E
 NFLU|T-Rex 2X Long NFLX Daily Target ETF|Cboe|E
-NFLW|Roundhill NFLX WeeklyPay ETF|Cboe|E
 NFLX|Netflix, Inc. · נטפליקס|NASDAQ|
 NFLY|YieldMax NFLX Option Income Strategy ETF|NYSE Arca|E
 NFRA|Northern Trust STOXX Global Broad Infrastructure ETF|NYSE Arca|E
@@ -7136,6 +7147,7 @@ NFTY|First Trust India Nifty 50 Equal Weight ETF|NASDAQ|E
 NFX|Corgi NFLX 2x Daily ETF|Cboe|E
 NFXL|Direxion Daily NFLX Bull 2X ETF|NASDAQ|E
 NFXS|Direxion Daily NFLX Bear 1X ETF|NASDAQ|E
+NG|NovaGold Corp Voting|NYSE|
 NGEN|NervGen Pharma Corp.|NASDAQ|
 NGG|National Grid Transco, PLC National Grid PLC (NEW) American Depositary Shares|NYSE|
 NGHT|Nicholas Bitcoin and Treasuries AfterDark ETF|NASDAQ|E
@@ -7170,7 +7182,7 @@ NIQ|NIQ Global Intelligence plc|NYSE|
 NISM|NYLIM International Small-Mid Cap Equity ETF|NYSE Arca|E
 NITE|The Nightview Fund NITE|NYSE Arca|E
 NIU|Niu Technologies|NASDAQ|
-NIVF|NewGenIvf Group Limited|NASDAQ|
+NIVF|NewGen Global Limited|NASDAQ|
 NIXT|Research Affiliates Deletions ETF|NASDAQ|E
 NIXX|Nixxy, Inc.|NASDAQ|
 NJAN|Innovator Growth-100 Power Buffer ETF|Cboe|E
@@ -7201,7 +7213,7 @@ NMBL|NovaTide Flexible Allocation ETF|NYSE Arca|E
 NMCO|Nuveen Municipal Credit Opportunities Fund|NYSE|
 NMFC|New Mountain Finance Corporation|NASDAQ|
 NMG|Nouveau Monde Graphite Inc.|NYSE|
-NMI|Nuveen Municipal Income Fund, Inc.|NYSE|
+NMI|Nuveen Municipal High Income Fund, Inc.|NYSE|
 NMIH|NMI Holdings Inc|NASDAQ|
 NML|Neuberger Energy Infrastructure and Income Fund Inc.|NYSE American|
 NMP|NMP Acquisition Corp.|NASDAQ|
@@ -7250,7 +7262,7 @@ NP|Neptune Insurance Holdings Inc.|NYSE|
 NPAC|New Providence Acquisition Corp. III|NASDAQ|
 NPB|Northpointe Bancshares, Inc.|NYSE|
 NPCE|Neuropace, Inc.|NASDAQ|
-NPCT|Nuveen Core Plus Impact Fund|NYSE|
+NPCT|Nuveen Credit and Impact Bond Fund|NYSE|
 NPFE|NPF Core Equity ETF|Cboe|E
 NPK|National Presto Industries, Inc.|NYSE|
 NPKI|NPK International Inc.|NYSE|
@@ -7297,12 +7309,14 @@ NSTR|NorthStar Earth & Space Enterprises, Inc.|NYSE American|
 NSYS|Nortech Systems Incorporated|NASDAQ|
 NTAL|GraniteShares 2x Long NTAP Daily ETF|NASDAQ|E
 NTAP|NetApp, Inc.|NASDAQ|
+NTAQ|KRAKacquisition Corp|NASDAQ|
 NTB|Bank of N.T. Butterfield & Son Limited (The) Voting|NYSE|
 NTCL|NETCLASS TECHNOLOGY INC|NASDAQ|
 NTCR|Nuveen Technology & Infrastructure Credit ETF|NASDAQ|E
 NTCT|NetScout Systems, Inc.|NASDAQ|
 NTES|NetEase, Inc.|NASDAQ|
 NTGR|NETGEAR, Inc.|NASDAQ|
+NTH|Nth Cycle Holdings, Inc.|NYSE|
 NTHI|NeOnc Technologies Holdings, Inc.|NASDAQ|
 NTIC|Northern Technologies International Corporation|NASDAQ|
 NTIP|Network-1 Technologies, Inc.|NYSE American|
@@ -7322,6 +7336,7 @@ NTST|NetSTREIT Corp.|NYSE|
 NTSX|WisdomTree U.S. Efficient Core Fund|NYSE Arca|E
 NTWK|NETSOL Technologies Inc.|NASDAQ|
 NTWO|Newbury Street II Acquisition Corp|NASDAQ|
+NTZ|Natuzzi S.p.A. American Depositary Shares (each representing five|NYSE|
 NU|Nu Holdings Ltd.|NYSE|
 NUAG|Nuveen Enhanced Yield U.S. Aggregate Bond ETF|NYSE Arca|E
 NUAI|New Era Energy & Digital, Inc.|NASDAQ|
@@ -7379,7 +7394,7 @@ NVDX|T-Rex 2X Long NVIDIA Daily Target ETF|Cboe|E
 NVDY|YieldMax NVDA Option Income Strategy ETF|NYSE Arca|E
 NVEC|NVE Corporation|NASDAQ|
 NVG|Nuveen AMT-Free Municipal Credit Income Fund|NYSE|
-NVGS|Navigator Holdings Ltd.|NYSE|
+NVGS|Navigator Gas plc|NYSE|
 NVIB|Direxion NVDA Defined Income Boost ETF|Cboe|E
 NVII|REX NVDA Growth & Income ETF|Cboe|E
 NVIR|Horizon Kinetics Energy and Remediation ETF|NYSE Arca|E
@@ -7430,7 +7445,6 @@ NXPL|NextPlat Corp|NASDAQ|
 NXRT|NexPoint Residential Trust, Inc.|NYSE|
 NXST|Nexstar Media Group, Inc.|NASDAQ|
 NXT|Nextpower Inc.|NASDAQ|
-NXTC|NextCure, Inc.|NASDAQ|
 NXTE|AXS Green Alpha ETF|NYSE Arca|E
 NXTG|First Trust Indxx NextG ETF|NASDAQ|E
 NXTS|Nexentis Technologies Inc.|NASDAQ|
@@ -7443,6 +7457,7 @@ NYM|AB New York Intermediate Municipal ETF|NYSE Arca|E
 NYNY|Corgi NYC Based ETF|Cboe|E
 NYSX|Global X NYSE 100 ETF|NYSE Arca|E
 NYT|New York Times Company (The)|NYSE|
+NYV|VanEck New York 0-5 Year Muni Ladder ETF|Cboe|E
 NYXH|Nyxoah SA|NASDAQ|
 NYYY|xETFs NVDA Daily Income ETF|NYSE Arca|E
 NZAC|State Street SPDR MSCI ACWI Climate Paris Aligned ETF|NASDAQ|E
@@ -7454,7 +7469,9 @@ OACP|OneAscent Core Plus Bond ETF|NYSE Arca|E
 OAEM|OneAscent Emerging Markets ETF|NYSE Arca|E
 OAIM|OneAscent International Equity ETF|NYSE Arca|E
 OAIW|OpenAI Lab Ecosystem ETF|NYSE Arca|E
+OAKB|Oakmark Bond Fund: ETF Class Shares|NYSE Arca|E
 OAKG|Oakmark Global Large Cap ETF|NYSE Arca|E
+OAKH|Oak Hill Bio Inc.|NASDAQ|
 OAKI|Oakmark International Large Cap ETF|NYSE Arca|E
 OAKL|Oakmark U.S. Concentrated ETF|NYSE Arca|E
 OAKM|Oakmark U.S. Large Cap ETF|NYSE Arca|E
@@ -7526,7 +7543,6 @@ OGEN|Oragenics Inc.|NYSE American|
 OGG|Osisko Gold Group Inc.|NYSE|
 OGI|Organigram Global Inc.|NASDAQ|
 OGIG|ALPS O'Shares Global Internet Giants ETF|NYSE Arca|E
-OGN|Organon & Co.|NYSE|
 OGS|ONE Gas, Inc.|NYSE|
 OGSP|Obra High Grade Structured Products ETF|NYSE Arca|E
 OHAC|Oceanhawk Acquisition Corp.|NASDAQ|
@@ -7540,6 +7556,7 @@ OILD|MicroSectors Oil & Gas Exp. & Prod. -3x Inverse Leveraged ETN|NYSE Arca|E
 OILK|ProShares K-1 Free Crude Oil ETF|Cboe|E
 OILT|Texas Capital Texas Oil Index ETF|F|E
 OILU|MicroSectors Oil & Gas Exp. & Prod. 3x Leveraged ETN|NYSE Arca|E
+OILY|3x Crude Oil ETF|Cboe|E
 OIM|OneIM Acquisition Corp.|NASDAQ|
 OIO|OIO Group|NASDAQ|
 OIS|Oil States International, Inc.|NYSE|
@@ -7565,12 +7582,11 @@ OMC|Omnicom Group Inc.|NYSE|
 OMCL|Omnicell, Inc.|NASDAQ|
 OMDA|Omada Health, Inc.|NASDAQ|
 OMER|Omeros Corporation|NASDAQ|
-OMEX|Odyssey Marine Exploration, Inc.|NASDAQ|
 OMF|OneMain Holdings, Inc.|NYSE|
 OMFL|Invesco Russell 1000 Dynamic Multifactor ETF|Cboe|E
 OMFS|Invesco Russell 2000 Dynamic Multifactor ETF|Cboe|E
-OMH|Ohmyhome Limited|NASDAQ|
 OMSE|OMS Energy Technologies Inc.|NASDAQ|
+OMSW|Ohmyswift Limited|NASDAQ|
 ON|ON Semiconductor Corporation|NASDAQ|
 ONB|Old National Bancorp|NASDAQ|
 ONC|BeOne Medicines Ltd.|NASDAQ|
@@ -7604,6 +7620,7 @@ ONTO|Onto Innovation Inc.|NYSE|
 ONTX|Corgi ONTO 2x Daily ETF|Cboe|E
 ONX|Tradr 2X Long ON Daily ETF|Cboe|E
 OOMA|Ooma, Inc.|NYSE|
+OOOO|Corgi Bloomberg 3000 ETF|Cboe|E
 OOSP|Obra Opportunistic Structured Products ETF|NYSE Arca|E
 OPAD|Offerpad Solutions Inc.|NASDAQ|
 OPAL|OPAL Fuels Inc.|NASDAQ|
@@ -7626,6 +7643,7 @@ OPPJ|WisdomTree Japan Opportunities Fund|NASDAQ|E
 OPRA|Opera Limited|NASDAQ|
 OPRT|Oportun Financial Corporation|NASDAQ|
 OPRX|OptimizeRx Corporation|NASDAQ|
+OPTC|Themes Optical ETF|Cboe|E
 OPTH|Optimi Health Corp.|NASDAQ|
 OPTO|Tuttle Capital Photonics Income Blast ETF|Cboe|E
 OPTT|Ocean Power Technologies, Inc.|NYSE American|
@@ -7655,7 +7673,7 @@ ORKT|Orangekloud Technology Inc.|NASDAQ|
 ORLY|O'Reilly Automotive, Inc.|NASDAQ|
 ORMP|Oramed Pharmaceuticals Inc.|NASDAQ|
 ORN|Orion Group Holdings, Inc. Common|NYSE|
-ORO|Arrow Valtoro ETF|Cboe|E
+ORO|Arrow Valtoro ETF|F|E
 ORR|Militia Long/Short Equity ETF|NASDAQ|E
 ORRF|Orrstown Financial Services, Inc.|NASDAQ|
 OSBC|Old Second Bancorp, Inc.|NASDAQ|
@@ -7669,7 +7687,6 @@ OSK|Oshkosh Corporation (Holding Company)|NYSE|
 OSPN|OneSpan Inc.|NASDAQ|
 OSPR|Osprey Acquisition Corp. III|NASDAQ|
 OSS|One Stop Systems, Inc.|NASDAQ|
-OSSL|Defiance Daily Target 2X Long OSS ETF|Cboe|E
 OST|Ostin Technology Group Co., Ltd.|NASDAQ|
 OSTX|OS Therapies Incorporated|NYSE American|
 OSUR|OraSure Technologies, Inc.|NASDAQ|
@@ -7813,6 +7830,7 @@ PBQQ|PGIM Laddered Nasdaq-100 Buffer 12 ETF|NASDAQ|E
 PBR|Petroleo Brasileiro S.A. Petrobras ADS|NYSE|
 PBSC|Pacer Barings Secured Credit Flex ETF|NASDAQ|E
 PBSE|PGIM S&P 500 Buffer 20 ETF|Cboe|E
+PBT|PBT Land and Minerals, Inc.|NYSE|
 PBTP|Invesco 0-5 Yr US TIPS ETF|Cboe|E
 PBUB|Portfolio Building Block US Banks ETF|NASDAQ|E
 PBUS|Invesco MSCI USA ETF|Cboe|E
@@ -7828,7 +7846,6 @@ PCEF|Invesco CEF Income Composite ETF|NYSE Arca|E
 PCF|High Income Securities Fund|NYSE|
 PCFI|Polen Floating Rate Income ETF|NYSE Arca|E
 PCG|Pacific Gas & Electric Co.|NYSE|
-PCHI|Polen High Income ETF|NYSE Arca|E
 PCHX|State Street SPDR Nasdaq MyPaycheck ETF|NASDAQ|E
 PCI|PGIM Corporate Bond 5-10 Year ETF|Cboe|E
 PCL|PGIM Corporate Bond 10+ Year ETF|Cboe|E
@@ -7906,6 +7923,7 @@ PEY|Invesco High Yield Equity Dividend Achievers ETF|NASDAQ|E
 PEZ|Invesco Dorsey Wright Consumer Cyclicals Momentum ETF|NASDAQ|E
 PFAI|Pinnacle Food Group Limited|NASDAQ|
 PFDE|Pathfinder Disciplined US Equity ETF|NASDAQ|E
+PFDM|Pathfinder Disciplined Midcap Equity ETF|NASDAQ|E
 PFE|Pfizer, Inc.|NYSE|
 PFEB|Innovator U.S. Equity Power Buffer ETF|Cboe|E
 PFG|Principal Financial Group Inc|NASDAQ|
@@ -8101,6 +8119,7 @@ POEL|Defiance Daily Target 2X Long POET ETF|Cboe|E
 POET|POET Technologies Inc.|NASDAQ|
 POLA|Polar Power, Inc.|NASDAQ|
 POLE|Andretti Acquisition Corp. II|NASDAQ|
+POLS|Quantify Quiver Political Capital ETF|NYSE Arca|E
 POM|POMDOCTOR LIMITED|NASDAQ|
 POMG|PRIMECAP Odyssey Discovery ETF|NYSE Arca|E
 PONO|Pono Capital Four, Inc.|NASDAQ|
@@ -8154,6 +8173,7 @@ PRCS|Parnassus Core Select ETF|NYSE|E
 PRCT|PROCEPT BioRobotics Corporation|NASDAQ|
 PRDO|Perdoceo Education Corporation|NASDAQ|
 PRE|Prenetics Global Limited|NASDAQ|
+PREI|PGIM US Real Estate ETF|Cboe|E
 PRF|Invesco RAFI US 1000 ETF|NYSE Arca|E
 PRFX|PRF Technologies Ltd.|NASDAQ|
 PRFZ|Invesco RAFI US 1500 Small-Mid ETF|NASDAQ|E
@@ -8282,7 +8302,6 @@ PUBM|PubMatic, Inc.|NASDAQ|
 PUI|Invesco Dorsey Wright Utilities Momentum ETF|NASDAQ|E
 PUK|Prudential Public Limited Company|NYSE|
 PUL|GraniteShares 2x Long P Daily ETF|NASDAQ|E
-PULM|Pulmatrix, Inc.|NASDAQ|
 PULS|PGIM Ultra Short Bond ETF|NYSE Arca|E
 PUMP|ProPetro Holding Corp.|NYSE|
 PUR|Defiance Daily Target 2X Long PURR ETF|NASDAQ|E
@@ -8357,6 +8376,7 @@ QBTZ|Defiance Daily Target 2x Short QBTS ETF|NASDAQ|E
 QBUF|Innovator Nasdaq-100 10 Buffer ETF Quarterly|NASDAQ|E
 QBUL|TrueShares Quarterly Bull Hedge ETF|Cboe|E
 QBY|GraniteShares YieldBoost QBTS ETF|NASDAQ|E
+QC|Roundhill Quantum Computing ETF|Cboe|E
 QCAP|FT Vest Nasdaq-100 Conservative Buffer ETF|Cboe|E
 QCJA|FT Vest Nasdaq-100 Conservative Buffer ETF|Cboe|E
 QCJL|FT Vest Nasdaq-100 Conservative Buffer ETF|Cboe|E
@@ -8423,6 +8443,8 @@ QMOM|Alpha Architect U.S. Quantitative Momentum ETF|NASDAQ|E
 QMY|Corgi Growth & Technology 10% Structured Buffer ETF|Cboe|E
 QNBC|QNB Corp.|NASDAQ|
 QNC|Quantum eMotion Corp.|NYSE American|
+QNDB|State Street Nasdaq 100 Laddered 10% Buffer ETF|NASDAQ|E
+QNDP|State Street Nasdaq Equity Premium Yield ETF|NASDAQ|E
 QNDX|State Street SPDR Portfolio Nasdaq 100 ETF|NASDAQ|E
 QNME|Quanome Technologies, Inc.|NASDAQ|
 QNRX|Quoin Pharmaceuticals, Ltd.|NASDAQ|
@@ -8499,9 +8521,11 @@ QTTB|Q32 Bio Inc.|NASDAQ|
 QTUM|Defiance Quantum ETF|NASDAQ|E
 QTUP|Defiance Long Pure Quantum ETF|Cboe|E
 QTWO|Q2 Holdings, Inc.|NYSE|
+QU|Corgi Bloomberg U.S. Quality ETF|Cboe|E
 QUA|Corgi QBTS 2x Daily ETF|Cboe|E
 QUAD|Quad Graphics, Inc|NYSE|
 QUAL|iShares MSCI USA Quality Factor ETF|Cboe|E
+QUAT|Tradr Triple Threat 2X Long Quantum Daily ETF|Cboe|E
 QUBT|Quantum Computing Inc.|NASDAQ|
 QUBX|Tradr 2X Long QUBT Daily ETF|Cboe|E
 QUCY|Quantum Cyber N.V.|NASDAQ|
@@ -8534,7 +8558,6 @@ RAAR|Reckoner Yield Enhanced AAA CLO Reinvesting ETF|NYSE Arca|E
 RAAX|VanEck Real Assets ETF|NYSE Arca|E
 RAAY|Reckoner Yield Enhanced AAA CLO Annual ETF|NYSE Arca|E
 RAC|Rithm Acquisition Corp.|NYSE|
-RACC|Research Alliance Corporation III|NASDAQ|
 RACD|Research Alliance Corporation IV|NASDAQ|
 RACE|Ferrari N.V.|NYSE|
 RACK|VanEck Data Center Supply Chain ETF|Cboe|E
@@ -8634,7 +8657,6 @@ REET|iShares Global REIT ETF|NYSE Arca|E
 REF|Reformation Inc.|NYSE|
 REFA|Columbia Research Enhanced International Equity ETF|NYSE Arca|E
 REFI|Chicago Atlantic Real Estate Finance, Inc.|NASDAQ|
-REFR|Research Frontiers Incorporated|NASDAQ|
 REG|Regency Centers Corporation|NASDAQ|
 REGL|ProShares S&P MidCap 400 Dividend Aristocrats ETF|Cboe|E
 REGN|Regeneron Pharmaceuticals, Inc.|NASDAQ|
@@ -8731,6 +8753,7 @@ RISN|Inspire Capital Appreciation ETF|NYSE Arca|E
 RISR|FolioBeyond Alternative Income and Interest Rate Hedge ETF|NYSE Arca|E
 RITA|ETFB Green SRI REITs ETF|NYSE Arca|E
 RITM|Rithm Capital Corp.|NYSE|
+RITR|Reitar Logtech Holdings Limited|NASDAQ|
 RIV|RiverNorth Opportunities Fund, Inc.|NYSE|
 RIVC|Corgi RIVN 2x Daily ETF|Cboe|E
 RIVN|Rivian Automotive, Inc.|NASDAQ|
@@ -8834,7 +8857,6 @@ RPC|Ridgepost Capital, Inc.|NYSE|
 RPD|Rapid7, Inc.|NASDAQ|
 RPG|Invesco S&P 500 Pure Growth ETF|NYSE Arca|E
 RPGL|Republic Power Group Limited|NASDAQ|
-RPID|Rapid Micro Biosystems, Inc.|NASDAQ|
 RPM|RPM International Inc.|NYSE|
 RPRX|Royalty Pharma plc|NASDAQ|
 RPT|Rithm Property Trust Inc.|NYSE|
@@ -8885,7 +8907,6 @@ RSSX|Return Stacked U.S. Stocks & Gold/Bitcoin ETF|Cboe|E
 RSSY|Return Stacked U.S. Stocks & Futures Yield ETF|Cboe|E
 RSVR|Reservoir Media, Inc..|NASDAQ|
 RTAC|Renatus Tactical Acquisition Corp I|NASDAQ|
-RTAI|Rareview Tax Advantaged Income ETF|Cboe|E
 RTB|RTB Digital, Inc.|NASDAQ|
 RTH|VanEck Retail ETF|NASDAQ|E
 RTHY|F/m Long-Term Treasury Inflation-Protected Security (TIPS) ETF|NASDAQ|E
@@ -8916,7 +8937,7 @@ RVSB|Riverview Bancorp Inc|NASDAQ|
 RVSN|Rail Vision Ltd.|NASDAQ|
 RVT|Royce Small-Cap Trust, Inc.|NYSE|
 RVTY|Revvity, Inc.|NYSE|
-RW|Rainwater Equity ETF|NYSE Arca|E
+RW|Rainwater Equity ETF|NASDAQ|E
 RWAY|Runway Growth Finance Corp.|NASDAQ|
 RWEM|Rayliant Wilshire NxtGen Emerging Markets Equity ETF|NYSE Arca|E
 RWIN|Rayliant NxtGen Multifactor International Equity ETF|NASDAQ|E
@@ -8941,7 +8962,6 @@ RYAAY|Ryanair Holdings plc|NASDAQ|
 RYAM|Rayonier Advanced Materials Inc.|NYSE|
 RYAN|Ryan Specialty Holdings, Inc.|NYSE|
 RYDE|Ryde Group Ltd.|NYSE American|
-RYET|Ruanyun Edai Technology Inc.|NASDAQ|
 RYLD|Global X Russell 2000 Covered Call ETF|NYSE Arca|E
 RYLG|Global X Russell 2000 Covered Call & Growth ETF|NYSE Arca|E
 RYM|RYTHM, Inc.|NASDAQ|
@@ -8981,6 +9001,7 @@ SAMG|Silvercrest Asset Management Group Inc.|NASDAQ|
 SAMM|Strategas Macro Momentum ETF|NYSE Arca|E
 SAMO|Samos Energy Acquisition Corporation|NYSE|
 SAMT|Strategas Macro Thematic Opportunities ETF|NYSE Arca|E
+SAMU|Leverage Shares Samsung Group ETF|Cboe|E
 SAN|Banco Santander, S.A. Sponsored ADR (Spain)|NYSE|
 SANA|Sana Biotechnology, Inc.|NASDAQ|
 SANG|Sangoma Technologies Corporation|NASDAQ|
@@ -9034,6 +9055,7 @@ SCDS|JPMorgan Fundamental Data Science Small Core ETF|NASDAQ|E
 SCDV|Bahl & Gaynor Small Cap Dividend ETF|NYSE Arca|E
 SCEC|Sterling Capital Enhanced Core Bond ETF|Cboe|E
 SCEP|Sterling Capital Hedged Equity Premium Income ETF|Cboe|E
+SCFL|Sterling Capital Large Cap Value Focused Factor ETF|Cboe|E
 SCHA|Schwab U.S. Small-Cap ETF|NYSE Arca|E
 SCHB|Schwab U.S. Broad Market ETF|NYSE Arca|E
 SCHC|Schwab International Small-Cap Equity ETF|NYSE Arca|E
@@ -9070,6 +9092,7 @@ SCM|Stellus Capital Investment Corporation|NYSE|
 SCMB|Schwab Municipal Bond ETF|NYSE Arca|E
 SCMC|Sterling Capital Multi-Strategy Income ETF|Cboe|E
 SCMY|Corgi U.S. Small-Cap 15% Structured Buffer ETF|Cboe|E
+SCNC|Sterling Capital North Carolina Intermediate Tax-Free ETF|Cboe|E
 SCNI|Scinai Immunotherapeutics Ltd.|NASDAQ|
 SCNM|Sterling Capital National Municipal Bond ETF|Cboe|E
 SCNX|Scienture Holdings, Inc.|NASDAQ|
@@ -9081,9 +9104,11 @@ SCQC|SPACCircle Acquisition Corp.|NASDAQ|
 SCSB|Sterling Capital Short Duration Bond ETF|Cboe|E
 SCSC|ScanSource, Inc.|NASDAQ|
 SCSE|Corgi U.S. Small-Cap 15% Structured Buffer ETF|Cboe|E
+SCSV|Sterling Capital Small Cap Value ETF|Cboe|E
 SCTX|Scribe Therapeutics Inc.|NASDAQ|
 SCUB|Sterling Capital Ultra Short Bond ETF|Cboe|E
 SCUS|Schwab Ultra-Short Income ETF|NYSE Arca|E
+SCVA|Sterling Capital Virginia Intermediate Tax-Free ETF|Cboe|E
 SCWO|374Water Inc.|NASDAQ|
 SCYB|Schwab High Yield Bond ETF|NYSE Arca|E
 SCYX|SCYNEXIS, Inc.|NASDAQ|
@@ -9154,7 +9179,7 @@ SEPI|Shelton Equity Premium Income ETF|NYSE Arca|E
 SEPM|FT Vest U.S. Equity Max Buffer ETF|Cboe|E
 SEPN|Septerna, Inc.|NASDAQ|
 SEPP|PGIM S&P 500 Buffer 12 ETF|Cboe|E
-SEPQ|STF Tactical Growth & Income ETF|NASDAQ|E
+SEPQ|Shelton Tactical Growth & Income ETF|NYSE Arca|E
 SEPT|AllianzIM U.S. Large Cap Buffer10 Sep ETF|Cboe|E
 SEPU|AllianzIM U.S. Equity Buffer15 Uncapped Sep ETF|Cboe|E
 SEPW|AllianzIM U.S. Large Cap Buffer20 Sep ETF|Cboe|E
@@ -9198,6 +9223,7 @@ SGDM|Sprott Gold Miners ETF|NYSE Arca|E
 SGHC|Super Group (SGHC) Limited|NYSE|
 SGHT|Sight Sciences, Inc.|NASDAQ|
 SGI|Somnigroup International Inc.|NYSE|
+SGIV|Significance Capital Enhanced Alpha ETF|Cboe|E
 SGLC|SGI U.S. Large Cap Core ETF|NYSE Arca|E
 SGLD|Scorpio Gold Corporation|NASDAQ|
 SGLY|Compower Ltd.|NASDAQ|
@@ -9233,7 +9259,7 @@ SHLS|Shoals Technologies Group, Inc.|NASDAQ|
 SHM|State Street SPDR Nuveen ICE Short Term Municipal Bond ETF|NYSE Arca|E
 SHMD|SCHMID Group N.V.|NASDAQ|
 SHO|Sunstone Hotel Investors, Inc. Sunstone Hotel Investors, Inc.|NYSE|
-SHOC|Strive U.S. Semiconductor ETF|NYSE|E
+SHOC|Strive U.S. Semiconductor ETF|NYSE Arca|E
 SHOE|Shoe Station Group, Inc.|NASDAQ|
 SHOO|Steven Madden, Ltd.|NASDAQ|
 SHOP|Shopify Inc.|NASDAQ|
@@ -9269,7 +9295,7 @@ SIJ|ProShares UltraShort Industrials|NYSE Arca|E
 SIL|Global X Silver Miners ETF|NYSE Arca|E
 SILC|Silicom Ltd|NASDAQ|
 SILJ|Amplify Junior Silver Miners ETF|NYSE Arca|E
-SILO|Silo Pharma, Inc.|NASDAQ|
+SILO|Silo Innovations, Inc.|NASDAQ|
 SIM|Grupo Simec, S.A.B. de C.V. American Depositary Shares|NYSE American|
 SIMA|SIM Acquisition Corp. I|NASDAQ|
 SIMI|American Beacon SiM High Income ETF|NYSE Arca|E
@@ -9282,7 +9308,6 @@ SIO|Touchstone Strategic Income ETF|NYSE Arca|E
 SION|Sionna Therapeutics, Inc.|NASDAQ|
 SIOO|VistaShares Target 15 S&P 100 Distribution ETF|NYSE Arca|E
 SIRI|SiriusXM Holdings Inc.|NASDAQ|
-SITC|SITE Centers Corp.|NYSE|
 SITE|SiteOne Landscape Supply, Inc.|NYSE|
 SITM|SiTime Corporation|NASDAQ|
 SITX|Tradr 2X Long SITM Daily ETF|Cboe|E
@@ -9310,6 +9335,7 @@ SK|Corgi SK hynix 2x Daily ETF|Cboe|E
 SKDD|GraniteShares 2x Short SK Hynix Daily ETF|NASDAQ|E
 SKE|Skeena Resources Limited|NYSE|
 SKF|ProShares UltraShort Financials|NYSE Arca|E
+SKHH|Leverage Shares SK Group ETF|Cboe|E
 SKHL|Direxion Daily SK Hynix Bull 2X ETF|NYSE Arca|E
 SKHQ|Leverage Shares 2X Short Sk Hynix Daily ETF|Cboe|E
 SKHU|ProShares Ultra SK hynix|NYSE Arca|E
@@ -9341,11 +9367,10 @@ SLDB|Solid Biosciences Inc.|NASDAQ|
 SLDE|Slide Insurance Holdings, Inc.|NASDAQ|
 SLDP|Solid Power, Inc.|NASDAQ|
 SLDR|Global X Short-Term Treasury Ladder ETF|NYSE Arca|E
-SLE|Super League Enterprise, Inc.|NASDAQ|
 SLF|Sun Life Financial Inc.|NYSE|
 SLG|SL Green Realty Corp|NYSE|
 SLGB|Smart Logistics Global Limited|NASDAQ|
-SLGL|Sol-Gel Technologies Ltd.|NASDAQ|
+SLGL|Sol-Gel Therapeutics Ltd.|NASDAQ|
 SLGN|Silgan Holdings Inc.|NYSE|
 SLI|Standard Lithium Ltd.|NYSE American|
 SLJY|Amplify SILJ Junior Silver Miners Covered Call ETF|NYSE Arca|E
@@ -9363,9 +9388,11 @@ SLRC|SLR Investment Corp.|NASDAQ|
 SLS|SELLAS Life Sciences Group, Inc.|NASDAQ|
 SLSN|Solesence, Inc.|NASDAQ|
 SLSR|Solaris Resources Inc.|NYSE American|
+SLTE|Slate Medicines, Inc.|NASDAQ|
 SLTY|YieldMax Ultra Short Option Income Strategy ETF|NYSE Arca|E
 SLV|iShares Silver Trust|NYSE Arca|E
 SLVI|NEOS Silver High Income ETF|Cboe|E
+SLVK|3x Silver ETF|Cboe|E
 SLVM|Sylvamo Corporation|NYSE|
 SLVO|ETRACS Silver Shares Covered Call ETNs due April 21, 2033|NASDAQ|E
 SLVP|iShares MSCI Global Silver and Metals Miners ETF|Cboe|E
@@ -9396,12 +9423,12 @@ SMCY|YieldMax SMCI Option Income Strategy ETF|NYSE Arca|E
 SMCZ|Defiance Daily Target 2X Short SMCI ETF|NASDAQ|E
 SMDC|Nomura Small and Mid Cap ETF|NYSE Arca|E
 SMDD|UltraPro Short MidCap400|NYSE Arca|E
+SMDS|DS Smith plc American Depositary Shares, each representing five (5)|NYSE|
 SMDV|ProShares Russell 2000 Dividend Growers ETF|Cboe|E
 SMDX|Intech S&P Small-Mid Cap Diversified Alpha ETF|NYSE Arca|E
 SMFG|Sumitomo Mitsui Financial Group Inc Unsponsored American Depositary Shares (Japan)|NYSE|
 SMG|Scotts Miracle-Gro Company (The)|NYSE|
 SMH|VanEck Semiconductor ETF|NASDAQ|E
-SMHB|ETRACS Monthly Pay 2x Leveraged Small Cap High Dividend ETN Series B|NYSE Arca|
 SMHC|VanEck China Semiconductor ETF|NASDAQ|E
 SMHD|MicroSectors -3x Short Semiconductor ETNs|Cboe|E
 SMHI|SEACOR Marine Holdings Inc.|NYSE|
@@ -9438,7 +9465,6 @@ SMST|Defiance Daily Target 2x Short MSTR ETF|NASDAQ|E
 SMTC|Semtech Corporation|NASDAQ|
 SMTG|Leverage Shares 2X Long SMTC Daily ETF|Cboe|E
 SMTH|ALPS Smith Core Plus Bond ETF|NYSE Arca|E
-SMTI|Sanara MedTech Inc.|NASDAQ|
 SMTJ|Synera Funds Takumi+ ETF|NYSE Arca|E
 SMTK|SmartKem, Inc.|NASDAQ|
 SMU|Tradr 2X Long SMR Daily ETF|Cboe|E
@@ -9534,6 +9560,7 @@ SPAI|Safe Pro Group Inc.|NASDAQ|
 SPAL|GraniteShares 2x Long SpaceX Daily ETF|Cboe|E
 SPAM|Themes Cybersecurity ETF|NASDAQ|E
 SPAQ|Horizon Kinetics SPAC Active ETF|NASDAQ|E
+SPAT|Tradr Triple Threat 2X Long Space Daily ETF|Cboe|E
 SPAX|T-REX 2X Long SPCX Daily Target ETF|NYSE Arca|E
 SPB|Spectrum Brands Holdings, Inc.|NYSE|
 SPBC|Simplify US Equity PLUS Bitcoin Strategy ETF|NASDAQ|E
@@ -9557,6 +9584,7 @@ SPCX|Space Exploration Technologies Corp.|NASDAQ|
 SPD|Simplify US Equity PLUS Downside Convexity ETF|NYSE Arca|E
 SPDF|Defender Risk Adaptive 500 ETF|Cboe|E
 SPDG|State Street SPDR Portfolio S&P Sector Neutral Dividend ETF|NYSE Arca|E
+SPDI|SP Funds Equity Income ETF|NYSE Arca|E
 SPDN|Direxion Daily S&P 500 Bear 1X ETF|NYSE Arca|E
 SPDV|AAM S&P 500 High Dividend Value ETF|NYSE Arca|E
 SPDW|State Street SPDR Portfolio Developed World ex-US ETF|NYSE Arca|E
@@ -9615,6 +9643,7 @@ SPTS|State Street SPDR Portfolio Short Term Treasury Index ETF|NYSE Arca|E
 SPTU|State Street SPDR Portfolio Ultra Short T-Bill Index ETF|NYSE Arca|E
 SPTX|Seaport Therapeutics, Inc.|NASDAQ|
 SPUC|Simplify US Equity Income ETF|NYSE Arca|E
+SPUR|SP Funds S&P U.S. Small Cap ETF|NYSE Arca|E
 SPUS|SP Funds S&P 500 Sharia Industry Exclusions ETF|NYSE Arca|E
 SPUT|Innovator Equity Premium Income|NYSE Arca|E
 SPUU|Direxion Daily S&P 500 Bull 2X ETF|NYSE Arca|E
@@ -9635,12 +9664,14 @@ SPXV|ProShares S&P 500 Ex-Health Care ETF|NYSE Arca|E
 SPXX|Nuveen S&P 500 Dynamic Overwrite Fund|NYSE|
 SPY|State Street SPDR S&P 500 ETF Trust · אס אנד פי|NYSE Arca|E
 SPYA|Twin Oak Endure ETF|Cboe|E
+SPYB|State Street S&P 500 Laddered 10% Buffer ETF|NYSE Arca|E
 SPYC|Simplify US Equity PLUS Convexity ETF|NYSE Arca|E
 SPYD|State Street SPDR Portfolio S&P 500 High Dividend ETF|NYSE Arca|E
 SPYG|State Street SPDR Portfolio S&P 500 Growth ETF|NYSE Arca|E
 SPYH|NEOS S&P 500 Hedged Equity Income ETF|Cboe|E
 SPYI|NEOS S&P 500 High Income ETF|Cboe|E
 SPYM|State Street SPDR Portfolio S&P 500 ETF|NYSE Arca|E
+SPYP|State Street US Equity Premium Yield ETF|NYSE Arca|E
 SPYQ|Tradr 2X Long SPY Quarterly ETF|NASDAQ|E
 SPYT|Defiance S&P 500 Target Income ETF|NYSE Arca|E
 SPYU|MAX S&P 500 4X Leveraged ETNs due October 30, 2043|NYSE Arca|E
@@ -9676,7 +9707,7 @@ SRTA|Strata Critical Medical, Inc.|NASDAQ|
 SRTM|Stratum Holdings Corp.|NASDAQ|
 SRTS|Sensus Healthcare, Inc.|NASDAQ|
 SRTY|ProShares UltraPro Short Russell2000|NYSE Arca|E
-SRV|NXG Cushing Midstream Energy Fund|NYSE|
+SRV|NXG Cushing Energy Infrastructure Fund|NYSE|
 SRVR|Pacer Data & Infrastructure Real Estate ETF|NYSE Arca|E
 SRXH|SRX Global Inc.|NYSE American|
 SRZN|Surrozen, Inc.|NASDAQ|
@@ -9717,7 +9748,6 @@ STC|Stewart Information Services Corporation|NYSE|
 STCE|Schwab Crypto Thematic Natural Language Processing ETF|NYSE Arca|E
 STDN|Standard Nuclear, Inc.|NYSE|
 STE|STERIS plc (Ireland)|NYSE|
-STEM|Stem, Inc.|NYSE|
 STEN|iShares Large Cap 10% Target Buffer Sep ETF|Cboe|E
 STEP|StepStone Group Inc.|NASDAQ|
 STEW|SRH Total Return Fund, Inc.|NYSE|
@@ -9758,22 +9788,23 @@ STRR|Star Equity Holdings, Inc.|NASDAQ|
 STRT|STRATTEC SECURITY CORPORATION|NASDAQ|
 STRW|Strawberry Fields REIT, Inc.|NYSE American|
 STRZ|Starz Entertainment Corp.|NASDAQ|
+STSY|iShares Systematic Treasury Active ETF|Cboe|E
 STT|State Street Corporation|NYSE|
 STTK|Shattuck Labs, Inc.|NASDAQ|
 STUB|StubHub Holdings, Inc.|NYSE|
 STVN|Stevanato Group S.p.A.|NYSE|
 STWD|STARWOOD PROPERTY TRUST, INC. Starwood Property Trust Inc.|NYSE|
 STX|Seagate Technology Holdings PLC|NASDAQ|
-STXD|Strive 1000 Dividend Growth ETF|NYSE|E
-STXE|Strive Emerging Markets Ex-China ETF|NYSE|E
-STXF|Strive 500 ETF|NYSE|E
-STXG|Strive 1000 Growth ETF|NYSE|E
-STXK|Strive Small-Cap ETF|NYSE|E
+STXD|Strive 1000 Dividend Growth ETF|NYSE Arca|E
+STXE|Strive Emerging Markets Ex-China ETF|NYSE Arca|E
+STXF|Strive 500 ETF|NYSE Arca|E
+STXG|Strive 1000 Growth ETF|NYSE Arca|E
+STXK|Strive Small-Cap ETF|NYSE Arca|E
 STXL|Defiance Daily Target 2x Long STX ETF|Cboe|E
 STXS|Stereotaxis, Inc.|NYSE American|
-STXT|Strive Total Return Bond ETF|NYSE|E
+STXT|Strive Total Return Bond ETF|NYSE Arca|E
 STXU|Leverage Shares 2X Long STX Daily ETF|Cboe|E
-STXV|Strive 1000 Value ETF|NYSE|E
+STXV|Strive 1000 Value ETF|NYSE Arca|E
 STXX|Tradr 2X Long STX Daily ETF|Cboe|E
 STYL|Corgi Lifestyle Brands ETF|Cboe|E
 STZ|Constellation Brands, Inc.|NYSE|
@@ -9789,6 +9820,7 @@ SUMA|SUMA Acquisition Corporation|NASDAQ|
 SUNB|Sunbelt Rentals Holdings, Inc.|NYSE|
 SUNE|SUNation Energy, Inc.|NASDAQ|
 SUNS|Sunrise Realty Trust, Inc.|NASDAQ|
+SUPA|Superplanet, Inc.|NASDAQ|
 SUPN|Supernus, Inc.|NASDAQ|
 SUPP|TCW Transform Supply Chain ETF|NASDAQ|E
 SUPV|Grupo Supervielle S.A. American Depositary Shares each Representing five Class B shares|NYSE|
@@ -9803,7 +9835,6 @@ SUSL|iShares ESG MSCI USA Leaders ETF|NASDAQ|E
 SUZ|Suzano S.A. American Depositary Shares (each representing One Ordinary Share)|NYSE|
 SVA|Sinovac Biotech, Ltd.|NASDAQ|
 SVAL|iShares US Small Cap Value Factor ETF|Cboe|E
-SVAQ|Silicon Valley Acquisition Corp.|NASDAQ|
 SVC|Service Properties Trust|NASDAQ|
 SVCC|Stellar V Capital Corp.|NASDAQ|
 SVCO|Silvaco Group, Inc.|NASDAQ|
@@ -9849,7 +9880,7 @@ SYNX|Silynxcom Ltd.|NYSE American|
 SYPR|Sypris Solutions, Inc.|NASDAQ|
 SYRE|Spyre Therapeutics, Inc.|NASDAQ|
 SYSB|iShares Systematic Bond ETF|Cboe|E
-SYY|Sysco Corporation|NYSE|
+SYY|Sysco Holdings Corporation|NYSE|
 SYZ|Lazard US Systematic Small Cap Equity ETF|NASDAQ|E
 SZK|ProShares UltraShort Consumer Staples|NYSE Arca|E
 SZZL|Sizzle Acquisition Corp. II|NASDAQ|
@@ -9857,7 +9888,7 @@ T|AT&T Inc.|NYSE|
 TABD|Transamerica Bond Active ETF|NYSE Arca|E
 TAC|TransAlta Corporation|NYSE|
 TACH|Titan Acquisition Corp.|NASDAQ|
-TACK|Fairlead Tactical Sector ETF|NYSE Arca|E
+TACK|Amplify Fairlead Tactical Sector ETF|NYSE Arca|E
 TACN|T. Rowe Price Active Core International Equity ETF|NYSE Arca|E
 TACO|Berto Acquisition Corp.|NASDAQ|
 TACT|TransAct Technologies Incorporated|NASDAQ|
@@ -9868,6 +9899,7 @@ TAFM|AB Tax-Aware Intermediate Municipal ETF|NYSE Arca|E
 TAGG|T. Rowe Price QM U.S. Bond ETF|NYSE Arca|E
 TAGS|Teucrium Agricultural Fund ETV|NYSE Arca|E
 TAIL|Cambria Tail Risk ETF|Cboe|E
+TAIV|Transamerica International Equity Active ETF|NYSE Arca|E
 TAJX|Corgi India 2x Daily ETF|Cboe|E
 TAK|Takeda Pharmaceutical Company Limited American Depositary Shares (each representing 1/2 of a share of|NYSE|
 TAL|TAL Education Group American Depositary Shares|NYSE|
@@ -9901,11 +9933,13 @@ TBBK|The Bancorp, Inc.|NASDAQ|
 TBCH|Turtle Beach Corporation|NASDAQ|
 TBCV|Thunder Bridge Capital Partners V, Ltd.|NASDAQ|
 TBF|ProShares Short 20+ Year Treasury|NYSE Arca|E
+TBFB|The Brinsmere Fund|NYSE Arca|E
 TBFC|The Brinsmere Fund  Conservative ETF|NYSE Arca|E
 TBFG|The Brinsmere Fund Growth ETF|NYSE Arca|E
 TBG|TBG Dividend Focus ETF|NYSE Arca|E
 TBI|TrueBlue, Inc.|NYSE|
 TBIL|F/m US Treasury 3 Month Bill Fund|NASDAQ|E
+TBIT|21shares Bitcoin ETF|Cboe|E
 TBJL|Innovator 20  Year Treasury Bond 9 Buffer ETF|Cboe|E
 TBLA|Taboola.com Ltd.|NASDAQ|
 TBLD|Thornburg Income Builder Opportunities Trust|NASDAQ|
@@ -9973,12 +10007,10 @@ TEAD|Teads Holding Co.|NASDAQ|
 TEAM|Atlassian Corporation|NASDAQ|
 TEC|Harbor Transformative Technologies ETF|NYSE Arca|E
 TECB|iShares U.S. Tech Breakthrough Multisector ETF|NYSE Arca|E
-TECH|Bio-Techne Corp|NASDAQ|
 TECK|Teck Resources Ltd|NYSE|
 TECL|Direxion Daily Technology Bull 3X ETF|NYSE Arca|E
 TECS|Direxion Technology Bear 3X ETF|NYSE Arca|E
 TECX|Tectonic Therapeutic, Inc.|NASDAQ|
-TECY|GraniteShares YieldBOOST Technology ETF|NASDAQ|E
 TEI|Templeton Emerging Markets Income Fund, Inc.|NYSE|
 TEK|iShares Technology Opportunities Active ETF|NYSE Arca|E
 TEKX|State Street Galaxy Transformative Tech Accelerators ETF|NASDAQ|E
@@ -10031,8 +10063,6 @@ TG|Tredegar Corporation|NYSE|
 TGB|Trekor Metals Limited|NYSE American|
 TGE|The Generation Essentials Group|NYSE|
 TGEN|Tecogen Inc.|NYSE American|
-TGHL|The GrowHub Limited|NASDAQ|
-TGL|Treasure Global Inc.|NASDAQ|
 TGLB|T. Rowe Price Global Equity ETF|NYSE Arca|E
 TGLR|Wedbush LAFFER TENGLER New Era Value ETF|NYSE Arca|E
 TGLS|Tecnoglass Holdings Inc.|NYSE|
@@ -10058,7 +10088,6 @@ THM|International Tower Hill Mines, Ltd.|NYSE American|
 THMR|THOR AdaptiveRisk Dynamic ETF|NYSE|E
 THMZ|Lazard Equity Megatrends ETF|NASDAQ|E
 THNQ|ROBO Global Artificial Intelligence ETF|NYSE Arca|E
-THNR|Amplify Weight Loss Drug & Treatment ETF|NYSE Arca|E
 THO|Thor Industries, Inc.|NYSE|
 THOR|Thornburg Premium Income Builder ETF|NYSE Arca|E
 THQ|abrdn Healthcare Opportunities Fund|NYSE|
@@ -10143,6 +10172,7 @@ TLTI|NEOS Enhanced Income 20+ Year Treasury Bond ETF|Cboe|E
 TLTP|Amplify TLT U.S. Treasury 12% Option Income ETF|Cboe|E
 TLTW|iShares TLT Premium Income+ ETF|Cboe|E
 TLTX|Global X Treasury Bond Enhanced Income ETF|Cboe|E
+TLWR|Talawar Tx Inc.|NASDAQ|
 TLX|Telix Pharmaceuticals Limited|NASDAQ|
 TLYS|Tilly's, Inc.|NYSE|
 TM|Toyota Motor Corporation|NYSE|
@@ -10167,20 +10197,23 @@ TMFX|Motley Fool Next Index ETF|Cboe|E
 TMGN|TappAlpha Cboe Magnificent 10 Growth & Daily Income ETF|Cboe|E
 TMH|Toyota Motor Corporation ADRhedged|NYSE Arca|E
 TMID|T. Rowe Price Mid Cap Equity Research ETF|NASDAQ|E
+TMKR|TIME Korea Active ETF|NYSE Arca|E
 TMLP|Tortoise MLP ETF|NYSE Arca|E
 TMNL|T. Rowe Price Long Municipal Income ETF|NASDAQ|E
 TMNS|T. Rowe Price Short Municipal Income ETF|NASDAQ|E
 TMO|Thermo Fisher Scientific Inc|NYSE|
 TMP|Tompkins Financial Corporation|NYSE American|
 TMQ|Trilogy Metals Inc.|NYSE American|
+TMQQ|TIME Nasdaq Active ETF|NYSE Arca|E
 TMS|Teamshares Inc.|NASDAQ|
+TMSD|Thornburg Short Municipal Income ETF|NYSE Arca|E
 TMSF|T. Rowe Price Multi-Sector Income ETF|NASDAQ|E
 TMSL|T. Rowe Price Small-Mid Cap ETF|NYSE Arca|E
 TMTS|Spartacus Acquisition Corp. II|NASDAQ|
+TMUN|Thornburg Municipal Income ETF|NYSE Arca|E
 TMUS|T-Mobile US, Inc.|NASDAQ|
 TMV|Direxion Daily 20-Year Treasury Bear 3X|NYSE Arca|E
 TMVE|Thrivent Mid Cap Value ETF|NYSE Arca|E
-TMYY|GraniteShares YieldBOOST TSM ETF|NASDAQ|E
 TNA|Direxion Small Cap Bull 3X ETF|NYSE Arca|E
 TNC|Tennant Company|NYSE|
 TNDM|Tandem Diabetes Care, Inc.|NASDAQ|
@@ -10208,6 +10241,7 @@ TOMZ|TOMI Environmental Solutions, Inc.|NASDAQ|
 TONT|Graf Global Corp.|NYSE American|
 TONX|TON Strategy Company|NASDAQ|
 TOON|Kartoon Studios, Inc.|NYSE American|
+TOOO|Corgi Bloomberg 2000 ETF|Cboe|E
 TOP|TOP Financial Group Limited|NASDAQ|
 TOPC|iShares S&P 500 3% Capped ETF|NYSE Arca|E
 TOPP|Toppoint Holdings Inc.|NYSE American|
@@ -10272,12 +10306,12 @@ TRFM|AAM Transformers ETF|NYSE Arca|E
 TRGP|Targa Resources, Inc.|NYSE|
 TRGS|TRG Latin America Acquisitions Corp.|NASDAQ|
 TRI|Thomson Reuters Corp|NASDAQ|
-TRIB|Trinity Biotech plc|NASDAQ|
 TRIL|VegaShares Trillions ETF|Cboe|E
 TRIN|Trinity Capital Inc.|NYSE|
 TRIO|MC Trio Equity Buffered ETF|Cboe|E
 TRIP|TripAdvisor, Inc.|NASDAQ|
 TRLL|Direxion Trillions ETF|NYSE Arca|E
+TRLN|Treeline Biosciences, Inc.|NASDAQ|
 TRLV|Trulieve Cannabis Corp. Subordinate Voting Shares|NYSE|
 TRMB|Trimble Inc.|NASDAQ|
 TRMD|TORM plc|NASDAQ|
@@ -10336,6 +10370,7 @@ TSEL|Touchstone Sands Capital US Select Growth ETF|NASDAQ|E
 TSEM|Tower Semiconductor Ltd. · טאואר|NASDAQ|
 TSEP|FT Vest Emerging Market Buffer ETF|Cboe|E
 TSES|Truth Social American Energy Security ETF|NYSE Arca|E
+TSGB|Treasure Global Inc.|NASDAQ|
 TSHA|Taysha Gene Therapies, Inc.|NASDAQ|
 TSI|TCW Strategic Income Fund, Inc.|NYSE|
 TSIB|Direxion TSLA Defined Income Boost ETF|Cboe|E
@@ -10376,7 +10411,6 @@ TSSI|TSS, Inc.|NASDAQ|
 TSUI|21Shares Sui Staking ETF|NASDAQ|E
 TSXD|Direxion Daily Semiconductors Top 5 Bear 2X ETF|NYSE Arca|E
 TSXU|Direxion Daily Semiconductors Top 5 Bull 2X ETF|NYSE Arca|E
-TSYW|Roundhill Treasury Bond WeeklyPay ETF|Cboe|E
 TSYX|TSPY Lift ETF|NASDAQ|E
 TSYY|GraniteShares YieldBOOST TSLA ETF|NASDAQ|E
 TT|Trane Technologies plc|NYSE|
@@ -10402,7 +10436,6 @@ TTXD|Direxion Daily Technology Top 5 Bear 2X ETF|NYSE Arca|E
 TTXU|Direxion Daily Technology Top 5 Bull 2X ETF|NYSE Arca|E
 TU|Telus Corporation|NYSE|
 TUA|Simplify Short Term Treasury Futures Strategy ETF|NYSE Arca|E
-TUG|STF Tactical Growth ETF|NASDAQ|E
 TULP|Bloomia Holdings, Inc.|NASDAQ|
 TUR|iShares MSCI Turkey ETF|NASDAQ|E
 TURB|Turbo Energy, S.A.|NASDAQ|
@@ -10479,7 +10512,6 @@ UAVS|AgEagle Aerial Systems, Inc.|NYSE American|
 UB|Corgi FTSE U.S. Treasury Bond ETF|Cboe|E
 UBCP|United Bancorp, Inc.|NASDAQ|
 UBER|Uber Technologies, Inc.|NYSE|
-UBEW|Roundhill UBER WeeklyPay ETF|Cboe|E
 UBIQ|AAM Ubiquitous ETF|NYSE Arca|E
 UBND|VictoryShares Core Plus Bond ETF|NASDAQ|E
 UBOT|Direxion Daily Robotics, Artificial Intelligence & Automation Index Bull 2X ETF|NYSE Arca|E
@@ -10493,7 +10525,6 @@ UCB|United Community Banks, Inc.|NYSE|
 UCBG|State Street SPDR UC Investments 90/10 Endowment Strategy Index ETF|NYSE Arca|E
 UCC|ProShares Ultra Consumer Discretionary|NYSE Arca|E
 UCFI|CN Healthy Food Tech Group Corp.|NASDAQ|
-UCIB|ETRACS UBS Bloomberg Constant Maturity Commodity Index (CMCI) Total Return ETN Series B due April 5, 2038|NYSE Arca|
 UCL|uCloudlink Group Inc.|NASDAQ|
 UCO|ProShares Ultra Bloomberg Crude Oil|NYSE Arca|E
 UCON|First Trust Smith Unconstrained Bond ETF|NYSE Arca|E
@@ -10502,7 +10533,6 @@ UCRD|VictoryShares Corporate Bond ETF|NASDAQ|E
 UCTT|Ultra Clean Holdings, Inc.|NASDAQ|
 UCTX|Corgi UCTT 2x Daily ETF|Cboe|E
 UDEC|Innovator U.S. Equity Ultra Buffer ETF|Cboe|E
-UDI|USCF Dividend Income Fund|NYSE Arca|E
 UDIV|Franklin U.S. Core Dividend Tilt Index ETF|NYSE Arca|E
 UDN|Invesco DB USD Index Bearish ETF|NYSE Arca|E
 UDOW|ProShares UltraPro Dow30|NYSE Arca|E
@@ -10556,7 +10586,6 @@ UMAR|Innovator U.S. Equity Ultra Buffer ETF|Cboe|E
 UMAY|Innovator U.S. Equity Ultra Buffer ETF|Cboe|E
 UMBF|UMB Financial Corporation|NASDAQ|
 UMC|United Microelectronics Corporation (NEW)|NYSE|
-UMCU|Tradr 2X Long UMC Daily ETF|Cboe|E
 UMCX|Corgi UMC 2x Daily ETF|Cboe|E
 UMDD|UltraPro MidCap400|NYSE Arca|E
 UMH|UMH Properties, Inc.|NYSE|
@@ -10571,7 +10600,6 @@ UNG|United States Natural Gas Fund LP|NYSE Arca|E
 UNH|UnitedHealth Group Incorporated|NYSE|
 UNHG|Leverage Shares 2X Long UNH Daily ETF|NASDAQ|E
 UNHU|Direxion Daily UNH Bull 2X ETF|NYSE Arca|E
-UNHW|Roundhill UNH WeeklyPay ETF|Cboe|E
 UNIT|Uniti Group Inc.|NASDAQ|
 UNIY|WisdomTree Voya Yield Enhanced USD Universal Bond Fund|NASDAQ|E
 UNL|United States 12 Month Natural Gas Fund|NYSE Arca|E
@@ -10591,7 +10619,6 @@ UPBD|Upbound Group, Inc.|NASDAQ|
 UPC|Universe Pharmaceuticals Inc|NASDAQ|
 UPGD|Invesco Bloomberg Analyst Rating Improvers ETF|NYSE Arca|E
 UPGR|Xtrackers US Green Infrastructure Select Equity ETF|NASDAQ|E
-UPLD|Upland Software, Inc.|NASDAQ|
 UPLT|ProShares Ultra Platinum K-1 Free ETF|NYSE Arca|E
 UPRO|ProShares UltraPro S&P 500|NYSE Arca|E
 UPS|United Parcel Service, Inc.|NYSE|
@@ -10702,7 +10729,7 @@ UVV|Universal Corporation|NYSE|
 UVXY|ProShares Ultra VIX Short Term Futures ETF|Cboe|E
 UWM|ProShares Ultra Russell2000|NYSE Arca|E
 UWMC|UWM Holdings Corporation|NYSE|
-UX|Roundhill Uranium ETF|Cboe|E
+UWTU|Medium-Term Senior Notes, Series N, REX 3x Long Crude Oil No K-1 ETNs linked to the MerQube WTI Crude Futures Enhanced Index due December 7, 2046|NYSE Arca|E
 UXAP|FT Vest U.S. Equity Uncapped Accelerator ETF|Cboe|E
 UXI|ProShares Ultra Industrials|NYSE Arca|E
 UXIN|Uxin Limited|NASDAQ|
@@ -10747,7 +10774,6 @@ VBIL|Vanguard 0-3 Month Treasury Bill ETF|NASDAQ|E
 VBIO|Valion Bio, Inc.|NASDAQ|
 VBK|Vanguard Morningstar Small-Cap Growth ETF|NYSE Arca|E
 VBNB|VanEck BNB ETF|NASDAQ|E
-VBND|Vident U.S. Bond Strategy ETF|NYSE Arca|E
 VBR|Vanguard Morningstar Small-Cap Value ETF|NYSE Arca|E
 VC|Visteon Corporation|NASDAQ|
 VCEB|Vanguard ESG U.S. Corporate Bond ETF|Cboe|E
@@ -10786,7 +10812,6 @@ VEGI|iShares MSCI Agriculture Producers ETF|NYSE Arca|E
 VEGN|US Vegan Climate ETF|Cboe|E
 VEGX|International Vegan Climate ETF|Cboe|E
 VEL|Velocity Financial, Inc.|NYSE|
-VELL|Defiance Daily Target 2X Long VELO ETF|Cboe|E
 VELO|Velo3D, Inc.|NASDAQ|
 VEM|Virtus Emerging Markets Dividend ETF|NYSE Arca|E
 VEMB|Vanguard Emerging Markets Bond Active ETF|Cboe|E
@@ -10842,7 +10867,6 @@ VIAV|Viavi Solutions Inc.|NASDAQ|
 VICI|VICI Properties Inc.|NYSE|
 VICR|Vicor Corporation|NASDAQ|
 VIDA|VIDA Global Inc.|NYSE American|
-VIDI|Vident International Equity Strategy ETF|NYSE Arca|E
 VIG|Vanguard Div Appreciation ETF|NYSE Arca|E
 VIGI|Vanguard International Dividend Appreciation ETF|NASDAQ|E
 VII|Viking Acquisition Corp. II|NYSE|
@@ -10875,6 +10899,7 @@ VLGEA|Village Super Market, Inc.|NASDAQ|
 VLN|Valens Semiconductor Ltd.|NYSE|
 VLO|Valero Energy Corporation|NYSE|
 VLOS|Velos Acquisition I Corp.|NASDAQ|
+VLOX|Tradr 2X Long VLO Daily ETF|Cboe|E
 VLRS|Controladora Vuela Compania de Aviacion, S.A.B. de C.V. American Depositary Shares, each representing ten (10) Ordinary Participation Certificates|NYSE|
 VLT|Invesco High Income Trust II|NYSE|
 VLTO|Veralto Corp|NYSE|
@@ -10882,7 +10907,6 @@ VLU|State Street SPDR S&P 1500 Value Tilt ETF|NYSE Arca|E
 VLUE|iShares MSCI USA Value Factor ETF|Cboe|E
 VLY|Valley National Bancorp|NASDAQ|
 VMAR|Vision Marine Technologies Inc.|NASDAQ|
-VMAX|Hartford US Value ETF|Cboe|E
 VMBS|Vanguard Mortgage-Backed Securities ETF|NASDAQ|E
 VMC|Vulcan Materials Company (Holding Company)|NYSE|
 VMD|Viemed Healthcare, Inc.|NASDAQ|
@@ -10946,7 +10970,6 @@ VRDN|Viridian Therapeutics, Inc.|NASDAQ|
 VREX|Varex Imaging Corporation|NASDAQ|
 VRIG|Invesco Variable Rate Investment Grade ETF|NASDAQ|E
 VRM|Vroom, Inc.|NASDAQ|
-VRNS|Varonis Systems, Inc.|NASDAQ|
 VRRM|Verra Mobility Corporation|NASDAQ|
 VRSA|Versa Bancorp|NASDAQ|
 VRSK|Verisk Analytics, Inc.|NASDAQ|
@@ -11007,9 +11030,9 @@ VTWV|Vanguard Russell 2000 Value ETF|NASDAQ|E
 VUG|Vanguard Morningstar Growth ETF|NYSE Arca|E
 VUS|Virtus US Dividend ETF|NYSE Arca|E
 VUSB|Vanguard Ultra-Short Bond ETF|Cboe|E
-VUSE|Vident U.S. Equity Strategy ETF|NYSE Arca|E
 VUSG|Vanguard Wellington U.S. Growth Active ETF|Cboe|E
 VUSI|Voya Ultra Short Income ETF|NYSE Arca|E
+VUSM|Vanguard U.S. Small-Mid Cap Active ETF|NYSE Arca|E
 VUSV|Vanguard Wellington U.S. Value Active ETF|Cboe|E
 VUZI|Vuzix Corporation|NASDAQ|
 VV|Vanguard Morningstar Large-Cap ETF|NYSE Arca|E
@@ -11040,6 +11063,7 @@ WABF|Western Asset Bond ETF|NASDAQ|E
 WAFD|WaFd, Inc.|NASDAQ|
 WAFDP|WaFd, Inc.|NASDAQ|
 WAFU|Wah Fu Education & Technology Group Ltd.|NASDAQ|
+WAGI|WisdomTree AI Infrastructure Fund|Cboe|E
 WAGN|Pabrai Wagons ETF|NYSE Arca|E
 WAL|Western Alliance Bancorporation|NYSE|
 WAMA|WisdomTree US Adaptive Moving Average Fund|NASDAQ|E
@@ -11101,7 +11125,6 @@ WEBL|Direxion Daily Dow Jones Internet Bull 3X ETF|NYSE Arca|E
 WEBS|Direxion Daily Dow Jones Internet Bear 3X ETF|NYSE Arca|E
 WEBX|Corgi Chinese Internet 2x Daily ETF|Cboe|E
 WEC|WEC Energy Group, Inc.|NYSE|
-WEED|Roundhill Cannabis ETF|Cboe|E
 WEEI|Westwood Salient Enhanced Energy Income ETF|NASDAQ|E
 WEEK|Roundhill Weekly T-Bill ETF|Cboe|E
 WEEL|Peerless Option Income Wheel ETF|NYSE Arca|E
@@ -11173,6 +11196,7 @@ WMTI|REX WMT Growth & Income ETF|Cboe|E
 WNC|Wabash National Corporation|NYSE|
 WNDR|Corgi Travel & Leisure ETF|Cboe|E
 WNEB|Western New England Bancorp, Inc.|NASDAQ|
+WNTN|Winton Managed Futures ETF|NASDAQ|E
 WNTR|YieldMax MSTR Short Option Income Strategy ETF|NYSE Arca|E
 WNW|Meiwu Technology Company Limited|NASDAQ|
 WOK|WORK Medical Technology Group LTD|NASDAQ|
@@ -11187,6 +11211,7 @@ WPC|W. P. Carey Inc. REIT|NYSE|
 WPM|Wheaton Precious Metals Corp|NYSE|
 WPP|WPP plc American Depositary Shares|NYSE|
 WQEY|WISeQey Corp|NASDAQ|
+WQLC|Wermers Quantitative U.S. Large Cap ETF|NYSE Arca|E
 WQTM|WisdomTree Quantum Computing Fund|Cboe|E
 WR|Corgi U.S. War Machine ETF|Cboe|E
 WRAP|Wrap Technologies, Inc.|NASDAQ|
@@ -11243,6 +11268,7 @@ WU|Western Union Company (The)|NYSE|
 WUGI|AXS Esoterica NextG Economy ETF|Cboe|E
 WULF|TeraWulf Inc.|NASDAQ|
 WULX|Tradr 2X Long WULF Daily ETF|Cboe|E
+WUN|Corgi Bloomberg U.S. 100 ETF|Cboe|E
 WVE|Wave Life Sciences, Inc.|NASDAQ|
 WVVI|Willamette Valley Vineyards, Inc.|NASDAQ|
 WW|WW International, Inc.|NASDAQ|
@@ -11256,7 +11282,6 @@ WXET|Teucrium 2x Daily Wheat ETF|NYSE Arca|E
 WXM|WF International Limited|NASDAQ|
 WY|Weyerhaeuser Company|NYSE|
 WYFI|WhiteFiber, Inc.|NASDAQ|
-WYFL|Defiance Daily Target 2X Long WYFI ETF|Cboe|E
 WYHG|Wing Yip Food Holdings Group Limited|NASDAQ|
 WYNN|Wynn Resorts, Limited|NASDAQ|
 WYY|WidePoint Corporation|NYSE American|
@@ -11282,7 +11307,6 @@ XBIX|Corgi U.S. Biotech 2x Daily ETF|Cboe|E
 XBJA|Innovator U.S. Equity Accelerated 9 Buffer ETF|Cboe|E
 XBJL|Innovator U.S. Equity Accelerated 9 Buffer ETF|Cboe|E
 XBOC|Innovator U.S. Equity Accelerated 9 Buffer ETF|Cboe|E
-XBOX|Roundhill Ultra Short Duration No Dividend Target ETF|Cboe|E
 XBP|XBP Global Holdings, Inc.|NASDAQ|
 XBTY|GraniteShares YieldBOOST Bitcoin ETF|NASDAQ|E
 XC|WisdomTree True Emerging Markets Fund|NYSE Arca|E
@@ -11291,6 +11315,7 @@ XCCC|BondBloxx CCC-Rated USD High Yield Corporate Bond ETF|NYSE Arca|E
 XCEM|Columbia EM Core ex-China ETF|NYSE Arca|E
 XCH|XCHG Limited|NASDAQ|
 XCHG|AB US Equity ETF|NYSE Arca|E
+XCLO|PGIM Investment Grade CLO ETF|NYSE Arca|E
 XCNY|State Street SPDR S&P Emerging Markets ex-China ETF|NASDAQ|E
 XCOM|Corgi All Commodities 2x Daily ETF|Cboe|E
 XCOR|FundX ETF|NYSE Arca|E
@@ -11313,7 +11338,6 @@ XENE|Xenon Pharmaceuticals Inc.|NASDAQ|
 XERS|Xeris Biopharma Holdings, Inc.|NASDAQ|
 XES|State Street SPDR S&P Oil & Gas Equipment & Services ETF|NYSE Arca|E
 XEUR|Corgi Europe Equities 2x Daily ETF|Cboe|E
-XEY|GraniteShares YieldBOOST Ether ETF|NASDAQ|E
 XFEB|FT Vest U.S. Equity Enhance & Moderate Buffer ETF|Cboe|E
 XFIV|BondBloxx Bloomberg Five Year Target Duration US Treasury ETF|NYSE Arca|E
 XFLH|XFLH Capital Corporation|NYSE|
@@ -11429,9 +11453,9 @@ XPL|Solitario Resources Corp.|NYSE American|
 XPND|First Trust Expanded Technology ETF|NYSE Arca|E
 XPO|XPO, Inc.|NYSE|
 XPOF|Xponential Fitness, Inc.|NYSE|
-XPON|Expion Energy, Inc.|NASDAQ|
 XPP|ProShares Ultra FTSE China 50|NYSE Arca|E
 XPRO|Expro Ltd|NYSE|
+XPU|KICK CPU Index ETF|NASDAQ|E
 XQBT|Amplify Top 10 Quantum ETF|NYSE Arca|E
 XQQI|NEOS Boosted Nasdaq-100 High Income ETF|NASDAQ|E
 XQTM|Corgi Quantum Computing 2x Daily ETF|Cboe|E
@@ -11441,7 +11465,7 @@ XRMI|Global X S&P 500 Risk Managed Income ETF|NYSE Arca|E
 XRN|Chiron Real Estate Inc.|NYSE|
 XRP|Bitwise XRP ETF|NYSE Arca|E
 XRPC|Canary XRP ETF|NASDAQ|E
-XRPI|Volatility Shares Trust XRP ETF|NASDAQ|E
+XRPI|XRP ETF|NASDAQ|E
 XRPM|Amplify XRP 3% Monthly Option Income ETF|Cboe|E
 XRPN|Evernorth Holdings Inc.|NASDAQ|
 XRPR|REX-Osprey XRP ETF|Cboe|E
@@ -11488,6 +11512,7 @@ XUSM|MarketDesk International Momentum ETF|NASDAQ|E
 XUSP|Innovator Uncapped Accelerated U.S. Equity ETF|Cboe|E
 XV|Simplify Target 15 Distribution ETF|NYSE Arca|E
 XVAD|FT Vest AMD & Target Income ETF|Cboe|E
+XVAI|FT Vest ANT & Target Income ETF|Cboe|E
 XVAP|FT Vest AAPL & Target Income ETF|Cboe|E
 XVAZ|FT Vest AMZN & Target Income ETF|Cboe|E
 XVGL|FT Vest GOOG & Target Income ETF|Cboe|E
@@ -11526,9 +11551,7 @@ YARW|Yarrow Bioscience, Inc.|NASDAQ|
 YASX|Yorkville America Space Index ETF|NYSE Arca|E
 YB|Yuanbao Inc.|NASDAQ|
 YBIT|YieldMax Bitcoin Option Income Strategy ETF|NYSE Arca|E
-YBST|GraniteShares YieldBoost Single Stock Universe ETF|NASDAQ|E
 YBTC|Roundhill Bitcoin Covered Call Strategy ETF|Cboe|E
-YBTY|GraniteShares YieldBoost TopYielders ETF|NASDAQ|E
 YCBD|cbdMD, Inc.|NYSE American|
 YCL|ProShares Ultra Yen|NYSE Arca|E
 YCLO|Franklin BSP CLO ETF|NYSE Arca|E
@@ -11682,4 +11705,5 @@ ZVRA|Zevra Therapeutics, Inc.|NASDAQ|
 ZWS|Zurn Elkay Water Solutions Corporation|NYSE|
 ZYBT|Zhengye Biotechnology Holding Limited|NASDAQ|
 ZYME|Zymeworks Inc.|NASDAQ|
+ZYMX|JBDI Holdings Limited|NASDAQ|
 ZYN|PTL LTD|NASDAQ|
